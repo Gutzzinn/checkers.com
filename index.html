@@ -21,7 +21,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.5}
-.wrap{max-width:var(--wrap,1040px);margin:0 auto;padding:30px 20px 56px}
+.wrap{max-width:var(--wrap,1330px);margin:0 auto;padding:30px 20px 56px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:30px}
 .brand{display:flex;align-items:center;gap:12px;cursor:pointer;border-radius:12px}.brand[aria-disabled="true"]{cursor:default}.brand:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 .brand svg{width:46px;height:46px;flex:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.22))}
@@ -31,7 +31,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .logo span{color:var(--actx);font-weight:800}
 header p{margin:0;color:var(--mute)}
 main{display:grid;grid-template-columns:minmax(0,1fr) var(--side,310px);gap:32px;align-items:start}
-#board{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));grid-template-rows:repeat(var(--n,8),minmax(0,1fr));aspect-ratio:1;width:min(100%,var(--bmax,640px),max(260px,calc(100vh - 180px)));width:min(100%,var(--bmax,640px),max(260px,calc(100dvh - 180px)));--bw:var(--fw);border:var(--bw) solid var(--frame);border-radius:var(--fr);outline:var(--tw) solid var(--trim);outline-offset:calc(var(--bw)*-1);overflow:hidden;background:var(--dk);box-shadow:var(--ring),var(--bsh)}
+#board{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));grid-template-rows:repeat(var(--n,8),minmax(0,1fr));aspect-ratio:1;width:min(100%,var(--bmax,780px),max(260px,calc(100vh - var(--bcut,170px) + 100px)));width:min(100%,var(--bmax,780px),max(260px,calc(100dvh - var(--bcut,170px) + 100px)));--bw:var(--fw);border:var(--bw) solid var(--frame);border-radius:var(--fr);outline:var(--tw) solid var(--trim);outline-offset:calc(var(--bw)*-1);overflow:hidden;background:var(--dk);box-shadow:var(--ring),var(--bsh)}
 #board,#board *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #board{touch-action:manipulation}
 #board .sq:focus,#board .sq:focus-visible,#board .pc:focus{outline:0}
@@ -62,8 +62,8 @@ html[data-lm="0"] .sq.last::before{display:none}
 @keyframes hit{50%{opacity:.25;transform:scale(.85)}}
 @media (prefers-reduced-motion:reduce){.pc.hit{animation:none}}
 /* barras dos jogadores (nome, Elo e capturas), acima e abaixo do tabuleiro */
-#bcol{display:flex;flex-direction:column;gap:10px;min-width:0;width:min(100%,var(--bmax,640px),max(260px,calc(100vh - 320px)));width:min(100%,var(--bmax,640px),max(260px,calc(100dvh - 320px)))}
-#bcol #board{width:100%}
+#bcol{display:flex;flex-direction:column;gap:10px;min-width:0;width:min(100%,var(--bmax,780px),max(260px,calc(100vh - var(--bcut,170px) - 40px)));width:min(100%,var(--bmax,780px),max(260px,calc(100dvh - var(--bcut,170px) - 40px)))}
+#bcol #board{width:100%}#elp{display:none}
 .pbar{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);transition:border-color .2s,box-shadow .2s}
 .pbar.on{border-color:var(--actx);box-shadow:0 0 0 1px var(--actx),var(--sh)}
 .av{width:40px;height:40px;flex:none;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center}
@@ -165,6 +165,7 @@ details p{margin:8px 0 0}
 .ghost:hover{background:color-mix(in srgb,var(--actx) 12%,transparent);border-color:var(--actx)}.ghost:disabled{opacity:.5;cursor:not-allowed}
 @media (max-height:820px){.wrap{padding-top:14px}header{margin-bottom:14px}header p{display:none}}
 @media (max-width:480px){.pbar{padding:6px 10px;gap:10px}.av{width:36px;height:36px}.pn b{font-size:15px}.pcap em{display:none}#board{--bw:calc(var(--fw)*.6);border-radius:calc(var(--fr)*.7)}.wrap{padding-left:12px;padding-right:12px}.card{padding:20px}.seg.tabs button{font-size:14px;padding:9px 2px}}
+@media (min-width:821px){#bcol{display:contents}main{grid-template-columns:auto var(--elw,200px) calc(var(--side,310px) + 32px);grid-template-rows:auto minmax(0,1fr) auto;column-gap:0;justify-content:center}#bcol #board{grid-column:1;grid-row:1/4;width:min(var(--bmax,780px),max(260px,calc(100vh - var(--bh,210px))),calc(min(100vw,var(--wrap,1330px)) - 56px - var(--elw,200px) - 10px - var(--side,310px) - 32px));width:min(var(--bmax,780px),max(260px,calc(100dvh - var(--bh,210px))),calc(min(100vw,var(--wrap,1330px)) - 56px - var(--elw,200px) - 10px - var(--side,310px) - 32px))}#elp{display:block;align-self:stretch;grid-column:2;grid-row:1/4;margin-left:10px;pointer-events:none}#pt,#pb{grid-column:2;margin-left:10px;flex-wrap:wrap;gap:6px 12px;padding:12px}#pt{grid-row:1}#pb{grid-row:3;align-self:end}#pt .pi,#pb .pi{flex:1 1 90px}#pt .pn,#pb .pn{flex-wrap:wrap;gap:2px 8px}#pt .pcap,#pb .pcap{flex-basis:100%}#pt .pcap:empty,#pb .pcap:empty{display:none}#pt .ps,#pb .ps{white-space:normal}aside{grid-column:3;grid-row:1/4;align-self:start;margin:0 0 -3000px 32px}html[data-lay="esq"] aside{grid-column:1;margin:0 32px -3000px 0}html[data-lay="esq"] #bcol #board{grid-column:2}html[data-lay="esq"] #pt,html[data-lay="esq"] #pb,html[data-lay="esq"] #elp{grid-column:3}}
 @media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}#bcol{margin:0 auto}.logo{font-size:30px}}
 .inp{font:700 1.4rem/1 monospace;letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:.6rem;border:1.5px solid var(--line2);border-radius:10px;background:var(--bg);color:inherit;width:100%;box-sizing:border-box}
 .code{font:700 2.2rem/1.4 monospace;letter-spacing:.3em;text-align:center;user-select:all}
@@ -199,7 +200,7 @@ html[data-anim="o"] *,html[data-anim="o"] *::before,html[data-anim="o"] *::after
 html[data-compact="1"]{--side:260px}
 html[data-compact="1"] .wrap{padding:14px 14px 28px}html[data-compact="1"] header{margin-bottom:12px}html[data-compact="1"] header p{display:none}
 html[data-compact="1"] main{gap:18px}html[data-compact="1"] aside{padding:16px}html[data-compact="1"] #log{height:110px}
-@media (min-width:821px){html[data-lay="esq"] main{grid-template-columns:var(--side,310px) minmax(0,1fr)}html[data-lay="esq"] aside{order:-1}}
+@media (min-width:821px){html[data-lay="esq"] main{grid-template-columns:calc(var(--side,310px) + 32px) auto var(--elw,200px)}html[data-lay="esq"] aside{order:-1}}
 /* estilos de peça (html[data-pc]) */
 html[data-pc="plana"] .pc.w{background:#f4efe4;box-shadow:0 3px 0 #b9b09a,inset 0 0 0 3px var(--kr,transparent)}
 html[data-pc="plana"] .pc.b{background:#262626;box-shadow:0 3px 0 #000,inset 0 0 0 3px var(--kr,transparent)}
@@ -324,7 +325,7 @@ const FONTES=[
  ["classica","Clássica","family=Fraunces:wght@600;800&family=Source+Sans+3:wght@400;600",'"Fraunces",Georgia,serif','"Source Sans 3",system-ui,sans-serif'],
  ["sistema","Do sistema",null,'system-ui,-apple-system,"Segoe UI",sans-serif','system-ui,-apple-system,"Segoe UI",sans-serif']
 ];
-const TAMANHOS=[["p","Pequeno",520,960],["m","Médio",640,1040],["g","Grande",780,1180]];
+const TAMANHOS=[["p","Pequeno",640,1250,240,280],["m","Médio",720,1330,170,210],["g","Grande",880,1490,130,122]];
 const ANIMS=[["n","Normal"],["r","Rápida"],["o","Desligada"]];
 const SONS=[["madeira","Madeira"],["suave","Suave"],["arcade","Arcade"],["silencioso","Silencioso"]];
 const TIPOS=[["lance","Lances"],["captura","Capturas"],["dama","Dama coroada"],["fim","Fim de partida"],["clique","Cliques nos botões"]];
@@ -341,8 +342,8 @@ function aplicarPref(salvar){
  const f=FONTES.find(x=>x[0]===pref.font)||FONTES[0],z=TAMANHOS.find(x=>x[0]===pref.size)||TAMANHOS[1];
  if(f[2])carregaFonte(f[2]);
  st.setProperty("--fh",f[3]);st.setProperty("--fb",f[4]);
- st.setProperty("--bmax",z[2]+"px");st.setProperty("--wrap",z[3]+"px");
- h.dataset.lay=pref.lay;h.dataset.compact=pref.compact?"1":"0";h.dataset.anim=pref.anim;h.dataset.lm=pref.lm?"1":"0";
+ st.setProperty("--bmax",z[2]+"px");st.setProperty("--wrap",z[3]+"px");st.setProperty("--bcut",z[4]+"px");st.setProperty("--bh",z[5]+"px");
+ h.dataset.lay=pref.lay;h.dataset.size=pref.size;h.dataset.compact=pref.compact?"1":"0";h.dataset.anim=pref.anim;h.dataset.lm=pref.lm?"1":"0";
  if(salvar){try{localStorage.setItem(PKEY,JSON.stringify(pref))}catch(e){}}
 }
 function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){}}
@@ -518,7 +519,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <section id="historico" hidden>
 <h1>Histórico</h1>
 <p id="hst">Partidas online confirmadas ficam na sua conta; as demais, neste aparelho.</p>
-<div class="card"><div class="hl" id="hlist"></div><button class="ghost" id="hclear">Apagar histórico</button></div>
+<div class="card"><div class="hl" id="hlist"></div></div>
 <button class="ghost" id="hback" style="margin-top:12px">Voltar</button>
 </section>
 <section id="perfil" hidden>
@@ -542,6 +543,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 </section>
 <main id="game" hidden>
 <div id="bcol">
+<div id="elp" aria-hidden="true"></div>
 <div class="pbar" id="pt"><div class="av" id="ptv"><img id="ptf" alt="" hidden><div class="pc" id="pta"></div></div><div class="pi"><div class="pn"><b id="ptn"></b><span class="pe" id="pte"></span></div><div class="ps" id="pts"></div></div><div class="pcap" id="ptc"></div></div>
 <div id="board" role="grid" aria-label="Tabuleiro de damas"></div>
 <div class="pbar" id="pb"><div class="av" id="pbv"><img id="pbf" alt="" hidden><div class="pc" id="pba"></div></div><div class="pi"><div class="pn"><b id="pbn"></b><span class="pe" id="pbe"></span></div><div class="ps" id="pbs"></div></div><div class="pcap" id="pbc"></div></div>
@@ -1778,12 +1780,11 @@ function histPerfil(){
 }
 $("hmall").onclick=()=>{
  show("historico");
- const pinta=()=>{const l=histJunta();histRender($("hlist"),l,"Nenhuma partida registrada ainda.");$("hclear").hidden=!histLer().length};
+ const pinta=()=>{const l=histJunta();histRender($("hlist"),l,"Nenhuma partida registrada ainda.");};
  pinta();
  histCarregar().then(ok=>{if(ok&&!$("historico").hidden)pinta()});
 };
 $("hback").onclick=()=>show("menu");
-$("hclear").onclick=()=>{if(!confirm("Apagar o histórico salvo neste aparelho? As partidas online confirmadas ficam guardadas na sua conta."))return;histSalvar([]);const l=histJunta();histRender($("hlist"),l,"Nenhuma partida registrada ainda.");$("hclear").hidden=true};
 
 $("entrar").onclick=()=>acessar(false);
 $("cadastrar").onclick=()=>acessar(true);
