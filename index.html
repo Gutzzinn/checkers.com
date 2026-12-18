@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://vjmdqkblkwvuinlacjul.supabase.co https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://vjmdqkblkwvuinlacjul.supabase.co; connect-src 'self' https://vjmdqkblkwvuinlacjul.supabase.co https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>checkers.com – damas online</title>
 <meta name="claude:search" content="Site de damas online com nove modalidades: brasileiras, internacionais (10x10), inglesas, russas, italianas, turcas, canadenses (12x12), espanholas e pool. A pessoa joga contra o computador em três níveis de dificuldade, em dois no mesmo aparelho ou online. Parecido com chess.com, mas para damas.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -61,6 +61,35 @@ html[data-lm="0"] .sq.last::before{display:none}
 .pc.hit{outline:3px solid var(--hl);outline-offset:3px;animation:hit .14s ease-in-out 2}
 @keyframes hit{50%{opacity:.25;transform:scale(.85)}}
 @media (prefers-reduced-motion:reduce){.pc.hit{animation:none}}
+/* barras dos jogadores (nome, Elo e capturas), acima e abaixo do tabuleiro */
+#bcol{display:flex;flex-direction:column;gap:10px;min-width:0;width:min(100%,var(--bmax,640px),max(260px,calc(100vh - 320px)));width:min(100%,var(--bmax,640px),max(260px,calc(100dvh - 320px)))}
+#bcol #board{width:100%}
+.pbar{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);transition:border-color .2s,box-shadow .2s}
+.pbar.on{border-color:var(--actx);box-shadow:0 0 0 1px var(--actx),var(--sh)}
+.av{width:40px;height:40px;flex:none;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center}
+.av{position:relative}
+.av .pc{width:70%}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px}
+.av img[hidden]{display:none}
+.av.ph .pc{position:absolute;right:-5px;bottom:-5px;width:17px;z-index:2;box-shadow:0 0 0 2px var(--panel)!important}
+#conta .card+.card{margin-top:12px}
+.fto{display:flex;align-items:center;gap:14px}
+.fto .av{width:64px;height:64px;border-radius:14px}.fto .av img{border-radius:13px}
+.fto .av .pc{width:34%}
+.fto .fb{flex:1;display:grid;gap:8px}.fto .ghost{margin:0;min-height:40px}
+.pi{min-width:0;flex:1;line-height:1.25}
+.pn{display:flex;align-items:center;gap:8px;min-width:0}
+.pn b{font-family:var(--fh);font-weight:800;font-size:17px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pe{flex:none;font-size:12px;font-weight:600;color:var(--mute);padding:1px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.pe:empty{display:none}
+.ps{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar.on .ps{color:var(--actx);font-weight:600}
+.pcap{display:flex;align-items:center;flex:none;min-width:0}
+.pcap em{font-style:normal;font-size:13px;font-weight:600;color:var(--mute);margin-left:8px;font-variant-numeric:tabular-nums}
+.pcap:empty{display:none}
+.mc{width:14px;height:14px;flex:none;border-radius:50%;margin-left:-8px;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.mc:first-child{margin-left:0}
+.mc.w{background:#f4efe4}.mc.b{background:#262626;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 aside{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--sh)}
 aside .go,aside .ghost{margin-top:10px}
 .rc .go{margin-top:10px}
@@ -129,8 +158,8 @@ details p{margin:8px 0 0}
 .ghost{width:100%;min-height:46px;margin-top:8px;padding:10px 14px;border:1px solid var(--line2);border-radius:14px;background:transparent;color:var(--ink);font:inherit;cursor:pointer;transition:background .15s,border-color .15s}
 .ghost:hover{background:color-mix(in srgb,var(--actx) 12%,transparent);border-color:var(--actx)}.ghost:disabled{opacity:.5;cursor:not-allowed}
 @media (max-height:820px){.wrap{padding-top:14px}header{margin-bottom:14px}header p{display:none}}
-@media (max-width:480px){#board{--bw:calc(var(--fw)*.6);border-radius:calc(var(--fr)*.7)}.wrap{padding-left:12px;padding-right:12px}.card{padding:20px}.seg.tabs button{font-size:14px;padding:9px 2px}}
-@media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}#board{margin:0 auto}.logo{font-size:30px}}
+@media (max-width:480px){.pbar{padding:6px 10px;gap:10px}.av{width:36px;height:36px}.pn b{font-size:15px}.pcap em{display:none}#board{--bw:calc(var(--fw)*.6);border-radius:calc(var(--fr)*.7)}.wrap{padding-left:12px;padding-right:12px}.card{padding:20px}.seg.tabs button{font-size:14px;padding:9px 2px}}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}#bcol{margin:0 auto}.logo{font-size:30px}}
 .inp{font:700 1.4rem/1 monospace;letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:.6rem;border:1.5px solid var(--line2);border-radius:10px;background:var(--bg);color:inherit;width:100%;box-sizing:border-box}
 .code{font:700 2.2rem/1.4 monospace;letter-spacing:.3em;text-align:center;user-select:all}
 #room[hidden]{display:none}#room{display:grid;gap:10px;padding:10px;border:1px dashed var(--actx);border-radius:10px}
@@ -138,7 +167,7 @@ details p{margin:8px 0 0}
 .inp:focus,.tx:focus{outline:0;border-color:var(--actx);box-shadow:0 0 0 3px color-mix(in srgb,var(--actx) 28%,transparent)}
 #fora[hidden],#dentro[hidden]{display:none}
 .rk{width:100%;border-collapse:collapse;text-align:center}.rk td,.rk th{padding:.5rem .3rem;border-bottom:1px solid var(--line)}.rk th{color:var(--mute);font-weight:600}
-.rk td:nth-child(2),.rk th:nth-child(2){text-align:left}.rk tr.eu{font-weight:700;color:var(--actx)}
+.rk td:nth-child(2),.rk th:nth-child(2){text-align:left}.rk tr.eu{font-weight:700;color:var(--actx)}.rk .jg{display:flex;align-items:center;gap:8px}.rk .jg img,.rk .jg i{width:28px;height:28px;flex:none;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.rk .jg i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}.rk .jg span{min-width:0;overflow-wrap:anywhere}
 #cancelar[hidden]{display:none}
 
 .cfgc{max-width:440px!important;max-height:calc(100dvh - 32px);min-height:min(640px,calc(100dvh - 32px));overflow:auto}
@@ -434,6 +463,11 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <section id="conta" hidden>
 <h1>Sua conta</h1>
 <p id="cst" aria-live="polite"></p>
+<div class="card"><div class="lb">Foto de perfil</div>
+<div class="fto"><div class="av" id="fav"><img id="ffoto" alt="Sua foto" hidden><div class="pc w"></div></div>
+<div class="fb"><button class="ghost" id="fesc" type="button">Escolher foto</button><button class="ghost" id="frem" type="button" hidden>Remover foto</button></div></div>
+<p class="sub">Aparece para você e para o adversário nas partidas e no ranking. Com a conta ativa, a foto fica salva nela; sem conta, só neste aparelho.</p>
+<input type="file" id="finp" accept="image/*" hidden></div>
 <div class="card" id="fora">
 <input class="tx" id="ap" maxlength="16" placeholder="Nome de usuário (só ao criar conta)" autocomplete="off">
 <input class="tx" id="em" type="email" placeholder="E-mail" autocomplete="username">
@@ -454,7 +488,11 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <button class="ghost" id="sair">Sair da conta</button></div>
 </section>
 <main id="game" hidden>
+<div id="bcol">
+<div class="pbar" id="pt"><div class="av" id="ptv"><img id="ptf" alt="" hidden><div class="pc" id="pta"></div></div><div class="pi"><div class="pn"><b id="ptn"></b><span class="pe" id="pte"></span></div><div class="ps" id="pts"></div></div><div class="pcap" id="ptc"></div></div>
 <div id="board" role="grid" aria-label="Tabuleiro de damas"></div>
+<div class="pbar" id="pb"><div class="av" id="pbv"><img id="pbf" alt="" hidden><div class="pc" id="pba"></div></div><div class="pi"><div class="pn"><b id="pbn"></b><span class="pe" id="pbe"></span></div><div class="ps" id="pbs"></div></div><div class="pcap" id="pbc"></div></div>
+</div>
 <div class="ov" id="res" hidden role="dialog" aria-modal="true" aria-labelledby="rt"><div class="rc"><div class="ic" id="ic"></div><div class="rt" id="rt"></div><p id="rs"></p><button class="go" id="rnew">Nova partida</button><button class="ghost" id="rmain">Menu principal</button><button class="ghost" id="rpgn">Copiar PGN</button><button class="ghost" id="rview">Ver tabuleiro</button></div></div>
 <aside>
 <h2 id="gt">Partida contra o computador</h2>
@@ -463,7 +501,6 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <button class="ghost" id="quit">Abortar partida</button>
 <button class="go" id="new" hidden>Nova partida</button>
 <button class="ghost" id="tomain" hidden>Menu principal</button>
-<div class="cap"><span id="cw">Você capturou: 0</span><span id="cb">Computador: 0</span></div>
 <ol id="log"></ol>
 <button class="ghost" id="cpgn" disabled>Copiar PGN</button>
 </aside>
@@ -826,7 +863,7 @@ function sfx(k){
 /* ===== Elo: um para partidas online e outro contra o computador ===== */
 const KEY="damas-elo-v3",BOT={1:200,3:600,5:1000};
 const novo=()=>({r:400,n:0,w:0,l:0,d:0});
-let elo={cpu:novo(),cv:{},pend:null,pendOn:null},counted=false,delta=null,oppElo=null,oppUid=null,matchId=null,perfil=null;
+let elo={cpu:novo(),cv:{},pend:null,pendOn:null},counted=false,delta=null,oppElo=null,oppNome="",oppFoto="",oppAv="",oppUid=null,matchId=null,perfil=null;
 function loadElo(){try{Object.assign(elo,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}}
 function saveElo(){try{localStorage.setItem(KEY,JSON.stringify(elo))}catch(e){}}
 const cpuP=v=>v==="br"?elo.cpu:(elo.cv[v]||(elo.cv[v]=novo()));
@@ -939,6 +976,75 @@ function click(i){
  part=moves.some(m=>m.path[0]===i)?[i]:[];
  render();
 }
+const FKEY="damas-foto-v1",okFoto=x=>typeof x==="string"&&x.length<30000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x);
+let minhaFoto="";try{const f=localStorage.getItem(FKEY);if(okFoto(f))minhaFoto=f}catch(e){}
+let AV_BASE="";/* definido na seção da conta */
+const avUrl=a=>AV_BASE&&typeof a==="string"&&/^[0-9a-f-]{36}\/avatar\?v=\d{1,12}$/.test(a)?AV_BASE+a:"";
+const okImg=x=>okFoto(x)||(AV_BASE&&typeof x==="string"&&x.startsWith(AV_BASE)&&avUrl(x.slice(AV_BASE.length))===x);
+const fotoConta=()=>perfil&&perfil.avatar?avUrl(perfil.avatar):"";
+const minhaImg=()=>minhaFoto||fotoConta();
+function fotoUI(){
+ const f=$("ffoto"),m=minhaImg();f.hidden=!m;if(m&&f.getAttribute("src")!==m)f.src=m;
+ $("fav").classList.toggle("ph",!!m);$("frem").hidden=!m;
+}
+function setFoto(d){
+ minhaFoto=d;try{d?localStorage.setItem(FKEY,d):localStorage.removeItem(FKEY)}catch(e){}
+ fotoUI();if(typeof render==="function"&&B)render();
+}
+function lerFoto(file){
+ if(!file||!/^image\//.test(file.type))return;
+ const fr=new FileReader();
+ fr.onload=()=>{
+  const im=new Image();
+  im.onload=()=>{
+   const S=96,c=document.createElement("canvas");c.width=c.height=S;
+   const m=Math.min(im.width,im.height),x=c.getContext("2d");
+   x.fillStyle="#fff";x.fillRect(0,0,S,S);
+   x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);
+   setFoto(c.toDataURL("image/jpeg",.82));
+   if(typeof db!=="undefined"&&db&&user){
+    const g=document.createElement("canvas");g.width=g.height=256;
+    const y=g.getContext("2d");y.fillStyle="#fff";y.fillRect(0,0,256,256);
+    y.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,256,256);
+    g.toBlob(b=>{
+     if(b&&b.type==="image/webp")subirAvatar(b);
+     else g.toBlob(b2=>{if(b2)subirAvatar(b2)},"image/jpeg",.85);
+    },"image/webp",.85);
+   }
+  };
+  im.src=fr.result;
+ };
+ fr.readAsDataURL(file);
+}
+function barra(p,cor,nome,elo,sub,caps,foto){
+ $(p+"a").className="pc "+(cor===1?"w":"b");
+ const im=$(p+"f"),ok=okImg(foto);im.hidden=!ok;if(ok&&im.getAttribute("src")!==foto)im.src=foto;$(p+"v").classList.toggle("ph",ok);
+ $(p+"n").textContent=nome;$(p+"e").textContent=elo==null?"":elo;
+ $(p+"s").textContent=sub;
+ $(p).classList.toggle("on",!over&&turn===cor);
+ const c=$(p+"c");c.textContent="";
+ if(caps>0){
+  c.title=caps+(caps===1?" peça capturada":" peças capturadas");
+  for(let i=0;i<caps;i++){const d=document.createElement("i");d.className="mc "+(cor===1?"b":"w");c.append(d)}
+  const e=document.createElement("em");e.textContent="×"+caps;c.append(e);
+ }
+}
+function barras(){
+ const cn=c=>c===1?"Brancas":"Pretas",nv=["","Fácil","","Médio","","Difícil"][level];
+ const baixo=local?1:me,cima=-baixo;
+ if(local){
+  barra("pt",cima,"Jogador 2",null,cn(cima),cb,"");
+  barra("pb",baixo,"Jogador 1",null,cn(baixo),cw,minhaFoto);
+  return;
+ }
+ const meu=net?(user&&perfil?perfil.apelido:"Você"):(perfil?perfil.apelido:"Você");
+ const rk=!net||V.id==="br";
+ const eu=rk?(net?(perfil?perfil.elo:null):cpuP(V.id).r):null;
+ const adv=net?(oppNome||"Adversário"):"Computador";
+ const ea=rk?(net?oppElo:BOT[level]):null;
+ barra("pt",cima,adv,ea,cn(cima)+(net?"":" · nível "+nv.toLowerCase()),cb,net?(oppFoto||oppAv):"");
+ barra("pb",baixo,meu,eu,cn(baixo),cw,minhaImg());
+}
 function render(){
  const el=document.getElementById("board"),N=V.n;el.innerHTML="";
  el.className=(V.ortho?"mono ":"")+"n"+N;el.style.setProperty("--n",N);
@@ -956,11 +1062,9 @@ function render(){
   el.append(s);
  }
  document.getElementById("st").textContent=msg;
- document.getElementById("cw").textContent=(local?"Brancas capturaram: ":"Você capturou: ")+cw;
- document.getElementById("cb").textContent=(local?"Pretas capturaram: ":net?"Adversário: ":"Computador: ")+cb;
+ barras();
  document.getElementById("info").textContent=V.tit+". "+(net?"Sala "+room:"Nível "+["","fácil","","médio","","difícil"][level])+", você de "+(me===1?"brancas":"pretas");
- if(!net||V.id==="br")document.getElementById("info").textContent+=". Elo: você "+meuElo()+", "+(net?"adversário ":"computador ")+(vsElo()??"—");
- else document.getElementById("info").textContent+=". Esta modalidade não vale Elo online.";
+ if(net&&V.id!=="br")document.getElementById("info").textContent+=". Esta modalidade não vale Elo online.";
  if(local)document.getElementById("info").textContent=V.tit+": dois jogadores no mesmo aparelho";
  const q=document.getElementById("quit");q.hidden=over;document.getElementById("new").hidden=!over;document.getElementById("tomain").hidden=!over;
  const g=document.getElementById("game");if(over)g.dataset.r=result;else delete g.dataset.r;
@@ -990,6 +1094,10 @@ function start(){
 }
 let mc=0,hm=false;
 const $=id=>document.getElementById(id);
+$("fesc").onclick=()=>$("finp").click();
+$("finp").onchange=e=>{lerFoto(e.target.files[0]);e.target.value=""};
+$("frem").onclick=async()=>{setFoto("");if(typeof removerAvatar==="function"&&user&&perfil&&perfil.avatar)await removerAvatar()};
+fotoUI();
 function show(id){for(const x of ["menu","setup","online","rank","conta","game"])$(x).hidden=x!==id;$("hmenu").hidden=id==="menu";hm=false;$("hmenu").textContent="← Menu";window.scrollTo(0,0)}
 function mrender(){
  document.querySelectorAll("#mlv button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.l===level));
@@ -1070,7 +1178,7 @@ function iniciaVar(){
 function send(d){if(conn&&conn.open)conn.send(d)}
 function leave(){
  parar();local=false;
- const p=peer;peer=null;conn=null;net=false;room="";matchId=oppUid=oppElo=null;inbox=[];wantMe=wantOpp=false;
+ const p=peer;peer=null;conn=null;net=false;room="";matchId=oppUid=oppElo=null;oppNome="";oppFoto="";oppAv="";inbox=[];wantMe=wantOpp=false;
  if(p)setTimeout(()=>p.destroy(),200);
  $("room").hidden=true;$("host").disabled=$("join").disabled=false;ovar();ost("");
 }
@@ -1113,7 +1221,7 @@ function conectar(code){
  p.on("open",()=>{
   if(peer!==p)return;
   const c=p.connect(PRE+code,{reliable:true});wire(c);
-  c.on("open",()=>c.send({t:"hello",uid:user?user.id:null}));
+  c.on("open",()=>c.send({t:"hello",uid:user?user.id:null,nome:perfil?perfil.apelido:null,foto:minhaFoto||null}));
  });
 }
 function wire(c){
@@ -1128,22 +1236,22 @@ function wire(c){
  });
 }
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:r&3|8).toString(16)});
-function begin(color,id,uid,v){
+function begin(color,id,uid,v,nome,foto){
  clearInterval(tmBusca);clearTimeout(tmPareado);buscando=false;viaFila=false;local=false;$("cancelar").hidden=true;
- if(isHost){id=uuid();send({t:"start",color:-color,id,uid:user?user.id:null,v:V.id})}
+ if(isHost){id=uuid();send({t:"start",color:-color,id,uid:user?user.id:null,v:V.id,nome:perfil?perfil.apelido:null,foto:minhaFoto||null})}
  else setVar(VARS[v]?v:"br",false);
  const rk=V.id==="br";/* só as brasileiras pontuam no ranking */
- matchId=rk?(id||null):null;oppUid=rk?(uid||null):null;oppElo=null;
+ matchId=rk?(id||null):null;oppUid=rk?(uid||null):null;oppElo=null;oppNome=String(nome||"").slice(0,20);oppFoto=okFoto(foto)?foto:"";
  if(db&&user&&oppUid&&matchId){
   db.rpc("iniciar_partida",{p_id:matchId,p_adv:oppUid}).then(()=>{});
-  db.rpc("ver_jogador",{p_id:oppUid}).then(({data})=>{if(data&&data[0]&&matchId===id){oppElo=data[0].elo;render()}});
+  db.rpc("ver_jogador",{p_id:oppUid}).then(({data})=>{if(data&&data[0]&&matchId===id){oppElo=data[0].elo;if(data[0].apelido)oppNome=data[0].apelido;oppAv=avUrl(data[0].avatar);render()}});
  }
  net=true;me=color;inbox=[];wantMe=wantOpp=false;
  show("game");start();
 }
 function receive(d){
- if(d.t==="hello"){if(isHost&&!net)begin(oc||(Math.random()<.5?1:-1),null,d.uid)}
- else if(d.t==="start")begin(d.color,d.id,d.uid,d.v);
+ if(d.t==="hello"){if(isHost&&!net)begin(oc||(Math.random()<.5?1:-1),null,d.uid,null,d.nome,d.foto)}
+ else if(d.t==="start")begin(d.color,d.id,d.uid,d.v,d.nome,d.foto);
  else if(d.t==="full"){leave();ost("Essa sala já está cheia.")}
  else if(d.t==="move"){inbox.push(d.path);pull()}
  else if(d.t==="resign"){if(!over){end("win","O adversário abandonou a partida.");render()}}
@@ -1161,7 +1269,7 @@ function rematch(){
 }
 function tryAgain(){
  if(!(wantMe&&wantOpp))return false;
- if(isHost)begin(-me,null,oppUid);
+ if(isHost)begin(-me,null,oppUid,null,oppNome,oppFoto);
  return true;
 }
 /* ===== Partida rápida: o servidor junta dois jogadores de Elo parecido ===== */
@@ -1214,13 +1322,49 @@ $("copy").onclick=()=>{
 const SUPA_URL="https://vjmdqkblkwvuinlacjul.supabase.co";
 const SUPA_KEY="sb_publishable_pirigP53kudiGnBp3_bpBw_N5ZZXT_r";/* cole aqui a chave publishable (ou anon). NUNCA use a secret/service_role */
 const db=SUPA_URL&&SUPA_KEY&&window.supabase?window.supabase.createClient(SUPA_URL,SUPA_KEY):null;
+AV_BASE=SUPA_URL+"/storage/v1/object/public/avatares/";
 const SEM="Contas e ranking ainda não foram configurados.";
 let user=null;
 function cst(t){$("cst").textContent=t}
 async function carregarPerfil(){
- if(!db||!user){perfil=null;showElo();conta();return}
+ if(!db||!user){perfil=null;showElo();conta();fotoUI();return}
  const{data}=await db.rpc("meu_perfil");
- perfil=data&&data[0]||null;showElo();conta();
+ perfil=data&&data[0]||null;showElo();conta();fotoUI();
+ if(perfil&&perfil.avatar)baixarAvatar(perfil.avatar);
+}
+const SVKEY="damas-foto-sv";
+async function baixarAvatar(av){
+ /* traz a foto da conta para este aparelho (96px), para também ser enviada ao adversário */
+ let atual="";try{atual=localStorage.getItem(SVKEY)||""}catch(e){}
+ if(atual===av&&minhaFoto)return;
+ const u=avUrl(av);if(!u)return;
+ try{
+  const r=await fetch(u);if(!r.ok)return;
+  const bm=await createImageBitmap(await r.blob());
+  const S=96,c=document.createElement("canvas");c.width=c.height=S;
+  const m=Math.min(bm.width,bm.height),x=c.getContext("2d");
+  x.fillStyle="#fff";x.fillRect(0,0,S,S);
+  x.drawImage(bm,(bm.width-m)/2,(bm.height-m)/2,m,m,0,0,S,S);
+  if(!perfil||perfil.avatar!==av)return;
+  setFoto(c.toDataURL("image/jpeg",.82));
+  try{localStorage.setItem(SVKEY,av)}catch(e){}
+ }catch(e){}
+}
+async function subirAvatar(blob){
+ if(!db||!user)return;
+ cst("Enviando a foto…");
+ const{error}=await db.storage.from("avatares").upload(user.id+"/avatar",blob,{upsert:true,contentType:blob.type});
+ if(error){cst("Não foi possível enviar a foto para a conta. A foto continua salva neste aparelho.");return}
+ const r=await db.rpc("definir_avatar");
+ if(r.error){cst("A foto foi enviada, mas não foi possível ativá-la. Tente de novo.");return}
+ await carregarPerfil();cst("Foto salva na sua conta.");
+}
+async function removerAvatar(){
+ if(!db||!user)return;
+ await db.storage.from("avatares").remove([user.id+"/avatar"]);
+ await db.rpc("remover_avatar");
+ try{localStorage.removeItem(SVKEY)}catch(e){}
+ await carregarPerfil();
 }
 function conta(){
  $("fora").hidden=!!user;$("dentro").hidden=!user;
@@ -1292,7 +1436,18 @@ async function ranking(){
  data.forEach(j=>{
   const tr=document.createElement("tr");
   if(j.eu)tr.className="eu";
-  for(const v of [j.pos,j.apelido+" (@"+j.usuario+")",j.elo,j.v,j.e,j.d]){const td=document.createElement("td");td.textContent=v;tr.append(td)}
+  for(const [k,v] of [j.pos,null,j.elo,j.v,j.e,j.d].entries()){
+   const td=document.createElement("td");
+   if(k===1){
+    const w=document.createElement("div");w.className="jg";
+    const u=avUrl(j.avatar);let f;
+    if(u){f=document.createElement("img");f.src=u;f.alt="";f.loading="lazy";f.decoding="async"}
+    else{f=document.createElement("i");f.textContent=(j.apelido||"?").charAt(0).toUpperCase()}
+    const t=document.createElement("span");t.textContent=j.apelido+" (@"+j.usuario+")";
+    w.append(f,t);td.append(w);
+   }else td.textContent=v;
+   tr.append(td);
+  }
   $("rkb").append(tr);
  });
 }
@@ -1336,7 +1491,7 @@ if(db)db.auth.onAuthStateChange((ev,sessao)=>{
  if(ev==="SIGNED_OUT")recup=false;
  conta();
  setTimeout(async()=>{
-  if(!user){perfil=null;showElo();conta();return}
+  if(!user){perfil=null;showElo();conta();fotoUI();return}
   await db.rpc("fechar_pendentes");
   loadElo();
   if(elo.pendOn&&elo.pendOn.id!==matchId){const id=elo.pendOn.id;elo.pendOn=null;saveElo();await relatar(id,"loss")}
