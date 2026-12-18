@@ -517,9 +517,9 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <button class="ghost" id="amback">Voltar</button>
 </section>
 <section id="historico" hidden>
-<h1>Histórico</h1>
+<h1 id="hh1">Histórico</h1>
 <p id="hst">Partidas online confirmadas ficam na sua conta; as demais, neste aparelho.</p>
-<div class="card"><div class="hl" id="hlist"></div></div>
+<div class="card"><div class="hl" id="hlist"></div><button class="ghost" id="hmais" hidden style="margin-top:10px">Mostrar mais</button></div>
 <button class="ghost" id="hback" style="margin-top:12px">Voltar</button>
 </section>
 <section id="perfil" hidden>
@@ -536,7 +536,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="pfg"><div><b id="pfhv"></b><span>Vitórias suas</span></div><div><b id="pfhe"></b><span>Empates</span></div><div><b id="pfhd"></b><span>Derrotas suas</span></div></div>
 </div>
 <p class="sub" id="pftx"></p>
-<div id="pfhist" hidden><div class="lb" id="pfhlb">Suas últimas partidas</div><div class="hl" id="pfhl2"></div></div>
+<div id="pfhist" hidden><div class="lb" id="pfhlb">Suas últimas partidas</div><div class="hl" id="pfhl2"></div><button class="ghost" id="pfhall" style="margin-top:10px">Ver histórico completo</button></div>
 </div>
 <button class="go" id="pfamigo" hidden></button>
 <button class="ghost" id="pfback">Voltar</button>
@@ -1707,7 +1707,7 @@ function abrirConta(){
 }
 $("toconta").onclick=abrirConta;
 /* ===== Histórico de partidas (salvo neste aparelho) ===== */
-const HKEY="damas-hist-v1",HMAX=50;
+const HKEY="damas-hist-v1",HMAX=300;
 function histLer(){try{const a=JSON.parse(localStorage.getItem(HKEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
 function histSalvar(a){try{localStorage.setItem(HKEY,JSON.stringify(a.slice(0,HMAX)))}catch(e){}}
 let gravado=false;
@@ -1756,6 +1756,7 @@ async function histOutro(p){
  const a=data.map(histMap);
  $("pfhlb").textContent="Últimas partidas de "+p.apelido;
  box.hidden=!a.length;if(a.length)histRender($("pfhl2"),a,"");
+ $("pfhall").onclick=()=>histTela({titulo:"Histórico de "+p.apelido,sub:"Partidas online com resultado confirmado · "+VARS[mod].nome,mod,rpc:"historico_de",args:{p_usuario:alvo,p_mod:mod},volta:()=>abrirPerfil(alvo,pfDe,mod)});
 }
 async function histCarregar(){
  if(!db||!user){histSrv=null;return false}
@@ -1777,14 +1778,50 @@ function histPerfil(){
  };
  pinta();
  histCarregar().then(ok=>{if(ok&&mod===pfMod&&!$("perfil").hidden)pinta()});
+ $("pfhall").onclick=()=>histTela({titulo:"Seu histórico",sub:VARS[mod].nome+" · partidas online confirmadas ficam na sua conta; as contra o computador, neste aparelho.",mod,rpc:"meu_historico",args:{p_mod:mod},semLocal:true,volta:()=>abrirPerfil(pfUser,pfDe,mod)});
 }
-$("hmall").onclick=()=>{
- show("historico");
- const pinta=()=>{const l=histJunta();histRender($("hlist"),l,"Nenhuma partida registrada ainda.");};
- pinta();
- histCarregar().then(ok=>{if(ok&&!$("historico").hidden)pinta()});
+/* tela de histórico completo: busca TODAS as páginas do servidor (100 por vez) e mostra 50 por vez */
+let hAll=[],hN=50,hSeq=0,histVolta=null;
+const hPinta=()=>{
+ histRender($("hlist"),hAll.slice(0,hN),"Nenhuma partida registrada ainda.");
+ $("hmais").hidden=hAll.length<=hN;
+ $("hmais").textContent="Mostrar mais ("+(hAll.length-hN)+" restantes)";
 };
-$("hback").onclick=()=>show("menu");
+async function histTudo(rpc,args){
+ const out=[];
+ for(let off=0;off<2000;off+=100){
+  const{data,error}=await db.rpc(rpc,{...args,p_limit:100,p_offset:off});
+  if(error||!Array.isArray(data))return out.length?out:null;
+  out.push(...data.map(histMap));
+  if(data.length<100)break;
+ }
+ return out;
+}
+async function histTela(o){
+ const seq=++hSeq;
+ histVolta=o.volta||null;hN=50;
+ show("historico");
+ $("hh1").textContent=o.titulo||"Histórico";
+ $("hst").textContent=o.sub||"";
+ const meu=o.rpc==="meu_historico"||!o.rpc;
+ const locais=()=>histLer().filter(h=>(!o.mod||h.v===o.mod)&&!(o.semLocal&&h.modo==="local"));
+ hAll=meu?locais().sort((x,y)=>y.t-x.t):[];
+ hPinta();
+ if(!db||(meu&&!user))return;
+ if(!meu||user){
+  $("hst").textContent=($("hst").textContent+" Carregando…").trim();
+  const srv=await histTudo(o.rpc||"meu_historico",o.args||{p_mod:null});
+  if(seq!==hSeq||$("historico").hidden)return;
+  $("hst").textContent=o.sub||"";
+  if(!srv)return;
+  hAll=meu?srv.concat(locais().filter(h=>!h.rk)).sort((x,y)=>y.t-x.t):srv;
+  $("hst").textContent=(o.sub?o.sub+" · ":"")+hAll.length+(hAll.length===1?" partida":" partidas");
+  hPinta();
+ }
+}
+$("hmais").onclick=()=>{hN+=50;hPinta()};
+$("hmall").onclick=()=>histTela({titulo:"Histórico",sub:"Partidas online confirmadas ficam na sua conta; as demais, neste aparelho.",rpc:"meu_historico",args:{p_mod:null},volta:()=>show("menu")});
+$("hback").onclick=()=>{if(histVolta)histVolta();else show("menu")};
 
 $("entrar").onclick=()=>acessar(false);
 $("cadastrar").onclick=()=>acessar(true);
