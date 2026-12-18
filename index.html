@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://vjmdqkblkwvuinlacjul.supabase.co https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>checkers.com – damas brasileiras online</title>
 <meta name="claude:search" content="Site de damas brasileiras online. A pessoa joga contra o computador em um tabuleiro 8x8 com captura obrigatória pela lei da maioria, damas voadoras e três níveis de dificuldade. Visual de tabuleiro verde e creme. Parecido com chess.com, mas para damas.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -346,16 +347,22 @@ function aplicarTab(salvar){
 <h1>Sua conta</h1>
 <p id="cst" aria-live="polite"></p>
 <div class="card" id="fora">
-<input class="tx" id="ap" maxlength="16" placeholder="Nome de usuário (só ao criar conta)" autocomplete="username">
-<input class="tx" id="em" type="email" placeholder="E-mail" autocomplete="email">
-<input class="tx" id="pw" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password">
+<input class="tx" id="ap" maxlength="16" placeholder="Nome de usuário (só ao criar conta)" autocomplete="off">
+<input class="tx" id="em" type="email" placeholder="E-mail" autocomplete="username">
+<input class="tx" id="pw" type="password" maxlength="72" placeholder="Senha (mínimo 8 caracteres)" autocomplete="current-password">
 <button class="go" id="entrar">Entrar</button>
 <button class="ghost" id="cadastrar">Criar conta</button>
+<button class="ghost" id="esqueci" type="button">Esqueci minha senha</button>
 </div>
 <div class="card" id="dentro" hidden>
 <div class="lb">Apelido (aparece no ranking; pode trocar 1 vez por dia)</div>
 <input class="tx" id="apel" maxlength="20" autocomplete="off">
 <button class="go" id="salvapel">Salvar apelido</button>
+<hr class="sep">
+<div class="lb">Trocar senha</div>
+<input class="tx" id="nsenha" type="password" maxlength="72" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password">
+<button class="ghost" id="trocasenha">Trocar senha</button>
+<hr class="sep">
 <button class="ghost" id="sair">Sair da conta</button></div>
 </section>
 <main id="game" hidden>
@@ -464,8 +471,8 @@ document.getElementById("rpgn").onclick=e=>copiarPGN(e.currentTarget);
  marca();
 })();
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 const D=[[-1,-1],[-1,1],[1,-1],[1,1]],ok=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
 let B,turn,reps={},pm=0,arm=false,result="",rsub="",showRes=false,sound=true,me=1,level=3,part=[],moves=[],hist=[],over=false,busy=false,quiet=0,last=[],cw=0,cb=0,msg="";
@@ -968,7 +975,7 @@ async function carregarPerfil(){
 function conta(){
  $("fora").hidden=!!user;$("dentro").hidden=!user;
  $("toconta").textContent=user?"Conta: "+(perfil?perfil.apelido:"…"):"Entrar ou cadastrar";
- cst(!db?SEM:user?"Você entrou"+(perfil?" como "+perfil.apelido+" (@"+perfil.usuario+")":"")+".":"Entre na sua conta ou crie uma para aparecer no ranking.");
+ cst(!db?SEM:recup&&user?"Defina a sua nova senha abaixo, no campo “Trocar senha”.":user?"Você entrou"+(perfil?" como "+perfil.apelido+" (@"+perfil.usuario+")":"")+".":"Entre na sua conta ou crie uma para aparecer no ranking.");
  if(perfil&&document.activeElement!==$("apel"))$("apel").value=perfil.apelido;
 }
 async function relatar(id,r){
@@ -984,16 +991,30 @@ async function acompanhar(id){
  }
  if(matchId===id){delta="pend";render()}
 }
+const COMUNS=["12345678","123456789","1234567890","12341234","87654321","11111111","00000000","password","password1","passw0rd","qwerty123","qwertyuiop","asdfghjk","qazwsxedc","senha123","senha1234","senhasenha","abc12345","iloveyou","admin123","brasil123","123123123","1q2w3e4r","minhasenha"];
+function senhaFraca(p,email,usuario){
+ if(p.length<8)return "A senha precisa ter pelo menos 8 caracteres.";
+ const l=p.toLowerCase(),loc=(email||"").split("@")[0].toLowerCase(),u=(usuario||"").toLowerCase();
+ if(COMUNS.includes(l)||/^(.)\1+$/.test(p))return "Essa senha é muito comum. Escolha outra.";
+ if(/^\d+$/.test(p)&&p.length<12)return "Não use só números. Misture letras e números.";
+ if((u.length>=3&&l.includes(u))||(loc.length>=4&&l.includes(loc)))return "Não use o seu usuário ou e-mail dentro da senha.";
+ return "";
+}
+const FRACA="Senha fraca demais. Use 8 ou mais caracteres e evite senhas comuns.",MUITAS="Muitas tentativas. Aguarde alguns minutos e tente de novo.";
+let recup=false;
 async function acessar(nova){
  if(!db){cst(SEM);return}
  const email=$("em").value.trim(),password=$("pw").value,usuario=$("ap").value.trim();
- if(!email||password.length<6){cst("Preencha o e-mail e uma senha com pelo menos 6 caracteres.");return}
+ if(!email||!password){cst("Preencha o e-mail e a senha.");return}
+ if(nova){const f=senhaFraca(password,email,usuario);if(f){cst(f);return}}
  if(nova&&!/^[A-Za-z0-9_]{3,16}$/.test(usuario)){cst("O nome de usuário precisa ter de 3 a 16 letras sem acento, números ou _.");return}
  cst("Aguarde…");
  const{data,error}=nova
   ?await db.auth.signUp({email,password,options:{data:{usuario},emailRedirectTo:location.origin+location.pathname}})
   :await db.auth.signInWithPassword({email,password});
- if(error){
+if(error){
+  if(error.code==="weak_password"){cst(FRACA);return}
+  if(error.status===429||/rate limit/i.test(error.message||"")){cst(MUITAS);return}
   cst(nova?"Não foi possível cadastrar. O nome de usuário pode já estar em uso.":/confirm/i.test(error.message)?"Confirme seu e-mail antes de entrar (veja o link na sua caixa de entrada).":"Não foi possível entrar. Confira o e-mail e a senha.");
   return;
  }
@@ -1020,6 +1041,25 @@ $("toconta").onclick=()=>{conta();show("conta")};
 $("entrar").onclick=()=>acessar(false);
 $("cadastrar").onclick=()=>acessar(true);
 $("sair").onclick=async()=>{await db.auth.signOut()};
+$("ap").oninput=()=>{$("pw").autocomplete=$("ap").value.trim()?"new-password":"current-password"};
+$("cadastrar").addEventListener("pointerdown",()=>{$("pw").autocomplete="new-password"});
+$("esqueci").onclick=async()=>{
+ if(!db){cst(SEM);return}
+ const email=$("em").value.trim();
+ if(!email){cst("Digite o seu e-mail no campo acima e toque em “Esqueci minha senha”.");return}
+ cst("Aguarde…");
+ const{error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ cst(error&&(error.status===429||/rate limit/i.test(error.message||""))?MUITAS:"Se esse e-mail tiver conta, enviamos um link para criar uma nova senha.");
+};
+$("trocasenha").onclick=async()=>{
+ if(!db||!user)return;
+ const novaSenha=$("nsenha").value,f=senhaFraca(novaSenha,user.email||"",perfil?perfil.usuario:"");
+ if(f){cst(f);return}
+ cst("Aguarde…");
+ const{error}=await db.auth.updateUser({password:novaSenha});
+ if(error){cst(error.code==="weak_password"?FRACA:error.code==="same_password"?"A nova senha precisa ser diferente da atual.":error.status===429?MUITAS:"Não foi possível trocar a senha. Entre de novo e tente outra vez.");return}
+ $("nsenha").value="";recup=false;cst("Senha alterada com sucesso.");
+};
 $("salvapel").onclick=async()=>{
  const{error}=await db.rpc("trocar_apelido",{p_novo:$("apel").value});
  if(error){cst("Não foi possível trocar. Use de 3 a 20 caracteres, e só dá para trocar uma vez por dia.");return}
@@ -1030,8 +1070,11 @@ loadElo();
 if(elo.pend){calc("cpu",elo.pend.vs,"loss");elo.pend=null;saveElo()}/* fechou a página no meio: derrota */
 showElo();
 conta();
-if(db)db.auth.onAuthStateChange((_,sessao)=>{
- user=sessao?sessao.user:null;conta();
+if(db)db.auth.onAuthStateChange((ev,sessao)=>{
+ user=sessao?sessao.user:null;
+ if(ev==="PASSWORD_RECOVERY"){recup=true;show("conta");setTimeout(()=>$("nsenha").focus(),80)}
+ if(ev==="SIGNED_OUT")recup=false;
+ conta();
  setTimeout(async()=>{
   if(!user){perfil=null;showElo();conta();return}
   await db.rpc("fechar_pendentes");
