@@ -23,7 +23,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.5}
 .wrap{max-width:var(--wrap,1040px);margin:0 auto;padding:30px 20px 56px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:30px}
-.brand{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer;border-radius:12px}.brand[aria-disabled="true"]{cursor:default}.brand:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 .brand svg{width:46px;height:46px;flex:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.22))}
 .mark .c1{stop-color:color-mix(in srgb,var(--hl) 55%,#fff)}.mark .c2{stop-color:var(--hl)}
 .mark .crown{stroke:color-mix(in srgb,var(--hl) 30%,#000)}
@@ -72,7 +72,7 @@ html[data-lm="0"] .sq.last::before{display:none}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px}
 .av img[hidden]{display:none}
 .av.ph .pc{position:absolute;right:-5px;bottom:-5px;width:17px;z-index:2;box-shadow:0 0 0 2px var(--panel)!important}
-#conta .card+.card{margin-top:12px}
+#tp-conta #cst{margin:14px 0 12px}#tp-conta .card{box-shadow:none;padding:16px;margin-top:12px}#tp-conta .card .lb{margin-bottom:0}
 .fto{display:flex;align-items:center;gap:14px}
 .fto .av{width:64px;height:64px;border-radius:14px}.fto .av img{border-radius:13px}
 .fto .av .pc{width:34%}
@@ -109,6 +109,9 @@ details{margin-top:14px;font-size:14px;color:var(--mute)}
 summary{cursor:pointer;color:var(--ink)}
 details p{margin:8px 0 0}
 [hidden]{display:none!important}
+.hl{display:flex;flex-direction:column;gap:8px}.hi{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.hi .hr2{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff}.hi .hr2.win{background:#3a9d5d}.hi .hr2.loss{background:#d0554f}.hi .hr2.draw{background:#8a8f98}
+.hi b{display:block;font-size:15px}.hi small{color:var(--mute);font-size:13px}.hi .he{text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.hl .vz{color:var(--mute);margin:0;font-size:14px}
 .gear{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);cursor:pointer;padding:0}
 #cfg{--rcol:var(--acc)}
 .cfgc{text-align:left}
@@ -136,13 +139,13 @@ details p{margin:8px 0 0}
 .rc p{color:var(--mute);margin:8px 0 20px}
 @keyframes pop{from{opacity:0;transform:scale(.94)}}
 @media (prefers-reduced-motion:reduce){.rc{animation:none}}
-#menu,#setup,#online,#rank,#conta,#perfil{max-width:480px;margin:18px auto 0}
+#menu,#setup,#online,#rank,#historico,#perfil{max-width:480px;margin:18px auto 0}
 #rank{max-width:560px}
-#online h1,#rank h1,#conta h1,#perfil h1{font-family:var(--fh);font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}
+#online h1,#rank h1,#historico h1,#perfil h1{font-family:var(--fh);font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}
 #menu details{margin-top:18px}
 #vch .chip,#rkm .chip,#pfm .chip{min-height:36px;padding:7px 12px}#rkm,#pfm{margin-bottom:12px}
 #menu h1,#setup h1{font-family:var(--fh);font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}
-#menu>p,#setup>p,#online>p,#rank>p,#conta>p,#perfil>p{color:var(--mute);margin:0 0 26px}
+#menu>p,#setup>p,#online>p,#rank>p,#historico>p,#perfil>p{color:var(--mute);margin:0 0 26px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--sh)}
 .card .go,.card .ghost,.card .seg{margin:0}
 .card .lb{margin:6px 0 0}.card>.lb:first-child{margin-top:0}
@@ -360,7 +363,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 </head>
 <body>
 <div class="wrap">
-<header><div class="brand"><svg class="mark" viewBox="0 0 72 72" aria-hidden="true"><defs>
+<header><div class="brand" id="brand" role="link" tabindex="0" aria-label="Voltar ao menu" title="Voltar ao menu"><svg class="mark" viewBox="0 0 72 72" aria-hidden="true"><defs>
 <linearGradient id="lt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d2e1d"/><stop offset="1" stop-color="#170d08"/></linearGradient>
 <radialGradient id="lp" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#6a6a6a"/><stop offset=".5" stop-color="#1e1e1e"/><stop offset="1" stop-color="#050505"/></radialGradient>
 <linearGradient id="lr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="c1"/><stop offset="1" class="c2"/></linearGradient>
@@ -376,7 +379,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <g transform="translate(24 22.5)" fill="url(#lr)" class="crown" stroke-width=".9" stroke-linejoin="round"><path d="M3.5 18.5 2.5 8l5.5 4.5L12 5l4 7.5L21.5 8l-1 10.5z"/><rect x="3.5" y="19.8" width="17" height="2.6" rx="1"/><circle cx="2.5" cy="7.5" r="1.5"/><circle cx="12" cy="4.5" r="1.5"/><circle cx="21.5" cy="7.5" r="1.5"/></g>
 </svg><div class="logo">checkers<span>.com</span></div></div><div class="hr"><p id="hsub">Damas brasileiras online</p><button class="ghost hm" id="hmenu" hidden>← Menu</button><button class="gear" id="gear" aria-label="Configurações"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></header>
 <div class="ov" id="cfg" hidden role="dialog" aria-modal="true" aria-labelledby="ct"><div class="rc cfgc"><div class="rt" id="ct">Configurações</div>
-<div class="seg tabs" id="ctabs"><button data-t="cores" aria-pressed="true">Estilo</button><button data-t="tab" aria-pressed="false">Tabuleiro</button><button data-t="som" aria-pressed="false">Som</button><button data-t="jogo" aria-pressed="false">Jogo</button></div>
+<div class="seg tabs" id="ctabs"><button data-t="cores" aria-pressed="true">Estilo</button><button data-t="tab" aria-pressed="false">Tabuleiro</button><button data-t="som" aria-pressed="false">Som</button><button data-t="jogo" aria-pressed="false">Jogo</button><button data-t="conta" aria-pressed="false">Conta</button></div>
 <div id="tp-cores">
 <h3>Temas prontos</h3><div class="chips" id="ttm"></div>
 <h3>Cor de fundo <small id="bgn"></small></h3>
@@ -409,6 +412,34 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <h3>Layout</h3><div class="chips" id="tly"></div><div id="tlr"></div>
 <button class="ghost reset" id="jreset">Restaurar opções de jogo</button>
 </div>
+<div id="tp-conta" hidden>
+<p id="cst" aria-live="polite"></p>
+<div class="card"><div class="lb">Foto de perfil</div>
+<div class="fto"><div class="av" id="fav"><img id="ffoto" alt="Sua foto" hidden><div class="pc w"></div></div>
+<div class="fb"><button class="ghost" id="fesc" type="button">Escolher foto</button><button class="ghost" id="frem" type="button" hidden>Remover foto</button></div></div>
+<p class="sub">Aparece para você e para o adversário nas partidas e no ranking. Com a conta ativa, a foto fica salva nela; sem conta, só neste aparelho.</p>
+<input type="file" id="finp" accept="image/*" hidden></div>
+<div class="card" id="fora">
+<input class="tx" id="ap" maxlength="16" placeholder="Nome de usuário (só ao criar conta)" autocomplete="off">
+<input class="tx" id="em" type="email" placeholder="E-mail" autocomplete="username">
+<input class="tx" id="pw" type="password" maxlength="72" placeholder="Senha (mínimo 8 caracteres)" autocomplete="current-password">
+<button class="go" id="entrar">Entrar</button>
+<button class="ghost" id="cadastrar">Criar conta</button>
+<button class="ghost" id="esqueci" type="button">Esqueci minha senha</button>
+</div>
+<div class="card" id="dentro" hidden>
+<button class="go out" id="meuperfil">Ver meu perfil</button>
+<hr class="sep">
+<div class="lb">Apelido (aparece no ranking; pode trocar 1 vez por dia)</div>
+<input class="tx" id="apel" maxlength="20" autocomplete="off">
+<button class="go" id="salvapel">Salvar apelido</button>
+<hr class="sep">
+<div class="lb">Trocar senha</div>
+<input class="tx" id="nsenha" type="password" maxlength="72" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password">
+<button class="ghost" id="trocasenha">Trocar senha</button>
+<hr class="sep">
+<button class="ghost" id="sair">Sair da conta</button></div>
+</div>
 <button class="go" id="cclose">Fechar</button></div></div>
 <section id="menu">
 <h1 id="mh1">Jogue damas brasileiras</h1>
@@ -425,6 +456,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="duo"><button class="ghost" id="torank">Ranking</button><button class="ghost" id="toconta">Entrar / cadastrar</button></div>
 <button class="ghost" id="toamigos" style="margin-top:10px">Amigos</button>
 </div>
+<div class="card" id="hmcard" style="margin-top:14px" hidden><div class="lb">Últimas partidas</div><div class="hl" id="hml"></div><button class="ghost" id="hmall">Ver histórico completo</button></div>
 <details><summary>Como jogar</summary>
 <p id="mrules"></p></details>
 </section>
@@ -477,6 +509,12 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="card" id="alc"><div class="lb">Seus amigos</div><div class="amg" id="alist"></div></div>
 <button class="ghost" id="amback">Voltar</button>
 </section>
+<section id="historico" hidden>
+<h1>Histórico</h1>
+<p id="hst">Partidas online confirmadas ficam na sua conta; as demais, neste aparelho.</p>
+<div class="card"><div class="hl" id="hlist"></div><button class="ghost" id="hclear">Apagar histórico</button></div>
+<button class="ghost" id="hback" style="margin-top:12px">Voltar</button>
+</section>
 <section id="perfil" hidden>
 <h1>Perfil</h1>
 <p id="pfst" aria-live="polite"></p>
@@ -491,38 +529,10 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="pfg"><div><b id="pfhv"></b><span>Vitórias suas</span></div><div><b id="pfhe"></b><span>Empates</span></div><div><b id="pfhd"></b><span>Derrotas suas</span></div></div>
 </div>
 <p class="sub" id="pftx"></p>
+<div id="pfhist" hidden><div class="lb">Suas últimas partidas</div><div class="hl" id="pfhl2"></div></div>
 </div>
 <button class="go" id="pfamigo" hidden></button>
 <button class="ghost" id="pfback">Voltar</button>
-</section>
-<section id="conta" hidden>
-<h1>Sua conta</h1>
-<p id="cst" aria-live="polite"></p>
-<div class="card"><div class="lb">Foto de perfil</div>
-<div class="fto"><div class="av" id="fav"><img id="ffoto" alt="Sua foto" hidden><div class="pc w"></div></div>
-<div class="fb"><button class="ghost" id="fesc" type="button">Escolher foto</button><button class="ghost" id="frem" type="button" hidden>Remover foto</button></div></div>
-<p class="sub">Aparece para você e para o adversário nas partidas e no ranking. Com a conta ativa, a foto fica salva nela; sem conta, só neste aparelho.</p>
-<input type="file" id="finp" accept="image/*" hidden></div>
-<div class="card" id="fora">
-<input class="tx" id="ap" maxlength="16" placeholder="Nome de usuário (só ao criar conta)" autocomplete="off">
-<input class="tx" id="em" type="email" placeholder="E-mail" autocomplete="username">
-<input class="tx" id="pw" type="password" maxlength="72" placeholder="Senha (mínimo 8 caracteres)" autocomplete="current-password">
-<button class="go" id="entrar">Entrar</button>
-<button class="ghost" id="cadastrar">Criar conta</button>
-<button class="ghost" id="esqueci" type="button">Esqueci minha senha</button>
-</div>
-<div class="card" id="dentro" hidden>
-<button class="go out" id="meuperfil">Ver meu perfil</button>
-<hr class="sep">
-<div class="lb">Apelido (aparece no ranking; pode trocar 1 vez por dia)</div>
-<input class="tx" id="apel" maxlength="20" autocomplete="off">
-<button class="go" id="salvapel">Salvar apelido</button>
-<hr class="sep">
-<div class="lb">Trocar senha</div>
-<input class="tx" id="nsenha" type="password" maxlength="72" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password">
-<button class="ghost" id="trocasenha">Trocar senha</button>
-<hr class="sep">
-<button class="ghost" id="sair">Sair da conta</button></div>
 </section>
 <main id="game" hidden>
 <div id="bcol">
@@ -915,6 +925,7 @@ const mode=()=>net?"on":"cpu",vsElo=()=>net?oppElo:BOT[level];
 const valeOnline=()=>net&&db&&user&&oppUid&&matchId;
 const meuElo=()=>net?(perfil?perfil.elo:"—"):cpuP(V.id).r;
 function rate(r){
+ histGravar(r);
  if(local||counted||!rated())return;
  counted=true;
  if(net){/* online: quem calcula o Elo é o servidor */
@@ -1102,7 +1113,7 @@ function render(){
  barras();
  document.getElementById("info").textContent=V.tit+". "+(net?"Sala "+room:"Nível "+["","fácil","","médio","","difícil"][level])+", você de "+(me===1?"brancas":"pretas");
  if(local)document.getElementById("info").textContent=V.tit+": dois jogadores no mesmo aparelho";
- const q=document.getElementById("quit");q.hidden=over;document.getElementById("new").hidden=!over;document.getElementById("tomain").hidden=!over;
+ trava();const q=document.getElementById("quit");q.hidden=over;document.getElementById("new").hidden=!over;document.getElementById("tomain").hidden=!over;
  const g=document.getElementById("game");if(over)g.dataset.r=result;else delete g.dataset.r;
  const T={win:["♛","Vitória!"],loss:["✕","Derrota"],draw:["=","Empate"]}[result]||["",""];
  if(local&&result==="win")T[1]=vencedor+" venceram!";
@@ -1116,7 +1127,7 @@ function render(){
  document.querySelectorAll("#cl button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c===me));
 }
 function start(){
- counted=false;delta=null;loadElo();
+ counted=false;gravado=false;delta=null;loadElo();
  B=inicial();
  turn=1;reps={};pm=0;arm=false;showRes=false;result="";part=[];hist=[];over=false;busy=false;quiet=0;last=[];cw=cb=0;
  moves=legal(B,1);
@@ -1134,7 +1145,7 @@ $("fesc").onclick=()=>$("finp").click();
 $("finp").onchange=e=>{lerFoto(e.target.files[0]);e.target.value=""};
 $("frem").onclick=async()=>{setFoto("");if(typeof removerAvatar==="function"&&user&&perfil&&perfil.avatar)await removerAvatar()};
 fotoUI();
-function show(id){for(const x of ["menu","setup","online","rank","conta","perfil","amigos","game"])$(x).hidden=x!==id;$("hmenu").hidden=id==="menu";hm=false;$("hmenu").textContent="← Menu";window.scrollTo(0,0)}
+function show(id){for(const x of ["menu","setup","online","rank","historico","perfil","amigos","game"])$(x).hidden=x!==id;$("hmenu").hidden=id==="menu";hm=false;$("hmenu").textContent="← Menu";trava();if(id==="menu")histMenu();window.scrollTo(0,0)}
 function mrender(){
  document.querySelectorAll("#mlv button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.l===level));
  document.querySelectorAll("#mcl button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c===mc));
@@ -1170,6 +1181,11 @@ $("cfg").onclick=e=>{if(e.target===$("cfg"))$("cfg").hidden=true};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("cfg").hidden=true});
 document.addEventListener("pointerdown",ctx);
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)sfx("click")});
+function emPartida(){return !$("game").hidden&&!over}
+function trava(){const b=$("brand");if(!b)return;const t=emPartida();b.setAttribute("aria-disabled",t);b.title=t?"":"Voltar ao menu";b.tabIndex=t?-1:0}
+function logoMenu(){if(emPartida()||busy)return;$("hmenu").onclick()}
+$("brand").onclick=logoMenu;
+$("brand").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();logoMenu()}};
 $("hmenu").onclick=()=>{
  if(busy)return;
  if(!$("game").hidden){
@@ -1364,10 +1380,11 @@ let user=null;
 function cst(t){$("cst").textContent=t}
 let cpN=0;
 async function carregarPerfil(){
- if(!db||!user){perfil=null;showElo();conta();fotoUI();$("toamigos").textContent="Amigos";return}
+ if(!db||!user){perfil=null;histSrv=null;showElo();conta();fotoUI();$("toamigos").textContent="Amigos";return}
  const n=++cpN,{data}=await db.rpc("meu_perfil",{p_mod:V.id});
  if(n!==cpN)return;
  perfil=data&&data[0]||null;showElo();conta();fotoUI();
+ if(!$("menu").hidden)histMenu();
  if(perfil&&perfil.avatar)baixarAvatar(perfil.avatar);
  contaPedidos();
 }
@@ -1499,7 +1516,7 @@ function modChips(){
  }
 }
 async function abrirPerfil(u,de,mod){
- pfDe=de||"rank";pfUser=u;if(mod&&VARS[mod])pfMod=mod;show("perfil");modChips();$("pfc").hidden=true;$("pfh").hidden=true;
+ pfDe=de||"rank";pfUser=u;if(mod&&VARS[mod])pfMod=mod;show("perfil");modChips();$("pfc").hidden=true;$("pfh").hidden=true;$("pfhist").hidden=true;
  const st=t=>$("pfst").textContent=t,n=++pfN;
  if(!db){st(SEM);return}
  st("Carregando…");
@@ -1520,6 +1537,7 @@ async function abrirPerfil(u,de,mod){
  $("pfc").hidden=false;
  pfAmigo(p);
  pfConfronto(p);
+ if(p.eu)histPerfil();
 }
 /* confronto direto: seu histórico (V/E/D) contra o jogador do perfil, na modalidade escolhida */
 async function pfConfronto(p){
@@ -1550,8 +1568,8 @@ async function pfAmigo(p){
   pfAmigo(p);
  };
 }
-$("pfback").onclick=()=>{if(pfDe==="amigos")amigos();else show(pfDe==="conta"?"conta":"rank")};
-$("meuperfil").onclick=()=>{if(perfil)abrirPerfil(perfil.usuario,"conta",V.id)};
+$("pfback").onclick=()=>{if(pfDe==="amigos")amigos();else show(pfDe==="rank"?"rank":"menu")};
+$("meuperfil").onclick=()=>{if(perfil){$("cfg").hidden=true;abrirPerfil(perfil.usuario,"menu",V.id)}};
 function miniAv(av,ap){
  const u=avUrl(av);
  if(u){const f=document.createElement("img");f.src=u;f.alt="";f.loading="lazy";f.decoding="async";return f}
@@ -1643,7 +1661,81 @@ async function contaPedidos(){
  const n=data?data.filter(j=>j.relacao==="recebido").length:0;
  $("toamigos").textContent=n?"Amigos ("+n+")":"Amigos";
 }
-$("toconta").onclick=()=>{conta();show("conta")};
+function abrirConta(){
+ conta();$("cfg").hidden=false;
+ const b=document.querySelector('#ctabs button[data-t="conta"]');if(b)b.click();
+}
+$("toconta").onclick=abrirConta;
+/* ===== Histórico de partidas (salvo neste aparelho) ===== */
+const HKEY="damas-hist-v1",HMAX=50;
+function histLer(){try{const a=JSON.parse(localStorage.getItem(HKEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function histSalvar(a){try{localStorage.setItem(HKEY,JSON.stringify(a.slice(0,HMAX)))}catch(e){}}
+let gravado=false;
+function histGravar(r){
+ if(gravado||!hist.length)return;
+ gravado=true;
+ const modo=local?"local":net?"online":"cpu";
+ const adv=local?"Dois jogadores":net?(oppNome||"Adversário"):"Computador ("+({1:"fácil",3:"médio",5:"difícil"}[level]||level)+")";
+ const res=local?"draw":r;
+ const a=histLer();
+ a.unshift({t:Date.now(),v:V.id,modo,adv,r:local?(r==="draw"?"draw":"local"):res,w:local?vencedor:"",cor:me,n:hist.length,rk:(net&&valeOnline())?1:0});
+ histSalvar(a);
+}
+function histItem(h){
+ const d=document.createElement("div");d.className="hi";
+ const cls=h.r==="local"?"draw":h.r,txt={win:"V",loss:"D",draw:"E",local:"•"}[h.r]||"?";
+ const ic=document.createElement("div");ic.className="hr2 "+cls;ic.textContent=txt;
+ const mid=document.createElement("div"),vn=(VARS[h.v]||VARS.br).nome;
+ const b=document.createElement("b");b.textContent=h.modo==="local"?(h.r==="local"?(h.w||"Fim")+" venceram":"Empate"):"vs "+h.adv;
+ const sm=document.createElement("small");
+ const dt=new Date(h.t),dia=dt.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" "+dt.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+ sm.textContent=vn+" · "+({cpu:"Computador",online:"Online",local:"Local"}[h.modo]||"")+" · "+dia;
+ mid.append(b,sm);
+ const e=document.createElement("div");e.className="he";e.textContent=h.d!=null?(h.d>=0?"+":"")+h.d+" Elo":h.n+(h.n===1?" lance":" lances");
+ d.append(ic,mid,e);return d;
+}
+function histRender(box,lista,vazio){
+ box.replaceChildren();
+ if(!lista.length){const p=document.createElement("p");p.className="vz";p.textContent=vazio;box.appendChild(p);return}
+ lista.forEach(h=>box.appendChild(histItem(h)));
+}
+let histSrv=null;
+/* partidas online confirmadas vêm do servidor; as locais (computador, 2 jogadores, online sem conta) do aparelho */
+function histJunta(){
+ const loc=histLer();
+ if(!(db&&user&&histSrv))return loc;
+ return histSrv.concat(loc.filter(h=>!h.rk)).sort((x,y)=>y.t-x.t).slice(0,100);
+}
+async function histCarregar(){
+ if(!db||!user){histSrv=null;return false}
+ const{data,error}=await db.rpc("meu_historico",{p_mod:null,p_limit:50});
+ if(error||!Array.isArray(data))return false;
+ histSrv=data.map(r=>({t:Date.parse(r.quando)||0,v:VARS[r.modalidade]?r.modalidade:"br",modo:"online",adv:r.apelido||r.usuario,r:r.res,d:r.delta,n:null}));
+ return true;
+}
+function histMenu(){
+ const pinta=()=>{const a=histJunta();$("hmcard").hidden=!a.length;if(a.length)histRender($("hml"),a.slice(0,5),"")};
+ pinta();
+ histCarregar().then(ok=>{if(ok&&!$("menu").hidden)pinta()});
+}
+function histPerfil(){
+ const box=$("pfhist"),mod=pfMod;
+ const pinta=()=>{
+  const a=histJunta().filter(h=>h.v===mod&&h.modo!=="local").slice(0,8);
+  box.hidden=!a.length;if(a.length)histRender($("pfhl2"),a,"");
+ };
+ pinta();
+ histCarregar().then(ok=>{if(ok&&mod===pfMod&&!$("perfil").hidden)pinta()});
+}
+$("hmall").onclick=()=>{
+ show("historico");
+ const pinta=()=>{const l=histJunta();histRender($("hlist"),l,"Nenhuma partida registrada ainda.");$("hclear").hidden=!histLer().length};
+ pinta();
+ histCarregar().then(ok=>{if(ok&&!$("historico").hidden)pinta()});
+};
+$("hback").onclick=()=>show("menu");
+$("hclear").onclick=()=>{if(!confirm("Apagar o histórico salvo neste aparelho? As partidas online confirmadas ficam guardadas na sua conta."))return;histSalvar([]);const l=histJunta();histRender($("hlist"),l,"Nenhuma partida registrada ainda.");$("hclear").hidden=true};
+
 $("entrar").onclick=()=>acessar(false);
 $("cadastrar").onclick=()=>acessar(true);
 $("sair").onclick=async()=>{await db.auth.signOut()};
@@ -1676,9 +1768,10 @@ loadElo();
 if(elo.pend){calc(cpuP(VARS[elo.pend.v]?elo.pend.v:"br"),elo.pend.vs,"loss");elo.pend=null;saveElo()}/* fechou a página no meio: derrota */
 iniciaVar();
 conta();
+histMenu();
 if(db)db.auth.onAuthStateChange((ev,sessao)=>{
  user=sessao?sessao.user:null;
- if(ev==="PASSWORD_RECOVERY"){recup=true;show("conta");setTimeout(()=>$("nsenha").focus(),80)}
+ if(ev==="PASSWORD_RECOVERY"){recup=true;abrirConta();setTimeout(()=>$("nsenha").focus(),80)}
  if(ev==="SIGNED_OUT")recup=false;
  conta();
  setTimeout(async()=>{
