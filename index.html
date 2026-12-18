@@ -140,7 +140,7 @@ details p{margin:8px 0 0}
 #rank{max-width:560px}
 #online h1,#rank h1,#conta h1,#perfil h1{font-family:var(--fh);font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}
 #menu details{margin-top:18px}
-#vch .chip{min-height:36px;padding:7px 12px}
+#vch .chip,#rkm .chip,#pfm .chip{min-height:36px;padding:7px 12px}#rkm,#pfm{margin-bottom:12px}
 #menu h1,#setup h1{font-family:var(--fh);font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}
 #menu>p,#setup>p,#online>p,#rank>p,#conta>p,#perfil>p{color:var(--mute);margin:0 0 26px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--sh)}
@@ -168,6 +168,7 @@ details p{margin:8px 0 0}
 #fora[hidden],#dentro[hidden]{display:none}
 .rk{width:100%;border-collapse:collapse;text-align:center}.rk td,.rk th{padding:.5rem .3rem;border-bottom:1px solid var(--line)}.rk th{color:var(--mute);font-weight:600}
 .rk td:nth-child(2),.rk th:nth-child(2){text-align:left}.rk tr.eu{font-weight:700;color:var(--actx)}.rk tbody tr{cursor:pointer}.rk tbody tr:hover{background:var(--bg)}.rk .lk{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.amg>div{display:flex;align-items:center;gap:8px;margin-top:6px}.amg .frm{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}.amg .frm:hover{background:var(--bg)}.amg .frm span{flex:1;min-width:0;overflow-wrap:anywhere}.amg .frm em{font-style:normal;color:var(--mute)}.amg .chip{flex:none;min-height:34px;padding:6px 12px;font-size:13px}.amg img,.amg i{width:28px;height:28px;flex:none;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.amg i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}#amigos{max-width:480px;margin:18px auto 0}#amigos h1{font-family:var(--fh);font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}#amigos>p{color:var(--mute);margin:0 0 26px}#amigos .card{margin-bottom:12px}#pfamigo{margin-bottom:10px}
 #bres:empty{display:none}.bres button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}.bres button:hover{background:var(--bg)}.bres button span{flex:1;min-width:0;overflow-wrap:anywhere}.bres button em{font-style:normal;color:var(--mute)}
 .bres img,.bres i{width:28px;height:28px;flex:none;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.bres i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}
 .pf .av{width:84px;height:84px;border-radius:18px}.pf .av img{border-radius:17px}.pf .av b{font:700 34px var(--fh);color:var(--mute)}.pf .nm{font:700 22px/1.2 var(--fh);overflow-wrap:anywhere}.pf .us{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
@@ -422,6 +423,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <button class="ghost" id="tolocal">Dois jogadores no mesmo aparelho</button>
 <hr class="sep">
 <div class="duo"><button class="ghost" id="torank">Ranking</button><button class="ghost" id="toconta">Entrar / cadastrar</button></div>
+<button class="ghost" id="toamigos" style="margin-top:10px">Amigos</button>
 </div>
 <details><summary>Como jogar</summary>
 <p id="mrules"></p></details>
@@ -463,12 +465,22 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <section id="rank" hidden>
 <h1>Ranking</h1>
 <p id="rkst" aria-live="polite"></p>
+<div class="chips" id="rkm" role="group" aria-label="Modalidade do ranking"></div>
 <div class="card" style="margin-bottom:12px"><div class="lb">Buscar jogador</div><input class="tx" id="bq" maxlength="20" autocomplete="off" placeholder="Usuário ou apelido" aria-label="Buscar jogador"><div class="bres" id="bres" aria-live="polite"></div></div>
 <div class="card"><table class="rk"><thead><tr><th>#</th><th>Jogador</th><th>Elo</th><th>V</th><th>E</th><th>D</th></tr></thead><tbody id="rkb"></tbody></table></div>
+</section>
+<section id="amigos" hidden>
+<h1>Amigos</h1>
+<p id="amst" aria-live="polite"></p>
+<div class="card"><div class="lb">Buscar jogador</div><input class="tx" id="aq" maxlength="20" autocomplete="off" placeholder="Usuário ou apelido" aria-label="Buscar jogador para adicionar"><div class="amg" id="ares" aria-live="polite"></div></div>
+<div class="card" id="apen" hidden><div class="lb">Pedidos recebidos</div><div class="amg" id="apenl"></div></div>
+<div class="card" id="alc"><div class="lb">Seus amigos</div><div class="amg" id="alist"></div></div>
+<button class="ghost" id="amback">Voltar</button>
 </section>
 <section id="perfil" hidden>
 <h1>Perfil</h1>
 <p id="pfst" aria-live="polite"></p>
+<div class="chips" id="pfm" role="group" aria-label="Modalidade do perfil"></div>
 <div class="card pf" id="pfc" hidden>
 <div class="fto"><div class="av" id="pfav"><img id="pfimg" alt="" hidden><b id="pfin"></b></div><div class="fb"><div class="nm" id="pfnome"></div><div class="us" id="pfuser"></div></div></div>
 <div class="pfg"><div><b id="pfelo"></b><span>Elo</span></div><div><b id="pfpos"></b><span>Posição</span></div><div><b id="pftot"></b><span>Partidas</span></div></div>
@@ -476,6 +488,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="pfbar" id="pfbar" role="img" aria-label="Proporção de vitórias, empates e derrotas"><i class="v"></i><i class="e"></i><i class="d"></i></div>
 <p class="sub" id="pftx"></p>
 </div>
+<button class="go" id="pfamigo" hidden></button>
 <button class="ghost" id="pfback">Voltar</button>
 </section>
 <section id="conta" hidden>
@@ -916,7 +929,7 @@ function markPending(){
  saveElo();
 }
 function showElo(){
- const c=cpuP(V.id),on=perfil?`Online: ${perfil.elo} (${perfil.v}V ${perfil.e}E ${perfil.d}D)`:"Online: entre na conta para pontuar";
+ const c=cpuP(V.id),on=perfil?`Online (${V.nome.toLowerCase()}): ${perfil.elo} (${perfil.v}V ${perfil.e}E ${perfil.d}D)`:"Online: entre na conta para pontuar";
  $("myelo").textContent=`Seu Elo. ${on}. Computador${V.id==="br"?"":" ("+V.nome.toLowerCase()+")"}: ${c.r} (${c.w}V ${c.d}E ${c.l}D).`;
 }
 function eloTxt(){
@@ -1058,7 +1071,7 @@ function barras(){
   return;
  }
  const meu=net?(user&&perfil?perfil.apelido:"Você"):(perfil?perfil.apelido:"Você");
- const rk=!net||V.id==="br";
+ const rk=true;
  const eu=rk?(net?(perfil?perfil.elo:null):cpuP(V.id).r):null;
  const adv=net?(oppNome||"Adversário"):"Computador";
  const ea=rk?(net?oppElo:BOT[level]):null;
@@ -1084,7 +1097,6 @@ function render(){
  document.getElementById("st").textContent=msg;
  barras();
  document.getElementById("info").textContent=V.tit+". "+(net?"Sala "+room:"Nível "+["","fácil","","médio","","difícil"][level])+", você de "+(me===1?"brancas":"pretas");
- if(net&&V.id!=="br")document.getElementById("info").textContent+=". Esta modalidade não vale Elo online.";
  if(local)document.getElementById("info").textContent=V.tit+": dois jogadores no mesmo aparelho";
  const q=document.getElementById("quit");q.hidden=over;document.getElementById("new").hidden=!over;document.getElementById("tomain").hidden=!over;
  const g=document.getElementById("game");if(over)g.dataset.r=result;else delete g.dataset.r;
@@ -1118,7 +1130,7 @@ $("fesc").onclick=()=>$("finp").click();
 $("finp").onchange=e=>{lerFoto(e.target.files[0]);e.target.value=""};
 $("frem").onclick=async()=>{setFoto("");if(typeof removerAvatar==="function"&&user&&perfil&&perfil.avatar)await removerAvatar()};
 fotoUI();
-function show(id){for(const x of ["menu","setup","online","rank","conta","perfil","game"])$(x).hidden=x!==id;$("hmenu").hidden=id==="menu";hm=false;$("hmenu").textContent="← Menu";window.scrollTo(0,0)}
+function show(id){for(const x of ["menu","setup","online","rank","conta","perfil","amigos","game"])$(x).hidden=x!==id;$("hmenu").hidden=id==="menu";hm=false;$("hmenu").textContent="← Menu";window.scrollTo(0,0)}
 function mrender(){
  document.querySelectorAll("#mlv button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.l===level));
  document.querySelectorAll("#mcl button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c===mc));
@@ -1172,9 +1184,8 @@ let peer=null,conn=null,net=false,room="",isHost=false,oc=0,inbox=[],wantMe=fals
 const opp=()=>net?"O adversário":"O computador";
 function ost(t){$("ost").textContent=t}
 function ovar(){
- const q=V.id==="br";
- $("buscar").disabled=!q;
- $("qsub").textContent=q?"Adversário de nível parecido com o seu. Vale Elo e ranking.":"A partida rápida e o ranking só valem para damas brasileiras. Mude a modalidade no menu para usar.";
+ $("buscar").disabled=false;
+ $("qsub").textContent="Adversário de nível parecido com o seu. Vale Elo e ranking de "+V.nome.toLowerCase()+".";
  $("odesc").textContent="Modalidade: "+V.tit+". Ache um adversário parecido com você ou jogue com um amigo por código.";
 }
 function mvar(){
@@ -1189,6 +1200,7 @@ function setVar(id,salvar){
  setV(id);
  if(salvar){try{localStorage.setItem("damas-var-v1",id)}catch(e){}}
  mvar();ovar();
+ if(salvar&&typeof db!=="undefined"&&db&&user)carregarPerfil();
 }
 function iniciaVar(){
  ORDEM.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=VARS[id].nome;b.dataset.v=id;b.onclick=()=>setVar(id,true);$("vch").appendChild(b)});
@@ -1259,12 +1271,12 @@ const uuid=()=>crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xx
 function begin(color,id,uid,v,nome,foto){
  clearInterval(tmBusca);clearTimeout(tmPareado);buscando=false;viaFila=false;local=false;$("cancelar").hidden=true;
  if(isHost){id=uuid();send({t:"start",color:-color,id,uid:user?user.id:null,v:V.id,nome:perfil?perfil.apelido:null,foto:minhaFoto||null})}
- else setVar(VARS[v]?v:"br",false);
- const rk=V.id==="br";/* só as brasileiras pontuam no ranking */
+ else{const ant=V.id;setVar(VARS[v]?v:"br",false);if(db&&user&&V.id!==ant)carregarPerfil().then(()=>{if(net)render()})}
+ const rk=true;/* todas as modalidades pontuam, cada uma com seu Elo */
  matchId=rk?(id||null):null;oppUid=rk?(uid||null):null;oppElo=null;oppNome=String(nome||"").slice(0,20);oppFoto=okFoto(foto)?foto:"";
  if(db&&user&&oppUid&&matchId){
-  db.rpc("iniciar_partida",{p_id:matchId,p_adv:oppUid}).then(()=>{});
-  db.rpc("ver_jogador",{p_id:oppUid}).then(({data})=>{if(data&&data[0]&&matchId===id){oppElo=data[0].elo;if(data[0].apelido)oppNome=data[0].apelido;oppAv=avUrl(data[0].avatar);render()}});
+  db.rpc("iniciar_partida",{p_id:matchId,p_adv:oppUid,p_mod:V.id}).then(()=>{});
+  db.rpc("ver_jogador",{p_id:oppUid,p_mod:V.id}).then(({data})=>{if(data&&data[0]&&matchId===id){oppElo=data[0].elo;if(data[0].apelido)oppNome=data[0].apelido;oppAv=avUrl(data[0].avatar);render()}});
  }
  net=true;me=color;inbox=[];wantMe=wantOpp=false;
  show("game");start();
@@ -1314,7 +1326,7 @@ function iniciarBusca(){
 async function tick(){
  if(!buscando||!peer||ocupado)return;
  ocupado=true;
- const{data,error}=await db.rpc("buscar_partida",{p_codigo:room,p_esperando:esperando});
+ const{data,error}=await db.rpc("buscar_partida",{p_codigo:room,p_esperando:esperando,p_mod:V.id});
  ocupado=false;
  if(!buscando)return;
  const x=data&&data[0];
@@ -1346,11 +1358,14 @@ AV_BASE=SUPA_URL+"/storage/v1/object/public/avatares/";
 const SEM="Contas e ranking ainda não foram configurados.";
 let user=null;
 function cst(t){$("cst").textContent=t}
+let cpN=0;
 async function carregarPerfil(){
- if(!db||!user){perfil=null;showElo();conta();fotoUI();return}
- const{data}=await db.rpc("meu_perfil");
+ if(!db||!user){perfil=null;showElo();conta();fotoUI();$("toamigos").textContent="Amigos";return}
+ const n=++cpN,{data}=await db.rpc("meu_perfil",{p_mod:V.id});
+ if(n!==cpN)return;
  perfil=data&&data[0]||null;showElo();conta();fotoUI();
  if(perfil&&perfil.avatar)baixarAvatar(perfil.avatar);
+ contaPedidos();
 }
 const SVKEY="damas-foto-sv";
 async function baixarAvatar(av){
@@ -1445,14 +1460,14 @@ if(error){
  if(nova&&!data.session)cst("Enviamos um link de confirmação para o seu e-mail. Confirme e depois entre.");
 }
 async function ranking(){
- show("rank");$("rkb").textContent="";
+ show("rank");modChips();$("rkb").textContent="";
  const st=t=>$("rkst").textContent=t;
  if(!db){st(SEM);return}
  st("Carregando…");
  if(user)await db.rpc("fechar_pendentes");
- const{data,error}=await db.rpc("ranking");
+ const{data,error}=await db.rpc("ranking",{p_mod:rkMod});
  if(error){st("Não foi possível carregar o ranking.");return}
- st(data.length?"Os 50 melhores das partidas online. Toque num jogador para ver o perfil.":"Ninguém no ranking ainda.");
+ st(data.length?"Os 50 melhores em damas "+VARS[rkMod].nome.toLowerCase()+". Toque num jogador para ver o perfil.":"Ninguém jogou "+VARS[rkMod].nome.toLowerCase()+" online ainda.");
  data.forEach(j=>{
   const tr=document.createElement("tr");
   if(j.eu)tr.className="eu";
@@ -1468,17 +1483,23 @@ async function ranking(){
    }else td.textContent=v;
    tr.append(td);
   }
-  tr.onclick=()=>abrirPerfil(j.usuario,"rank");
+  tr.onclick=()=>abrirPerfil(j.usuario,"rank",rkMod);
   $("rkb").append(tr);
  });
 }
-let pfDe="rank",pfN=0;
-async function abrirPerfil(u,de){
- pfDe=de||"rank";show("perfil");$("pfc").hidden=true;
+let pfDe="rank",pfN=0,rkMod="br",pfMod="br",pfUser="";
+function modChips(){
+ for(const [box,get,pick] of [[$("rkm"),()=>rkMod,id=>{rkMod=id;ranking()}],[$("pfm"),()=>pfMod,id=>abrirPerfil(pfUser,pfDe,id)]]){
+  if(!box.children.length)ORDEM.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=VARS[id].nome;b.dataset.v=id;b.onclick=()=>pick(id);box.appendChild(b)});
+  box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===get()));
+ }
+}
+async function abrirPerfil(u,de,mod){
+ pfDe=de||"rank";pfUser=u;if(mod&&VARS[mod])pfMod=mod;show("perfil");modChips();$("pfc").hidden=true;
  const st=t=>$("pfst").textContent=t,n=++pfN;
  if(!db){st(SEM);return}
  st("Carregando…");
- const{data,error}=await db.rpc("ver_perfil",{p_usuario:u});
+ const{data,error}=await db.rpc("ver_perfil",{p_usuario:u,p_mod:pfMod});
  if(n!==pfN)return;
  const p=data&&data[0];
  if(error||!p){st(error?"Não foi possível carregar o perfil.":"Jogador não encontrado.");return}
@@ -1487,15 +1508,32 @@ async function abrirPerfil(u,de){
  img.hidden=!u2;if(u2)img.src=u2;else img.removeAttribute("src");
  $("pfin").textContent=u2?"":(p.apelido||"?").charAt(0).toUpperCase();
  $("pfnome").textContent=p.apelido;$("pfuser").textContent="@"+p.usuario+(p.eu?" · você":"");
- $("pfelo").textContent=p.elo;$("pfpos").textContent="#"+p.pos;$("pftot").textContent=tot;
+ $("pfelo").textContent=p.elo;$("pfpos").textContent=p.pos?"#"+p.pos:"—";$("pftot").textContent=tot;
  $("pfv").textContent=p.v;$("pfe").textContent=p.e;$("pfd").textContent=p.d;
  const b=$("pfbar").children;
  b[0].style.width=tot?p.v/tot*100+"%":"0";b[1].style.width=tot?p.e/tot*100+"%":"0";b[2].style.width=tot?p.d/tot*100+"%":"0";
- $("pftx").textContent=tot?"Taxa de vitórias: "+Math.round(p.v/tot*100)+"% em "+tot+(tot===1?" partida online.":" partidas online."):"Ainda não jogou partidas online valendo Elo.";
+ $("pftx").textContent=tot?"Taxa de vitórias: "+Math.round(p.v/tot*100)+"% em "+tot+(tot===1?" partida online.":" partidas online de "+VARS[pfMod].nome.toLowerCase()+"."):"Ainda não jogou "+VARS[pfMod].nome.toLowerCase()+" online valendo Elo.";
  $("pfc").hidden=false;
+ pfAmigo(p);
 }
-$("pfback").onclick=()=>show(pfDe==="conta"?"conta":"rank");
-$("meuperfil").onclick=()=>{if(perfil)abrirPerfil(perfil.usuario,"conta")};
+async function pfAmigo(p){
+ const b=$("pfamigo");b.hidden=true;
+ if(!db||!user||p.eu)return;
+ const{data}=await db.rpc("relacao_com",{p_usuario:p.usuario});
+ if(pfUser!==p.usuario&&pfUser.toLowerCase()!==p.usuario.toLowerCase())return;
+ const rel=data||"nenhuma",u=p.usuario;
+ const A={nenhuma:["Adicionar amigo",()=>db.rpc("pedir_amizade",{p_usuario:u})],enviado:["Pedido enviado · cancelar",()=>db.rpc("remover_amizade",{p_usuario:u})],recebido:["Aceitar pedido de amizade",()=>db.rpc("responder_amizade",{p_usuario:u,p_aceitar:true})],amigo:["Amigos ✓ · desfazer",()=>db.rpc("remover_amizade",{p_usuario:u})]}[rel];
+ if(!A)return;
+ b.textContent=A[0];b.className=rel==="nenhuma"||rel==="recebido"?"go":"ghost";b.hidden=false;b.disabled=false;
+ b.onclick=async()=>{
+  if(rel==="amigo"&&!confirm("Desfazer a amizade com "+p.apelido+"?"))return;
+  b.disabled=true;const{error}=await A[1]();
+  if($("pfst"))$("pfst").textContent=error?error.message:"";
+  pfAmigo(p);
+ };
+}
+$("pfback").onclick=()=>{if(pfDe==="amigos")amigos();else show(pfDe==="conta"?"conta":"rank")};
+$("meuperfil").onclick=()=>{if(perfil)abrirPerfil(perfil.usuario,"conta",V.id)};
 function miniAv(av,ap){
  const u=avUrl(av);
  if(u){const f=document.createElement("img");f.src=u;f.alt="";f.loading="lazy";f.decoding="async";return f}
@@ -1508,7 +1546,7 @@ async function buscarJog(){
  const msg=t=>{const p=document.createElement("p");p.className="sub";p.style.marginTop="8px";p.textContent=t;box.append(p)};
  if(!db){msg(SEM);return}
  if(!user){msg("Entre na sua conta para buscar jogadores.");return}
- const{data,error}=await db.rpc("buscar_jogadores",{p_q:q});
+ const{data,error}=await db.rpc("buscar_jogadores",{p_q:q,p_mod:rkMod});
  if(n!==bn)return;
  if(error){msg("Não foi possível buscar.");return}
  if(!data.length){msg("Nenhum jogador encontrado.");return}
@@ -1517,12 +1555,76 @@ async function buscarJog(){
   const t=document.createElement("span");t.textContent=j.apelido+" (@"+j.usuario+")";
   const e=document.createElement("em");e.textContent=j.elo;
   b.append(miniAv(j.avatar,j.apelido),t,e);
-  b.onclick=()=>abrirPerfil(j.usuario,"rank");
+  b.onclick=()=>abrirPerfil(j.usuario,"rank",rkMod);
   box.append(b);
  });
 }
 $("bq").oninput=()=>{clearTimeout(bt);bt=setTimeout(buscarJog,350)};
-$("torank").onclick=ranking;
+$("torank").onclick=()=>{rkMod=V.id;ranking()};
+/* ===== Amigos ===== */
+function linhaAm(j,acoes){
+ const r=document.createElement("div"),b=document.createElement("button");
+ b.type="button";b.className="frm";
+ const t=document.createElement("span");t.textContent=j.apelido+" (@"+j.usuario+")";
+ const e=document.createElement("em");e.textContent=j.elo;
+ b.append(miniAv(j.avatar,j.apelido),t,e);b.onclick=()=>abrirPerfil(j.usuario,"amigos",V.id);
+ r.append(b);
+ for(const [txt,fn,off] of acoes){
+  const a=document.createElement("button");a.type="button";a.className="chip";a.textContent=txt;a.disabled=!!off;
+  if(fn)a.onclick=async()=>{a.disabled=true;const{error}=await fn();if(error)$("amst").textContent=error.message;else $("amst").textContent="";await amigos(true);buscarAm()};
+  r.append(a);
+ }
+ return r;
+}
+const acAm={
+ add:u=>["Adicionar",()=>db.rpc("pedir_amizade",{p_usuario:u})],
+ ok:u=>["Aceitar",()=>db.rpc("responder_amizade",{p_usuario:u,p_aceitar:true})],
+ no:u=>["Recusar",()=>db.rpc("responder_amizade",{p_usuario:u,p_aceitar:false})],
+ can:u=>["Cancelar",()=>db.rpc("remover_amizade",{p_usuario:u})],
+ del:u=>["Remover",()=>{if(!confirm("Desfazer esta amizade?"))return Promise.resolve({error:null});return db.rpc("remover_amizade",{p_usuario:u})}]
+};
+function acoesRel(j){
+ return {nenhuma:[acAm.add(j.usuario)],recebido:[acAm.ok(j.usuario),acAm.no(j.usuario)],enviado:[["Enviado",null,1],acAm.can(j.usuario)],amigo:[["Amigo ✓",null,1]],eu:[]}[j.relacao]||[];
+}
+async function amigos(quieto){
+ if(!quieto)show("amigos");
+ const st=t=>$("amst").textContent=t,vis=v=>{$("apen").hidden=true;$("alc").hidden=!v};
+ if(!db){st(SEM);vis(false);return}
+ if(!user){st("Entre na sua conta para adicionar amigos.");vis(false);$("ares").textContent="";return}
+ if(!quieto)st("Carregando…");
+ const{data,error}=await db.rpc("meus_amigos",{p_mod:V.id});
+ if(error){st("Não foi possível carregar os amigos.");return}
+ if(!quieto)st("");
+ const rec=data.filter(j=>j.relacao==="recebido"),res=data.filter(j=>j.relacao!=="recebido");
+ $("apenl").textContent="";$("alist").textContent="";
+ rec.forEach(j=>$("apenl").append(linhaAm(j,acoesRel(j))));
+ res.forEach(j=>$("alist").append(linhaAm(j,j.relacao==="amigo"?[acAm.del(j.usuario)]:[["Enviado",null,1],acAm.can(j.usuario)])));
+ if(!res.length){const p=document.createElement("p");p.className="sub";p.style.marginTop="8px";p.textContent="Você ainda não tem amigos. Busque um jogador acima ou toque num nome do ranking.";$("alist").append(p)}
+ $("apen").hidden=!rec.length;$("alc").hidden=false;
+ const n=rec.length;$("toamigos").textContent=n?"Amigos ("+n+")":"Amigos";
+}
+let at=null,an=0;
+async function buscarAm(){
+ const q=$("aq").value.trim(),box=$("ares"),n=++an;
+ if(q.length<2){box.textContent="";return}
+ if(!db||!user)return;
+ const{data,error}=await db.rpc("buscar_jogadores",{p_q:q,p_mod:V.id});
+ if(n!==an)return;
+ box.textContent="";
+ const msg=t=>{const p=document.createElement("p");p.className="sub";p.style.marginTop="8px";p.textContent=t;box.append(p)};
+ if(error){msg("Não foi possível buscar.");return}
+ if(!data.length){msg("Nenhum jogador encontrado.");return}
+ data.forEach(j=>box.append(linhaAm(j,acoesRel(j))));
+}
+$("aq").oninput=()=>{clearTimeout(at);at=setTimeout(buscarAm,350)};
+$("toamigos").onclick=()=>{$("aq").value="";$("ares").textContent="";amigos()};
+$("amback").onclick=()=>show("menu");
+async function contaPedidos(){
+ if(!db||!user){$("toamigos").textContent="Amigos";return}
+ const{data}=await db.rpc("meus_amigos",{p_mod:V.id});
+ const n=data?data.filter(j=>j.relacao==="recebido").length:0;
+ $("toamigos").textContent=n?"Amigos ("+n+")":"Amigos";
+}
 $("toconta").onclick=()=>{conta();show("conta")};
 $("entrar").onclick=()=>acessar(false);
 $("cadastrar").onclick=()=>acessar(true);
