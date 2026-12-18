@@ -1265,7 +1265,17 @@ async function acessar(nova){
 if(error){
   if(error.code==="weak_password"){cst(FRACA);return}
   if(error.status===429||/rate limit/i.test(error.message||"")){cst(MUITAS);return}
-  cst(nova?"Não foi possível cadastrar. O nome de usuário pode já estar em uso.":/confirm/i.test(error.message)?"Confirme seu e-mail antes de entrar (veja o link na sua caixa de entrada).":"Não foi possível entrar. Confira o e-mail e a senha.");
+  if(nova){
+   const c=error.code||"",m=error.message||"";
+   if(c==="user_already_exists"||c==="email_exists"||/already registered/i.test(m)){cst("Este e-mail já está cadastrado. Tente entrar.");return}
+   if(c==="email_address_invalid"){cst("E-mail inválido.");return}
+   if(c==="signup_disabled"||c==="email_provider_disabled"){cst("Cadastros por e-mail estão desativados no Supabase.");return}
+   if(c==="over_email_send_rate_limit"){cst(MUITAS);return}
+   if(c==="email_address_not_authorized"||/sending (confirmation|email)|not authorized/i.test(m)){cst("O Supabase não conseguiu enviar o e-mail de confirmação. O envio padrão só atende a equipe do projeto; configure um SMTP próprio. ("+(c||error.status)+")");return}
+   if(/database error|unexpected_failure/i.test(m+c)){cst("O banco recusou o cadastro. Esse nome de usuário já pode estar em uso, ou o SQL do banco não foi executado por completo. ("+(c||error.status)+")");return}
+   cst("Não foi possível cadastrar. ("+(c||error.status||"?")+": "+m+")");return;
+  }
+  cst(/confirm/i.test(error.message)?"Confirme seu e-mail antes de entrar (veja o link na sua caixa de entrada).":"Não foi possível entrar. Confira o e-mail e a senha.");
   return;
  }
  if(nova&&!data.session)cst("Enviamos um link de confirmação para o seu e-mail. Confirme e depois entre.");
