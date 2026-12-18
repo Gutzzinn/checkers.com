@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://vjmdqkblkwvuinlacjul.supabase.co https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>checkers.com – damas brasileiras online</title>
-<meta name="claude:search" content="Site de damas brasileiras online. A pessoa joga contra o computador em um tabuleiro 8x8 com captura obrigatória pela lei da maioria, damas voadoras e três níveis de dificuldade. Visual de tabuleiro verde e creme. Parecido com chess.com, mas para damas.">
+<title>checkers.com – damas online</title>
+<meta name="claude:search" content="Site de damas online com nove modalidades: brasileiras, internacionais (10x10), inglesas, russas, italianas, turcas, canadenses (12x12), espanholas e pool. A pessoa joga contra o computador em três níveis de dificuldade, em dois no mesmo aparelho ou online. Parecido com chess.com, mas para damas.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -32,13 +32,16 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 header p{margin:0;color:var(--mute)}
 .strip{height:12px;margin-bottom:24px;border-radius:3px;background:repeating-conic-gradient(var(--dk) 0 25%,var(--frame) 0 50%) 0 0/24px 24px}
 main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:26px;align-items:start}
-#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;width:min(100%,640px,max(260px,calc(100vh - 180px)));width:min(100%,640px,max(260px,calc(100dvh - 180px)));--bw:var(--fw);border:var(--bw) solid var(--frame);border-radius:var(--fr);outline:var(--tw) solid var(--trim);outline-offset:calc(var(--bw)*-1);overflow:hidden;background:var(--dk);box-shadow:var(--ring),0 24px 60px rgba(0,0,0,.6)}
+#board{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));grid-template-rows:repeat(var(--n,8),minmax(0,1fr));aspect-ratio:1;width:min(100%,640px,max(260px,calc(100vh - 180px)));width:min(100%,640px,max(260px,calc(100dvh - 180px)));--bw:var(--fw);border:var(--bw) solid var(--frame);border-radius:var(--fr);outline:var(--tw) solid var(--trim);outline-offset:calc(var(--bw)*-1);overflow:hidden;background:var(--dk);box-shadow:var(--ring),0 24px 60px rgba(0,0,0,.6)}
 .sq{position:relative;min-width:0;min-height:0;display:grid;place-items:center;background-color:var(--lt);background-image:var(--texl);box-shadow:inset 0 0 0 1px var(--sqedge)}
 .sq.d{background-color:var(--dk);background-image:var(--texd);cursor:pointer}
 .sq.last::before{content:"";position:absolute;inset:0;background:var(--hl);opacity:.32}
 .sq.src{box-shadow:inset 0 0 0 3px var(--hl)}
 .sq.pick{box-shadow:inset 0 0 0 4px var(--hl);background-color:var(--pick);background-image:none}
 .sq.dst::after{content:"";width:28%;aspect-ratio:1;border-radius:50%;background:var(--hl)}
+#board.mono{--sqedge:rgba(255,255,255,.16)}
+#board.n10 .pc{width:84%}#board.n12 .pc{width:86%;font-size:clamp(10px,3vw,24px)}
+#board.n12 .co,#board.n10 .co{font-size:9px}
 .co{position:absolute;font-size:10px;color:var(--lt);opacity:.8;pointer-events:none}
 .sq:not(.d) .co{color:var(--dk)}
 .co.r{top:3px;left:4px}.co.f{bottom:2px;right:4px}
@@ -104,6 +107,7 @@ details p{margin:8px 0 0}
 #rank{max-width:560px}
 #online h1,#rank h1,#conta h1{font-family:"Bricolage Grotesque",Georgia,serif;font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}
 #menu details{margin-top:18px}
+#vch .chip{min-height:36px;padding:7px 12px}
 #menu h1,#setup h1{font-family:"Bricolage Grotesque",Georgia,serif;font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}
 #menu>p,#setup>p,#online>p,#rank>p,#conta>p{color:var(--mute);margin:0 0 22px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
@@ -267,7 +271,7 @@ function aplicarTab(salvar){
 <circle cx="36" cy="35" r="14.5" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1.4"/>
 <path d="M18.5 28a19 19 0 0 1 17-12" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>
 <g transform="translate(24 22.5)" fill="url(#lr)" class="crown" stroke-width=".9" stroke-linejoin="round"><path d="M3.5 18.5 2.5 8l5.5 4.5L12 5l4 7.5L21.5 8l-1 10.5z"/><rect x="3.5" y="19.8" width="17" height="2.6" rx="1"/><circle cx="2.5" cy="7.5" r="1.5"/><circle cx="12" cy="4.5" r="1.5"/><circle cx="21.5" cy="7.5" r="1.5"/></g>
-</svg><div class="logo">checkers<span>.com</span></div></div><div class="hr"><p>Damas brasileiras online</p><button class="ghost hm" id="hmenu" hidden>← Menu</button><button class="gear" id="gear" aria-label="Configurações"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></header>
+</svg><div class="logo">checkers<span>.com</span></div></div><div class="hr"><p id="hsub">Damas brasileiras online</p><button class="ghost hm" id="hmenu" hidden>← Menu</button><button class="gear" id="gear" aria-label="Configurações"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></header>
 <div class="ov" id="cfg" hidden role="dialog" aria-modal="true" aria-labelledby="ct"><div class="rc cfgc"><div class="rt" id="ct">Configurações</div>
 <div class="row"><span>Som</span><button class="sw" id="snd" role="switch" aria-checked="true" aria-label="Som"><i></i></button></div>
 <div class="seg tabs" id="ctabs"><button data-t="cores" aria-pressed="true">Cores do site</button><button data-t="tab" aria-pressed="false">Tabuleiro e peças</button></div>
@@ -285,16 +289,19 @@ function aplicarTab(salvar){
 <h3>Moldura <small id="tmn"></small></h3><div class="chips" id="tmo"></div>
 <h3>Peças <small id="tpn"></small></h3><div class="chips" id="tpc"></div>
 <h3>Dama <small id="tdn"></small></h3><div class="chips" id="tdm"></div>
-<div class="row"><span>Coordenadas (a–h, 1–8)</span><button class="sw" id="cco" role="switch" aria-checked="true" aria-label="Coordenadas"><i></i></button></div>
+<div class="row"><span>Coordenadas (letras e números)</span><button class="sw" id="cco" role="switch" aria-checked="true" aria-label="Coordenadas"><i></i></button></div>
 <button class="ghost reset" id="tabreset">Restaurar tabuleiro e peças</button>
 </div>
 <button class="go" id="cclose">Fechar</button></div></div>
 <div class="strip"></div>
 <section id="menu">
-<h1>Jogue damas brasileiras</h1>
-<p>Tabuleiro 8×8, captura obrigatória e dama que anda quantas casas quiser.</p>
+<h1 id="mh1">Jogue damas brasileiras</h1>
+<p id="mdesc">Tabuleiro 8×8, captura obrigatória e dama que anda quantas casas quiser.</p>
 <p id="myelo"></p>
 <div class="card">
+<div class="lb">Modalidade</div>
+<div class="chips" id="vch" role="group" aria-label="Modalidade"></div>
+<hr class="sep">
 <button class="go" id="tosetup">Jogar contra o computador</button>
 <button class="go" id="toonline">Jogar online</button>
 <button class="ghost" id="tolocal">Dois jogadores no mesmo aparelho</button>
@@ -302,7 +309,7 @@ function aplicarTab(salvar){
 <div class="duo"><button class="ghost" id="torank">Ranking</button><button class="ghost" id="toconta">Entrar / cadastrar</button></div>
 </div>
 <details><summary>Como jogar</summary>
-<p>As brancas começam. As peças andam uma casa na diagonal e capturam para frente e para trás. A captura é obrigatória e vale a lei da maioria: escolha a sequência que captura mais peças. Uma pedra só vira dama se terminar a jogada na última fileira. Empate após 20 lances de damas sem captura ou quando a mesma posição aparece 3 vezes.</p></details>
+<p id="mrules"></p></details>
 </section>
 <section id="setup" hidden>
 <h1>Nova partida</h1>
@@ -318,10 +325,10 @@ function aplicarTab(salvar){
 </section>
 <section id="online" hidden>
 <h1>Jogar online</h1>
-<p>Ache um adversário parecido com você ou jogue com um amigo por código.</p>
+<p id="odesc">Ache um adversário parecido com você ou jogue com um amigo por código.</p>
 <div class="card">
 <div class="lb">Partida rápida</div>
-<p class="sub">Adversário de nível parecido com o seu.</p>
+<p class="sub" id="qsub">Adversário de nível parecido com o seu.</p>
 <button class="go" id="buscar">Buscar partida</button>
 <button class="ghost" id="cancelar" hidden>Cancelar busca</button>
 <hr class="sep">
@@ -420,7 +427,7 @@ function montaPGN(){
  }
  const d=new Date(),dt=d.getFullYear()+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0");
  const q=x=>String(x).replace(/["\\]/g,"");
- const cab=[["Event","Partida casual"],["Site","checkers.com"],["Date",dt],["White",w],["Black",b],["Result",r],["Variant","Damas brasileiras"]].map(([k,v])=>"["+k+' "'+q(v)+'"]').join("\n");
+ const cab=[["Event","Partida casual"],["Site","checkers.com"],["Date",dt],["White",w],["Black",b],["Result",r],["Variant",V.tit]].map(([k,v])=>"["+k+' "'+q(v)+'"]').join("\n");
  const lances=hist.map((h,n)=>(n+1)+". "+h[0]+(h[1]?" "+h[1]:"")).join(" ")+(hist.length?" ":"")+r;
  const linhas=[];let cur="";
  lances.split(" ").forEach(t=>{if((cur+" "+t).trim().length>80){linhas.push(cur);cur=t}else cur=(cur+" "+t).trim()});
@@ -474,55 +481,127 @@ document.getElementById("rpgn").onclick=e=>copiarPGN(e.currentTarget);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
-const D=[[-1,-1],[-1,1],[1,-1],[1,1]],ok=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
-let B,turn,reps={},pm=0,arm=false,result="",rsub="",showRes=false,sound=true,me=1,level=3,part=[],moves=[],hist=[],over=false,busy=false,quiet=0,last=[],cw=0,cb=0,msg="";
-let local=false,vencedor="";
-const nm=i=>String.fromCharCode(97+(i&7))+(8-(i>>3));
+/* ===== Motor de regras: cada modalidade é uma tabela de parâmetros =====
+ n: lado do tabuleiro · top: fileiras iniciais das pretas [de,até) · ortho: anda em linha reta (turcas)
+ fly: dama voadora · back: pedra captura para trás · maj: lei da maioria
+ mid: pedra que chega ao fundo durante a captura vira dama e segue capturando
+ endpro: chegar ao fundo durante a captura encerra a jogada · nmk: pedra não captura dama
+ q: prioridades italianas · dr: lances (de cada lado somados) sem captura de dama para empatar */
+const DIAG=[[-1,-1],[-1,1],[1,-1],[1,1]],ORTO=[[-1,0],[1,0],[0,-1],[0,1]];
+const VARS={
+ br:{id:"br",nome:"Brasileiras",tit:"Damas brasileiras",n:8,top:[0,3],fly:1,back:1,maj:1,dr:40,
+  desc:"Tabuleiro 8×8, captura obrigatória e dama que anda quantas casas quiser.",
+  regras:"As peças andam uma casa na diagonal e capturam para frente e para trás. A captura é obrigatória e vale a lei da maioria: escolha a sequência que captura mais peças. Uma pedra só vira dama se terminar a jogada na última fileira. A dama anda e captura a qualquer distância."},
+ int:{id:"int",nome:"Internacionais",tit:"Damas internacionais",n:10,top:[0,4],fly:1,back:1,maj:1,dr:50,
+  desc:"Tabuleiro 10×10 com 20 peças cada, lei da maioria e dama voadora.",
+  regras:"Tabuleiro 10×10, 20 peças para cada lado. As pedras andam uma casa na diagonal para frente e capturam para frente e para trás. A captura é obrigatória e vale a lei da maioria. Uma pedra só vira dama se terminar a jogada na última fileira. A dama anda e captura a qualquer distância."},
+ eng:{id:"eng",nome:"Inglesas",tit:"Damas inglesas",n:8,top:[0,3],endpro:1,dr:80,
+  desc:"As clássicas checkers: pedras só capturam para frente e a dama anda uma casa.",
+  regras:"Tabuleiro 8×8. As pedras andam e capturam só para frente. A dama anda e captura uma casa por vez, em qualquer diagonal. A captura é obrigatória, mas você escolhe qualquer sequência (não há lei da maioria) e deve completá-la. Se uma pedra chega à última fileira durante a captura, vira dama e a jogada termina."},
+ rus:{id:"rus",nome:"Russas",tit:"Damas russas",n:8,top:[0,3],fly:1,back:1,mid:1,dr:30,
+  desc:"Captura livre (sem lei da maioria) e pedra que vira dama no meio da captura continua.",
+  regras:"Tabuleiro 8×8. As pedras capturam para frente e para trás e a dama é voadora. A captura é obrigatória, mas você escolhe qualquer sequência, sem lei da maioria, e deve completá-la. Se uma pedra chega à última fileira durante a captura, vira dama na hora e continua capturando como dama."},
+ ita:{id:"ita",nome:"Italianas",tit:"Damas italianas",n:8,top:[0,3],maj:1,nmk:1,q:1,endpro:1,dr:80,
+  desc:"Pedra só vai para frente e não captura dama. Regras de prioridade na captura.",
+  regras:"Tabuleiro 8×8. As pedras andam e capturam só para frente, e não podem capturar damas. A dama anda e captura uma casa por vez, em qualquer diagonal. A captura é obrigatória pela lei da maioria. Em caso de empate: captura-se com a dama em vez de pedra, depois a sequência que pega mais damas, depois a que pega dama primeiro. Chegar ao fundo durante a captura encerra a jogada."},
+ tur:{id:"tur",nome:"Turcas",tit:"Damas turcas",n:8,top:[1,3],ortho:1,fly:1,maj:1,dr:40,
+  desc:"As peças andam em linha reta, não na diagonal, e usam todas as casas.",
+  regras:"Tabuleiro 8×8 com todas as casas em uso. Cada lado começa com 16 peças na 2ª e 3ª fileiras. As pedras andam e capturam uma casa para frente ou para os lados (nunca para trás). A dama é voadora nas quatro direções retas. A captura é obrigatória pela lei da maioria. Uma pedra só vira dama se terminar a jogada na última fileira."},
+ can:{id:"can",nome:"Canadenses",tit:"Damas canadenses",n:12,top:[0,5],fly:1,back:1,maj:1,dr:50,
+  desc:"Tabuleiro gigante 12×12 com 30 peças cada, nas regras das internacionais.",
+  regras:"Tabuleiro 12×12, 30 peças para cada lado. As regras são as das internacionais: pedras capturam para frente e para trás, a dama é voadora, a captura é obrigatória e vale a lei da maioria. Uma pedra só vira dama se terminar a jogada na última fileira."},
+ esp:{id:"esp",nome:"Espanholas",tit:"Damas espanholas",n:8,top:[0,3],fly:1,maj:1,endpro:1,dr:40,
+  desc:"Pedra só captura para frente, dama voadora e lei da maioria.",
+  regras:"Tabuleiro 8×8. As pedras andam e capturam só para frente. A dama é voadora. A captura é obrigatória pela lei da maioria. Se uma pedra chega à última fileira durante a captura, vira dama e a jogada termina."},
+ pool:{id:"pool",nome:"Pool",tit:"Pool checkers",n:8,top:[0,3],fly:1,back:1,endpro:1,dr:80,
+  desc:"Damas americanas: pedra captura para trás, dama voadora e captura livre.",
+  regras:"Tabuleiro 8×8. As pedras capturam para frente e para trás e a dama é voadora. A captura é obrigatória, mas você escolhe qualquer sequência (sem lei da maioria) e deve completá-la. Se uma pedra chega à última fileira durante a captura, vira dama e a jogada termina."}
+};
+const ORDEM=["br","int","eng","rus","ita","tur","can","esp","pool"];
+let V=VARS.br;
+function setV(id){
+ V=VARS[id]||VARS.br;
+ V.md=V.ortho?{1:[[-1,0],[0,-1],[0,1]],"-1":[[1,0],[0,-1],[0,1]]}:{1:[[-1,-1],[-1,1]],"-1":[[1,-1],[1,1]]};
+ V.A=V.ortho?ORTO:DIAG;
+ return V;
+}
+setV("br");
+const ok=(r,c)=>r>=0&&r<V.n&&c>=0&&c<V.n;
+const usa=(r,c)=>V.ortho||((r+c)&1)===1;
+const fundo=(i,col)=>col>0?i<V.n:i>=V.n*(V.n-1);
+function inicial(){
+ const N=V.n,B=Array(N*N).fill(0),[t0,t1]=V.top;
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(usa(r,c)){
+  if(r>=t0&&r<t1)B[r*N+c]=-1;else if(r>=N-t1&&r<N-t0)B[r*N+c]=1;
+ }
+ return B;
+}
 function seqs(b,from,king,col){
- const out=[],emp=s=>b[s]===0||s===from;
- (function go(pos,cap,path){
-  let found=false;
-  for(const [dr,dc] of D){
-   let r=(pos>>3)+dr,c=(pos&7)+dc;
-   if(king)while(ok(r,c)&&emp(r*8+c)){r+=dr;c+=dc}
+ const N=V.n,A=V.A,fw=V.md[col],emp=s=>b[s]===0||s===from;
+ function go(pos,cap,path,k,pro){
+  const res=[];
+  for(const [dr,dc] of (k||V.back?A:fw)){
+   let r=(pos/N|0)+dr,c=pos%N+dc;
+   if(k&&V.fly)while(ok(r,c)&&emp(r*N+c)){r+=dr;c+=dc}
    if(!ok(r,c))continue;
-   const i=r*8+c,p=b[i];
+   const i=r*N+c,p=b[i];
    if(!p||Math.sign(p)===col||cap.includes(i))continue;
+   if(V.nmk&&!k&&Math.abs(p)===2)continue;
+   const cap2=[...cap,i],cont=[],ends=[];
    let r2=r+dr,c2=c+dc;
-   while(ok(r2,c2)&&emp(r2*8+c2)){
-    const l=r2*8+c2;found=true;go(l,[...cap,i],[...path,l]);
-    if(!king)break;r2+=dr;c2+=dc;
+   while(ok(r2,c2)&&emp(r2*N+c2)){
+    const l=r2*N+c2,path2=[...path,l];
+    let k2=k,pro2=pro;
+    if(!k&&fundo(l,col)){
+     if(V.endpro){ends.push({path:path2,caps:cap2,pro:true});if(!(k&&V.fly))break;r2+=dr;c2+=dc;continue}
+     if(V.mid){k2=true;pro2=true}
+    }
+    const sub=go(l,cap2,path2,k2,pro2);
+    if(sub.length)cont.push(...sub);else ends.push({path:path2,caps:cap2,pro:pro2});
+    if(!(k&&V.fly))break;
+    r2+=dr;c2+=dc;
    }
+   /* se alguma casa de pouso permite continuar capturando, é obrigatório escolher uma delas */
+   res.push(...(cont.length?cont:ends));
   }
-  if(!found&&cap.length)out.push({path,caps:cap});
- })(from,[],[from]);
- return out;
+  return res;
+ }
+ return go(from,[],[from],king,false);
+}
+function filtra(b,c){
+ if(V.maj){const m=Math.max(...c.map(s=>s.caps.length));c=c.filter(s=>s.caps.length===m)}
+ if(V.q&&c.length>1){
+  if(c.some(s=>s.k))c=c.filter(s=>s.k);
+  const kn=s=>s.caps.filter(i=>Math.abs(b[i])===2).length,mk=Math.max(...c.map(kn));
+  c=c.filter(s=>kn(s)===mk);
+  const fi=s=>{const x=s.caps.findIndex(i=>Math.abs(b[i])===2);return x<0?99:x},mf=Math.min(...c.map(fi));
+  c=c.filter(s=>fi(s)===mf);
+ }
+ return c;
 }
 function legal(b,col){
- const caps=[],simple=[];
- for(let i=0;i<64;i++){
+ const N=V.n,caps=[],simple=[];
+ for(let i=0;i<N*N;i++){
   const p=b[i];if(!p||Math.sign(p)!==col)continue;
   const k=Math.abs(p)===2;
-  caps.push(...seqs(b,i,k,col));
-  for(const [dr,dc] of D){
-   if(!k&&dr!==-col)continue;
-   let r=(i>>3)+dr,c=(i&7)+dc;
-   while(ok(r,c)&&!b[r*8+c]){simple.push({path:[i,r*8+c],caps:[]});if(!k)break;r+=dr;c+=dc}
+  for(const s of seqs(b,i,k,col)){s.k=k;caps.push(s)}
+  for(const [dr,dc] of (k?V.A:V.md[col])){
+   let r=(i/N|0)+dr,c=i%N+dc;
+   while(ok(r,c)&&!b[r*N+c]){simple.push({path:[i,r*N+c],caps:[]});if(!(k&&V.fly))break;r+=dr;c+=dc}
   }
  }
- if(caps.length){const m=Math.max(...caps.map(s=>s.caps.length));return caps.filter(s=>s.caps.length===m)}
- return simple;
+ return caps.length?filtra(b,caps):simple;
 }
 function apply(b,m){
  const n=b.slice(),t=m.path[m.path.length-1];let p=n[m.path[0]];
  n[m.path[0]]=0;m.caps.forEach(i=>n[i]=0);
- if(Math.abs(p)===1&&((p>0&&t>>3===0)||(p<0&&t>>3===7)))p*=2;
+ if(Math.abs(p)===1&&(m.pro||fundo(t,Math.sign(p))))p*=2;
  n[t]=p;return n;
 }
 function ev(b){
- let s=0;
- for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const r=i>>3,c=i&7,a=Math.abs(p),w=Math.sign(p);
-  s+=w*(a===2?320:100+(w>0?7-r:r)*4)+w*(c>1&&c<6&&r>1&&r<6?3:0)}
+ const N=V.n,KV=V.fly?320:220;let s=0;
+ for(let i=0;i<N*N;i++){const p=b[i];if(!p)continue;const r=i/N|0,c=i%N,a=Math.abs(p),w=Math.sign(p);
+  s+=w*(a===2?KV:100+(w>0?N-1-r:r)*4)+w*(c>1&&c<N-2&&r>1&&r<N-2?3:0)}
  return s;
 }
 function mm(b,col,d,al,be){
@@ -532,10 +611,16 @@ function mm(b,col,d,al,be){
  if(col===1){let v=-1e9;for(const m of ms){v=Math.max(v,mm(apply(b,m),-1,d-1,al,be));al=Math.max(al,v);if(al>=be)break}return v}
  let v=1e9;for(const m of ms){v=Math.min(v,mm(apply(b,m),1,d-1,al,be));be=Math.min(be,v);if(al>=be)break}return v;
 }
+</script>
+<script>
+let B,turn,reps={},pm=0,arm=false,result="",rsub="",showRes=false,sound=true,me=1,level=3,part=[],moves=[],hist=[],over=false,busy=false,quiet=0,last=[],cw=0,cb=0,msg="";
+let local=false,vencedor="";
+const nm=i=>String.fromCharCode(97+i%V.n)+(V.n-(i/V.n|0));
+const prof=()=>V.n>8&&level>3?level-1:level;
 function ai(){
  let best=null,bs=-1e9;const col=turn;
  for(const m of moves){
-  const s=col*mm(apply(B,m),-col,level-1,-1e9,1e9)+(level===1?Math.random()*90:Math.random()*2);
+  const s=col*mm(apply(B,m),-col,prof()-1,-1e9,1e9)+(level===1?Math.random()*90:Math.random()*2);
   if(s>bs){bs=s;best=m}
  }
  play(best);
@@ -606,11 +691,12 @@ function sfx(k){
 /* ===== Elo: um para partidas online e outro contra o computador ===== */
 const KEY="damas-elo-v3",BOT={1:200,3:600,5:1000};
 const novo=()=>({r:400,n:0,w:0,l:0,d:0});
-let elo={cpu:novo(),pend:null,pendOn:null},counted=false,delta=null,oppElo=null,oppUid=null,matchId=null,perfil=null;
+let elo={cpu:novo(),cv:{},pend:null,pendOn:null},counted=false,delta=null,oppElo=null,oppUid=null,matchId=null,perfil=null;
 function loadElo(){try{Object.assign(elo,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}}
 function saveElo(){try{localStorage.setItem(KEY,JSON.stringify(elo))}catch(e){}}
-function calc(mode,vs,r){
- const p=elo[mode],exp=1/(1+10**((vs-p.r)/400)),pts={win:1,draw:.5,loss:0}[r];
+const cpuP=v=>v==="br"?elo.cpu:(elo.cv[v]||(elo.cv[v]=novo()));
+function calc(p,vs,r){
+ const exp=1/(1+10**((vs-p.r)/400)),pts={win:1,draw:.5,loss:0}[r];
  const nr=Math.max(100,Math.round(p.r+(p.n<30?40:20)*(pts-exp))),dif=nr-p.r;
  p.r=nr;p.n++;p[{win:"w",draw:"d",loss:"l"}[r]]++;
  return dif;
@@ -618,7 +704,7 @@ function calc(mode,vs,r){
 const rated=()=>hist.length>0&&hist[0][1]!=="";/* só vale depois que os dois jogaram */
 const mode=()=>net?"on":"cpu",vsElo=()=>net?oppElo:BOT[level];
 const valeOnline=()=>net&&db&&user&&oppUid&&matchId;
-const meuElo=()=>net?(perfil?perfil.elo:"—"):elo.cpu.r;
+const meuElo=()=>net?(perfil?perfil.elo:"—"):cpuP(V.id).r;
 function rate(r){
  if(local||counted||!rated())return;
  counted=true;
@@ -628,18 +714,18 @@ function rate(r){
   const id=matchId;relatar(id,r).then(()=>acompanhar(id));
   return;
  }
- loadElo();delta=calc("cpu",BOT[level],r);elo.pend=null;saveElo();showElo();
+ loadElo();delta=calc(cpuP(V.id),BOT[level],r);elo.pend=null;saveElo();showElo();
 }
 function markPending(){
  if(local||counted||!rated())return;
  loadElo();
  if(net){if(valeOnline())elo.pendOn={id:matchId}}
- else elo.pend={mode:"cpu",vs:BOT[level]};
+ else elo.pend={mode:"cpu",vs:BOT[level],v:V.id};
  saveElo();
 }
 function showElo(){
- const c=elo.cpu,on=perfil?`Online: ${perfil.elo} (${perfil.v}V ${perfil.e}E ${perfil.d}D)`:"Online: entre na conta para pontuar";
- $("myelo").textContent=`Seu Elo. ${on}. Computador: ${c.r} (${c.w}V ${c.d}E ${c.l}D).`;
+ const c=cpuP(V.id),on=perfil?`Online: ${perfil.elo} (${perfil.v}V ${perfil.e}E ${perfil.d}D)`:"Online: entre na conta para pontuar";
+ $("myelo").textContent=`Seu Elo. ${on}. Computador${V.id==="br"?"":" ("+V.nome.toLowerCase()+")"}: ${c.r} (${c.w}V ${c.d}E ${c.l}D).`;
 }
 function eloTxt(){
  if(local)return "";
@@ -691,7 +777,7 @@ async function play(m){
  if(over){render();return}
  const rep=reps[B.join()+turn]=(reps[B.join()+turn]||0)+1;
  if(!moves.length){if(local){vencedor=turn===1?"Pretas":"Brancas";end("win",vencedor+" venceram: "+(turn===1?"as brancas":"as pretas")+" ficaram sem peças ou sem lances.")}else turn===me?end("loss","Você ficou sem peças ou sem lances."):end("win",opp()+" ficou sem peças ou sem lances.")}
- else if(quiet>=40){end("draw","20 lances de damas sem captura.")}
+ else if(quiet>=V.dr){end("draw",(V.dr/2)+" lances de damas sem captura.")}
  else if(rep>=3){end("draw","A mesma posição apareceu 3 vezes.")}
  else if(local)msg=(turn===1?"Vez das brancas":"Vez das pretas")+(moves[0].caps.length?". Captura obrigatória.":".")
  else if(turn===me)msg=moves[0].caps.length?"Sua vez. Captura obrigatória.":"Sua vez.";
@@ -718,14 +804,15 @@ function click(i){
  render();
 }
 function render(){
- const el=document.getElementById("board");el.innerHTML="";
+ const el=document.getElementById("board"),N=V.n;el.innerHTML="";
+ el.className=(V.ortho?"mono ":"")+"n"+N;el.style.setProperty("--n",N);
  const dst=new Set(),src=new Set();
  if(!over&&!busy&&turn===me){if(part.length)cands().forEach(m=>dst.add(m.path[part.length]));else moves.forEach(m=>src.add(m.path[0]))}
- for(let q=0;q<64;q++){
-  const i=(local||me===1)?q:63-q,r=i>>3,c=i&7,d=(r+c)&1,s=document.createElement("div");
+ for(let q=0;q<N*N;q++){
+  const i=(local||me===1)?q:N*N-1-q,r=i/N|0,c=i%N,d=usa(r,c)?1:0,s=document.createElement("div");
   s.className="sq"+(d?" d":"")+(last.includes(i)?" last":"")+(src.has(i)?" src":"")+(dst.has(i)?" dst":"")+(part.includes(i)?" pick":"");
-  if((q&7)===0){const x=document.createElement("span");x.className="co r";x.textContent=8-r;s.append(x)}
-  if((q>>3)===7){const x=document.createElement("span");x.className="co f";x.textContent=String.fromCharCode(97+c);s.append(x)}
+  if(q%N===0){const x=document.createElement("span");x.className="co r";x.textContent=N-r;s.append(x)}
+  if((q/N|0)===N-1){const x=document.createElement("span");x.className="co f";x.textContent=String.fromCharCode(97+c);s.append(x)}
   const p=B[i];
   if(p){const x=document.createElement("div");x.className="pc "+(p>0?"w":"b")+(Math.abs(p)===2?" k":"")+(i===hit?" hit":"");s.append(x)}
   s.dataset.i=i;if(d)s.onclick=()=>click(i);
@@ -734,9 +821,10 @@ function render(){
  document.getElementById("st").textContent=msg;
  document.getElementById("cw").textContent=(local?"Brancas capturaram: ":"Você capturou: ")+cw;
  document.getElementById("cb").textContent=(local?"Pretas capturaram: ":net?"Adversário: ":"Computador: ")+cb;
- document.getElementById("info").textContent=(net?"Sala "+room:"Nível "+["","fácil","","médio","","difícil"][level])+", você de "+(me===1?"brancas":"pretas");
- document.getElementById("info").textContent+=". Elo: você "+meuElo()+", "+(net?"adversário ":"computador ")+(vsElo()??"—");
- if(local)document.getElementById("info").textContent="Dois jogadores no mesmo aparelho";
+ document.getElementById("info").textContent=V.tit+". "+(net?"Sala "+room:"Nível "+["","fácil","","médio","","difícil"][level])+", você de "+(me===1?"brancas":"pretas");
+ if(!net||V.id==="br")document.getElementById("info").textContent+=". Elo: você "+meuElo()+", "+(net?"adversário ":"computador ")+(vsElo()??"—");
+ else document.getElementById("info").textContent+=". Esta modalidade não vale Elo online.";
+ if(local)document.getElementById("info").textContent=V.tit+": dois jogadores no mesmo aparelho";
  const q=document.getElementById("quit");q.hidden=over;document.getElementById("new").hidden=!over;document.getElementById("tomain").hidden=!over;
  const g=document.getElementById("game");if(over)g.dataset.r=result;else delete g.dataset.r;
  const T={win:["♛","Vitória!"],loss:["✕","Derrota"],draw:["=","Empate"]}[result]||["",""];
@@ -752,8 +840,7 @@ function render(){
 }
 function start(){
  counted=false;delta=null;loadElo();
- B=Array(64).fill(0);
- for(let r=0;r<8;r++)for(let c=0;c<8;c++)if((r+c)&1){if(r<3)B[r*8+c]=-1;if(r>4)B[r*8+c]=1}
+ B=inicial();
  turn=1;reps={};pm=0;arm=false;showRes=false;result="";part=[];hist=[];over=false;busy=false;quiet=0;last=[];cw=cb=0;
  moves=legal(B,1);
  $("gt").textContent=local?"Dois jogadores":net?"Partida online":"Partida contra o computador";
@@ -819,12 +906,36 @@ const PRE="damasbr-sala-";
 let peer=null,conn=null,net=false,room="",isHost=false,oc=0,inbox=[],wantMe=false,wantOpp=false;
 const opp=()=>net?"O adversário":"O computador";
 function ost(t){$("ost").textContent=t}
+function ovar(){
+ const q=V.id==="br";
+ $("buscar").disabled=!q;
+ $("qsub").textContent=q?"Adversário de nível parecido com o seu. Vale Elo e ranking.":"A partida rápida e o ranking só valem para damas brasileiras. Mude a modalidade no menu para usar.";
+ $("odesc").textContent="Modalidade: "+V.tit+". Ache um adversário parecido com você ou jogue com um amigo por código.";
+}
+function mvar(){
+ $("vch").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===V.id));
+ $("mh1").textContent="Jogue "+V.tit.toLowerCase();
+ $("mdesc").textContent=V.desc;
+ $("hsub").textContent=V.tit+" online";
+ $("mrules").textContent="As brancas, embaixo, começam. "+V.regras+" Empate após "+V.dr/2+" lances de damas sem captura ou quando a mesma posição aparece 3 vezes.";
+ showElo();
+}
+function setVar(id,salvar){
+ setV(id);
+ if(salvar){try{localStorage.setItem("damas-var-v1",id)}catch(e){}}
+ mvar();ovar();
+}
+function iniciaVar(){
+ ORDEM.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=VARS[id].nome;b.dataset.v=id;b.onclick=()=>setVar(id,true);$("vch").appendChild(b)});
+ let sv=null;try{sv=localStorage.getItem("damas-var-v1")}catch(e){}
+ setVar(VARS[sv]?sv:"br",false);
+}
 function send(d){if(conn&&conn.open)conn.send(d)}
 function leave(){
  parar();local=false;
  const p=peer;peer=null;conn=null;net=false;room="";matchId=oppUid=oppElo=null;inbox=[];wantMe=wantOpp=false;
  if(p)setTimeout(()=>p.destroy(),200);
- $("room").hidden=true;$("host").disabled=$("join").disabled=$("buscar").disabled=false;ost("");
+ $("room").hidden=true;$("host").disabled=$("join").disabled=false;ovar();ost("");
 }
 function newPeer(id){
  if(!window.Peer){ost("Não foi possível carregar o modo online. Verifique a internet e recarregue a página.");return null}
@@ -880,10 +991,12 @@ function wire(c){
  });
 }
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:r&3|8).toString(16)});
-function begin(color,id,uid){
+function begin(color,id,uid,v){
  clearInterval(tmBusca);clearTimeout(tmPareado);buscando=false;viaFila=false;local=false;$("cancelar").hidden=true;
- if(isHost){id=uuid();send({t:"start",color:-color,id,uid:user?user.id:null})}
- matchId=id||null;oppUid=uid||null;oppElo=null;
+ if(isHost){id=uuid();send({t:"start",color:-color,id,uid:user?user.id:null,v:V.id})}
+ else setVar(VARS[v]?v:"br",false);
+ const rk=V.id==="br";/* só as brasileiras pontuam no ranking */
+ matchId=rk?(id||null):null;oppUid=rk?(uid||null):null;oppElo=null;
  if(db&&user&&oppUid&&matchId){
   db.rpc("iniciar_partida",{p_id:matchId,p_adv:oppUid}).then(()=>{});
   db.rpc("ver_jogador",{p_id:oppUid}).then(({data})=>{if(data&&data[0]&&matchId===id){oppElo=data[0].elo;render()}});
@@ -893,7 +1006,7 @@ function begin(color,id,uid){
 }
 function receive(d){
  if(d.t==="hello"){if(isHost&&!net)begin(oc||(Math.random()<.5?1:-1),null,d.uid)}
- else if(d.t==="start")begin(d.color,d.id,d.uid);
+ else if(d.t==="start")begin(d.color,d.id,d.uid,d.v);
  else if(d.t==="full"){leave();ost("Essa sala já está cheia.")}
  else if(d.t==="move"){inbox.push(d.path);pull()}
  else if(d.t==="resign"){if(!over){end("win","O adversário abandonou a partida.");render()}}
@@ -1067,8 +1180,8 @@ $("salvapel").onclick=async()=>{
 };
 
 loadElo();
-if(elo.pend){calc("cpu",elo.pend.vs,"loss");elo.pend=null;saveElo()}/* fechou a página no meio: derrota */
-showElo();
+if(elo.pend){calc(cpuP(VARS[elo.pend.v]?elo.pend.v:"br"),elo.pend.vs,"loss");elo.pend=null;saveElo()}/* fechou a página no meio: derrota */
+iniciaVar();
 conta();
 if(db)db.auth.onAuthStateChange((ev,sessao)=>{
  user=sessao?sessao.user:null;
