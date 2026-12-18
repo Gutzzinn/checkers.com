@@ -136,13 +136,13 @@ details p{margin:8px 0 0}
 .rc p{color:var(--mute);margin:8px 0 20px}
 @keyframes pop{from{opacity:0;transform:scale(.94)}}
 @media (prefers-reduced-motion:reduce){.rc{animation:none}}
-#menu,#setup,#online,#rank,#conta{max-width:480px;margin:18px auto 0}
+#menu,#setup,#online,#rank,#conta,#perfil{max-width:480px;margin:18px auto 0}
 #rank{max-width:560px}
-#online h1,#rank h1,#conta h1{font-family:var(--fh);font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}
+#online h1,#rank h1,#conta h1,#perfil h1{font-family:var(--fh);font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}
 #menu details{margin-top:18px}
 #vch .chip{min-height:36px;padding:7px 12px}
 #menu h1,#setup h1{font-family:var(--fh);font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}
-#menu>p,#setup>p,#online>p,#rank>p,#conta>p{color:var(--mute);margin:0 0 26px}
+#menu>p,#setup>p,#online>p,#rank>p,#conta>p,#perfil>p{color:var(--mute);margin:0 0 26px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--sh)}
 .card .go,.card .ghost,.card .seg{margin:0}
 .card .lb{margin:6px 0 0}.card>.lb:first-child{margin-top:0}
@@ -167,7 +167,12 @@ details p{margin:8px 0 0}
 .inp:focus,.tx:focus{outline:0;border-color:var(--actx);box-shadow:0 0 0 3px color-mix(in srgb,var(--actx) 28%,transparent)}
 #fora[hidden],#dentro[hidden]{display:none}
 .rk{width:100%;border-collapse:collapse;text-align:center}.rk td,.rk th{padding:.5rem .3rem;border-bottom:1px solid var(--line)}.rk th{color:var(--mute);font-weight:600}
-.rk td:nth-child(2),.rk th:nth-child(2){text-align:left}.rk tr.eu{font-weight:700;color:var(--actx)}.rk .jg{display:flex;align-items:center;gap:8px}.rk .jg img,.rk .jg i{width:28px;height:28px;flex:none;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.rk .jg i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}.rk .jg span{min-width:0;overflow-wrap:anywhere}
+.rk td:nth-child(2),.rk th:nth-child(2){text-align:left}.rk tr.eu{font-weight:700;color:var(--actx)}.rk tbody tr{cursor:pointer}.rk tbody tr:hover{background:var(--bg)}.rk .lk{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+#bres:empty{display:none}.bres button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}.bres button:hover{background:var(--bg)}.bres button span{flex:1;min-width:0;overflow-wrap:anywhere}.bres button em{font-style:normal;color:var(--mute)}
+.bres img,.bres i{width:28px;height:28px;flex:none;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.bres i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}
+.pf .av{width:84px;height:84px;border-radius:18px}.pf .av img{border-radius:17px}.pf .av b{font:700 34px var(--fh);color:var(--mute)}.pf .nm{font:700 22px/1.2 var(--fh);overflow-wrap:anywhere}.pf .us{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.pfg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pfg div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}.pfg b{display:block;font:700 24px/1.1 var(--fh)}.pfg span{font-size:13px;color:var(--mute)}
+.pfbar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line)}.pfbar i{display:block;height:100%}.pfbar .v{background:#3a9d5d}.pfbar .e{background:#8a8f98}.pfbar .d{background:#d0554f}.rk .jg{display:flex;align-items:center;gap:8px}.rk .jg img,.rk .jg i{width:28px;height:28px;flex:none;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.rk .jg i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}.rk .jg span,.rk .jg .lk{min-width:0;overflow-wrap:anywhere}
 #cancelar[hidden]{display:none}
 
 .cfgc{max-width:440px!important;max-height:calc(100dvh - 32px);min-height:min(640px,calc(100dvh - 32px));overflow:auto}
@@ -458,7 +463,20 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <section id="rank" hidden>
 <h1>Ranking</h1>
 <p id="rkst" aria-live="polite"></p>
+<div class="card" style="margin-bottom:12px"><div class="lb">Buscar jogador</div><input class="tx" id="bq" maxlength="20" autocomplete="off" placeholder="Usuário ou apelido" aria-label="Buscar jogador"><div class="bres" id="bres" aria-live="polite"></div></div>
 <div class="card"><table class="rk"><thead><tr><th>#</th><th>Jogador</th><th>Elo</th><th>V</th><th>E</th><th>D</th></tr></thead><tbody id="rkb"></tbody></table></div>
+</section>
+<section id="perfil" hidden>
+<h1>Perfil</h1>
+<p id="pfst" aria-live="polite"></p>
+<div class="card pf" id="pfc" hidden>
+<div class="fto"><div class="av" id="pfav"><img id="pfimg" alt="" hidden><b id="pfin"></b></div><div class="fb"><div class="nm" id="pfnome"></div><div class="us" id="pfuser"></div></div></div>
+<div class="pfg"><div><b id="pfelo"></b><span>Elo</span></div><div><b id="pfpos"></b><span>Posição</span></div><div><b id="pftot"></b><span>Partidas</span></div></div>
+<div class="pfg"><div><b id="pfv"></b><span>Vitórias</span></div><div><b id="pfe"></b><span>Empates</span></div><div><b id="pfd"></b><span>Derrotas</span></div></div>
+<div class="pfbar" id="pfbar" role="img" aria-label="Proporção de vitórias, empates e derrotas"><i class="v"></i><i class="e"></i><i class="d"></i></div>
+<p class="sub" id="pftx"></p>
+</div>
+<button class="ghost" id="pfback">Voltar</button>
 </section>
 <section id="conta" hidden>
 <h1>Sua conta</h1>
@@ -477,6 +495,8 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <button class="ghost" id="esqueci" type="button">Esqueci minha senha</button>
 </div>
 <div class="card" id="dentro" hidden>
+<button class="go out" id="meuperfil">Ver meu perfil</button>
+<hr class="sep">
 <div class="lb">Apelido (aparece no ranking; pode trocar 1 vez por dia)</div>
 <input class="tx" id="apel" maxlength="20" autocomplete="off">
 <button class="go" id="salvapel">Salvar apelido</button>
@@ -1098,7 +1118,7 @@ $("fesc").onclick=()=>$("finp").click();
 $("finp").onchange=e=>{lerFoto(e.target.files[0]);e.target.value=""};
 $("frem").onclick=async()=>{setFoto("");if(typeof removerAvatar==="function"&&user&&perfil&&perfil.avatar)await removerAvatar()};
 fotoUI();
-function show(id){for(const x of ["menu","setup","online","rank","conta","game"])$(x).hidden=x!==id;$("hmenu").hidden=id==="menu";hm=false;$("hmenu").textContent="← Menu";window.scrollTo(0,0)}
+function show(id){for(const x of ["menu","setup","online","rank","conta","perfil","game"])$(x).hidden=x!==id;$("hmenu").hidden=id==="menu";hm=false;$("hmenu").textContent="← Menu";window.scrollTo(0,0)}
 function mrender(){
  document.querySelectorAll("#mlv button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.l===level));
  document.querySelectorAll("#mcl button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c===mc));
@@ -1432,7 +1452,7 @@ async function ranking(){
  if(user)await db.rpc("fechar_pendentes");
  const{data,error}=await db.rpc("ranking");
  if(error){st("Não foi possível carregar o ranking.");return}
- st(data.length?"Os 50 melhores das partidas online.":"Ninguém no ranking ainda.");
+ st(data.length?"Os 50 melhores das partidas online. Toque num jogador para ver o perfil.":"Ninguém no ranking ainda.");
  data.forEach(j=>{
   const tr=document.createElement("tr");
   if(j.eu)tr.className="eu";
@@ -1443,14 +1463,65 @@ async function ranking(){
     const u=avUrl(j.avatar);let f;
     if(u){f=document.createElement("img");f.src=u;f.alt="";f.loading="lazy";f.decoding="async"}
     else{f=document.createElement("i");f.textContent=(j.apelido||"?").charAt(0).toUpperCase()}
-    const t=document.createElement("span");t.textContent=j.apelido+" (@"+j.usuario+")";
+    const t=document.createElement("button");t.type="button";t.className="lk";t.textContent=j.apelido+" (@"+j.usuario+")";
     w.append(f,t);td.append(w);
    }else td.textContent=v;
    tr.append(td);
   }
+  tr.onclick=()=>abrirPerfil(j.usuario,"rank");
   $("rkb").append(tr);
  });
 }
+let pfDe="rank",pfN=0;
+async function abrirPerfil(u,de){
+ pfDe=de||"rank";show("perfil");$("pfc").hidden=true;
+ const st=t=>$("pfst").textContent=t,n=++pfN;
+ if(!db){st(SEM);return}
+ st("Carregando…");
+ const{data,error}=await db.rpc("ver_perfil",{p_usuario:u});
+ if(n!==pfN)return;
+ const p=data&&data[0];
+ if(error||!p){st(error?"Não foi possível carregar o perfil.":"Jogador não encontrado.");return}
+ st("");
+ const tot=p.v+p.e+p.d,img=$("pfimg"),u2=p.eu?(minhaImg()||avUrl(p.avatar)):avUrl(p.avatar);
+ img.hidden=!u2;if(u2)img.src=u2;else img.removeAttribute("src");
+ $("pfin").textContent=u2?"":(p.apelido||"?").charAt(0).toUpperCase();
+ $("pfnome").textContent=p.apelido;$("pfuser").textContent="@"+p.usuario+(p.eu?" · você":"");
+ $("pfelo").textContent=p.elo;$("pfpos").textContent="#"+p.pos;$("pftot").textContent=tot;
+ $("pfv").textContent=p.v;$("pfe").textContent=p.e;$("pfd").textContent=p.d;
+ const b=$("pfbar").children;
+ b[0].style.width=tot?p.v/tot*100+"%":"0";b[1].style.width=tot?p.e/tot*100+"%":"0";b[2].style.width=tot?p.d/tot*100+"%":"0";
+ $("pftx").textContent=tot?"Taxa de vitórias: "+Math.round(p.v/tot*100)+"% em "+tot+(tot===1?" partida online.":" partidas online."):"Ainda não jogou partidas online valendo Elo.";
+ $("pfc").hidden=false;
+}
+$("pfback").onclick=()=>show(pfDe==="conta"?"conta":"rank");
+$("meuperfil").onclick=()=>{if(perfil)abrirPerfil(perfil.usuario,"conta")};
+function miniAv(av,ap){
+ const u=avUrl(av);
+ if(u){const f=document.createElement("img");f.src=u;f.alt="";f.loading="lazy";f.decoding="async";return f}
+ const f=document.createElement("i");f.textContent=(ap||"?").charAt(0).toUpperCase();return f;
+}
+let bt=null,bn=0;
+async function buscarJog(){
+ const q=$("bq").value.trim(),box=$("bres"),n=++bn;box.textContent="";
+ if(q.length<2)return;
+ const msg=t=>{const p=document.createElement("p");p.className="sub";p.style.marginTop="8px";p.textContent=t;box.append(p)};
+ if(!db){msg(SEM);return}
+ if(!user){msg("Entre na sua conta para buscar jogadores.");return}
+ const{data,error}=await db.rpc("buscar_jogadores",{p_q:q});
+ if(n!==bn)return;
+ if(error){msg("Não foi possível buscar.");return}
+ if(!data.length){msg("Nenhum jogador encontrado.");return}
+ data.forEach(j=>{
+  const b=document.createElement("button");b.type="button";
+  const t=document.createElement("span");t.textContent=j.apelido+" (@"+j.usuario+")";
+  const e=document.createElement("em");e.textContent=j.elo;
+  b.append(miniAv(j.avatar,j.apelido),t,e);
+  b.onclick=()=>abrirPerfil(j.usuario,"rank");
+  box.append(b);
+ });
+}
+$("bq").oninput=()=>{clearTimeout(bt);bt=setTimeout(buscarJog,350)};
 $("torank").onclick=ranking;
 $("toconta").onclick=()=>{conta();show("conta")};
 $("entrar").onclick=()=>acessar(false);
