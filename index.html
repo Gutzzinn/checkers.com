@@ -109,6 +109,7 @@ details{margin-top:14px;font-size:14px;color:var(--mute)}
 summary{cursor:pointer;color:var(--ink)}
 details p{margin:8px 0 0}
 [hidden]{display:none!important}
+.dq{display:flex;flex-direction:column;gap:8px;padding:12px;margin:0 0 10px;border:1.5px solid var(--acc);border-radius:14px;background:var(--bg)}.dq .go,.dq .ghost{margin:0}
 .hl{display:flex;flex-direction:column;gap:8px}.hi{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .hi .hr2{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff}.hi .hr2.win{background:#3a9d5d}.hi .hr2.loss{background:#d0554f}.hi .hr2.draw{background:#8a8f98}
 .hi b{display:block;font-size:15px}.hi small{color:var(--mute);font-size:13px}.hi .he{text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.hl .vz{color:var(--mute);margin:0;font-size:14px}
@@ -545,6 +546,8 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <h2 id="gt">Partida contra o computador</h2>
 <p id="st" aria-live="polite"></p>
 <div class="info" id="info"></div>
+<div class="dq" id="drawq" hidden><b id="drawt">O adversário propõe empate.</b><div class="duo"><button class="go" id="dacc">Aceitar</button><button class="ghost" id="drec">Recusar</button></div></div>
+<button class="ghost" id="drawb" hidden>Propor empate</button>
 <button class="ghost" id="quit">Abortar partida</button>
 <button class="go" id="new" hidden>Nova partida</button>
 <button class="ghost" id="tomain" hidden>Menu principal</button>
@@ -816,7 +819,7 @@ function mm(b,col,d,al,be){
 </script>
 <script>
 let B,turn,reps={},pm=0,arm=false,result="",rsub="",showRes=false,sound=som.on,me=1,level=3,part=[],moves=[],hist=[],over=false,busy=false,quiet=0,last=[],cw=0,cb=0,msg="";
-let local=false,vencedor="";
+let local=false,vencedor="",drawOut=false,drawIn=false,drawBlock=0;
 const nm=i=>String.fromCharCode(97+i%V.n)+(V.n-(i/V.n|0));
 const prof=()=>V.n>8&&level>3?level-1:level;
 function ai(){
@@ -971,6 +974,7 @@ function slide(f,t){
  const af=animF();if(af)z.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:150*af,easing:"ease-in-out"});
 }
 async function play(m){
+ if(net){if(turn===me){if(drawIn)send({t:"drawn"})}else drawOut=false;drawIn=false}
  if(net&&turn===me)send({t:"move",path:m.path});
  const k=Math.abs(B[m.path[0]])===2,p0=B[m.path[0]],fin=apply(B,m);
  busy=true;part=[];
@@ -1113,7 +1117,12 @@ function render(){
  barras();
  document.getElementById("info").textContent=V.tit+". "+(net?"Sala "+room:"Nível "+["","fácil","","médio","","difícil"][level])+", você de "+(me===1?"brancas":"pretas");
  if(local)document.getElementById("info").textContent=V.tit+": dois jogadores no mesmo aparelho";
- trava();const q=document.getElementById("quit");q.hidden=over;document.getElementById("new").hidden=!over;document.getElementById("tomain").hidden=!over;
+ trava();
+ {const db=$("drawb"),ok=!over&&hist.length>=3&&!busy;
+  db.hidden=!ok||drawIn;db.disabled=drawOut||pm<drawBlock;
+  db.textContent=drawOut?"Empate proposto… aguardando":pm<drawBlock?"Empate recusado":"Propor empate";
+  $("drawq").hidden=!(drawIn&&!over)}
+ const q=document.getElementById("quit");q.hidden=over;document.getElementById("new").hidden=!over;document.getElementById("tomain").hidden=!over;
  const g=document.getElementById("game");if(over)g.dataset.r=result;else delete g.dataset.r;
  const T={win:["♛","Vitória!"],loss:["✕","Derrota"],draw:["=","Empate"]}[result]||["",""];
  if(local&&result==="win")T[1]=vencedor+" venceram!";
@@ -1129,7 +1138,7 @@ function render(){
 function start(){
  counted=false;gravado=false;delta=null;loadElo();
  B=inicial();
- turn=1;reps={};pm=0;arm=false;showRes=false;result="";part=[];hist=[];over=false;busy=false;quiet=0;last=[];cw=cb=0;
+ drawOut=drawIn=false;drawBlock=0;turn=1;reps={};pm=0;arm=false;showRes=false;result="";part=[];hist=[];over=false;busy=false;quiet=0;last=[];cw=cb=0;
  moves=legal(B,1);
  $("gt").textContent=local?"Dois jogadores":net?"Partida online":"Partida contra o computador";
  for(const id of ["new","rnew"])$(id).textContent=net?"Revanche":"Nova partida";
@@ -1171,6 +1180,26 @@ $("quit").onclick=()=>{
  else{if(net)send({t:"resign"});end("loss","Você abandonou a partida.")}
  render();
 };
+$("drawb").onclick=()=>{
+ if(over||busy||drawOut||hist.length<3||pm<drawBlock)return;
+ if(net){drawOut=true;send({t:"drawo"});msg="Empate proposto. Aguardando resposta do adversário.";render();return}
+ if(local){
+  if(confirm((turn===1?"Pretas":"Brancas")+": aceitam o empate?")){end("draw","Empate por acordo.")}
+  render();return;
+ }
+ /* computador: aceita se não estiver em vantagem */
+ const cpu=-me,sc=cpu*mm(B,turn,2,-1e9,1e9);
+ busy=true;msg="Você propôs empate. O computador está pensando…";render();
+ setTimeout(()=>{
+  if(over)return;
+  busy=false;
+  if(sc<=30)end("draw","O computador aceitou o empate.");
+  else{drawBlock=pm+5;msg="O computador recusou o empate.";if(turn!==me){busy=true;setTimeout(ai,300)}}
+  render();
+ },900);
+};
+$("dacc").onclick=()=>{if(!drawIn||over)return;drawIn=false;send({t:"drawy"});end("draw","Empate por acordo.");render()};
+$("drec").onclick=()=>{if(!drawIn)return;drawIn=false;send({t:"drawn"});msg="Você recusou o empate.";render()};
 $("rnew").onclick=()=>{if(net)rematch();else if(local)iniciarLocal();else{mrender();show("setup")}};
 $("rmain").onclick=()=>{leave();show("menu")};
 $("rview").onclick=()=>{showRes=false;render()};
@@ -1229,7 +1258,7 @@ function iniciaVar(){
 }
 function send(d){if(conn&&conn.open)conn.send(d)}
 function leave(){
- parar();local=false;
+ parar();local=false;drawOut=drawIn=false;
  const p=peer;peer=null;conn=null;net=false;room="";matchId=oppUid=oppElo=null;oppNome="";oppFoto="";oppAv="";inbox=[];wantMe=wantOpp=false;
  if(p)setTimeout(()=>p.destroy(),200);
  $("room").hidden=true;$("host").disabled=$("join").disabled=false;ovar();ost("");
@@ -1307,6 +1336,9 @@ function receive(d){
  else if(d.t==="full"){leave();ost("Essa sala já está cheia.")}
  else if(d.t==="move"){inbox.push(d.path);pull()}
  else if(d.t==="resign"){if(!over){end("win","O adversário abandonou a partida.");render()}}
+ else if(d.t==="drawo"){if(net&&!over&&!drawIn&&hist.length>=3){drawIn=true;msg="O adversário propõe empate.";render()}}
+ else if(d.t==="drawy"){if(drawOut&&!over){drawOut=false;end("draw","Empate por acordo.");render()}}
+ else if(d.t==="drawn"){if(drawOut){drawOut=false;drawBlock=pm+5;msg="O adversário recusou o empate.";render()}}
  else if(d.t==="again"){wantOpp=true;if(!tryAgain()){msg="O adversário quer revanche.";showRes=false;render()}}
 }
 function pull(){
