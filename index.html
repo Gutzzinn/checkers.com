@@ -80,6 +80,7 @@ html[data-lm="0"] .sq.last::before{display:none}
 .pi{min-width:0;flex:1;line-height:1.25}
 .pn{display:flex;align-items:center;gap:8px;min-width:0}
 .pn b{font-family:var(--fh);font-weight:800;font-size:17px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pe .dl{margin-left:6px;font-weight:800}.pe .dl.up{color:#2f9e5b}.pe .dl.dn{color:#e0524b}.pe .dl.zz{color:var(--mute)}
 .pe{flex:none;font-size:12px;font-weight:600;color:var(--mute);padding:1px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-variant-numeric:tabular-nums}
 .pe:empty{display:none}
 .ps{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -530,7 +531,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="pfg"><div><b id="pfhv"></b><span>Vitórias suas</span></div><div><b id="pfhe"></b><span>Empates</span></div><div><b id="pfhd"></b><span>Derrotas suas</span></div></div>
 </div>
 <p class="sub" id="pftx"></p>
-<div id="pfhist" hidden><div class="lb">Suas últimas partidas</div><div class="hl" id="pfhl2"></div></div>
+<div id="pfhist" hidden><div class="lb" id="pfhlb">Suas últimas partidas</div><div class="hl" id="pfhl2"></div></div>
 </div>
 <button class="go" id="pfamigo" hidden></button>
 <button class="ghost" id="pfback">Voltar</button>
@@ -913,7 +914,7 @@ function sfx(k){
 /* ===== Elo: um para partidas online e outro contra o computador ===== */
 const KEY="damas-elo-v3",BOT={1:200,3:600,5:1000};
 const novo=()=>({r:400,n:0,w:0,l:0,d:0});
-let elo={cpu:novo(),cv:{},pend:null,pendOn:null},counted=false,delta=null,oppElo=null,oppNome="",oppFoto="",oppAv="",oppUid=null,matchId=null,perfil=null;
+let elo={cpu:novo(),cv:{},pend:null,pendOn:null},counted=false,delta=null,oppDelta=null,oppElo=null,oppNome="",oppFoto="",oppAv="",oppUid=null,matchId=null,perfil=null;
 function loadElo(){try{Object.assign(elo,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}}
 function saveElo(){try{localStorage.setItem(KEY,JSON.stringify(elo))}catch(e){}}
 const cpuP=v=>v==="br"?elo.cpu:(elo.cv[v]||(elo.cv[v]=novo()));
@@ -1068,10 +1069,11 @@ function lerFoto(file){
  };
  fr.readAsDataURL(file);
 }
-function barra(p,cor,nome,elo,sub,caps,foto){
+function barra(p,cor,nome,elo,sub,caps,foto,dl){
  $(p+"a").className="pc "+(cor===1?"w":"b");
  const im=$(p+"f"),ok=okImg(foto);im.hidden=!ok;if(ok&&im.getAttribute("src")!==foto)im.src=foto;$(p+"v").classList.toggle("ph",ok);
- $(p+"n").textContent=nome;$(p+"e").textContent=elo==null?"":elo;
+ $(p+"n").textContent=nome;const pe=$(p+"e");pe.textContent=elo==null?"":elo;
+ if(elo!=null&&over&&typeof dl==="number"){const d=document.createElement("span");d.className="dl "+(dl>0?"up":dl<0?"dn":"zz");d.textContent=dl>0?"+"+dl:dl<0?"−"+(-dl):"±0";pe.append(d)}
  $(p+"s").textContent=sub;
  $(p).classList.toggle("on",!over&&turn===cor);
  const c=$(p+"c");c.textContent="";
@@ -1094,8 +1096,8 @@ function barras(){
  const eu=rk?(net?(perfil?perfil.elo:null):cpuP(V.id).r):null;
  const adv=net?(oppNome||"Adversário"):"Computador";
  const ea=rk?(net?oppElo:BOT[level]):null;
- barra("pt",cima,adv,ea,cn(cima)+(net?"":" · nível "+nv.toLowerCase()),cb,net?(oppFoto||oppAv):"");
- barra("pb",baixo,meu,eu,cn(baixo),cw,minhaImg());
+ barra("pt",cima,adv,ea,cn(cima)+(net?"":" · nível "+nv.toLowerCase()),cb,net?(oppFoto||oppAv):"",net?oppDelta:null);
+ barra("pb",baixo,meu,eu,cn(baixo),cw,minhaImg(),delta);
 }
 function render(){
  const el=document.getElementById("board"),N=V.n;el.innerHTML="";
@@ -1136,7 +1138,7 @@ function render(){
  document.querySelectorAll("#cl button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c===me));
 }
 function start(){
- counted=false;gravado=false;delta=null;loadElo();
+ counted=false;gravado=false;delta=oppDelta=null;loadElo();
  B=inicial();
  drawOut=drawIn=false;drawBlock=0;turn=1;reps={};pm=0;arm=false;showRes=false;result="";part=[];hist=[];over=false;busy=false;quiet=0;last=[];cw=cb=0;
  moves=legal(B,1);
@@ -1467,7 +1469,7 @@ async function relatar(id,r){
 async function acompanhar(id){
  for(let i=0;i<10;i++){
   const{data}=await db.rpc("resultado_partida",{p_id:id}),x=data&&data[0];
-  if(x&&x.estado==="aplicada"){await carregarPerfil();if(matchId===id){delta=x.delta;render()}return}
+  if(x&&x.estado==="aplicada"){await carregarPerfil();if(matchId===id){delta=x.delta;if(x.delta_adv!=null){oppDelta=x.delta_adv;if(oppElo!=null)oppElo+=x.delta_adv}render()}return}
   if(x&&x.estado==="disputada"){if(matchId===id){delta="disp";render()}return}
   await new Promise(r=>setTimeout(r,3000));
  }
@@ -1569,7 +1571,7 @@ async function abrirPerfil(u,de,mod){
  $("pfc").hidden=false;
  pfAmigo(p);
  pfConfronto(p);
- if(p.eu)histPerfil();
+ if(p.eu)histPerfil();else histOutro(p);
 }
 /* confronto direto: seu histórico (V/E/D) contra o jogador do perfil, na modalidade escolhida */
 async function pfConfronto(p){
@@ -1738,11 +1740,22 @@ function histJunta(){
  if(!(db&&user&&histSrv))return loc;
  return histSrv.concat(loc.filter(h=>!h.rk)).sort((x,y)=>y.t-x.t).slice(0,100);
 }
+const histMap=r=>({t:Date.parse(r.quando)||0,v:VARS[r.modalidade]?r.modalidade:"br",modo:"online",adv:r.apelido||r.usuario,r:r.res,d:r.delta,n:null});
+/* histórico público de outro jogador (só partidas online com resultado confirmado) */
+async function histOutro(p){
+ const mod=pfMod,box=$("pfhist"),alvo=p.usuario;
+ if(!db)return;
+ const{data,error}=await db.rpc("historico_de",{p_usuario:alvo,p_mod:mod,p_limit:10});
+ if(error||!Array.isArray(data)||mod!==pfMod||String(pfUser).toLowerCase()!==alvo.toLowerCase())return;
+ const a=data.map(histMap);
+ $("pfhlb").textContent="Últimas partidas de "+p.apelido;
+ box.hidden=!a.length;if(a.length)histRender($("pfhl2"),a,"");
+}
 async function histCarregar(){
  if(!db||!user){histSrv=null;return false}
  const{data,error}=await db.rpc("meu_historico",{p_mod:null,p_limit:50});
  if(error||!Array.isArray(data))return false;
- histSrv=data.map(r=>({t:Date.parse(r.quando)||0,v:VARS[r.modalidade]?r.modalidade:"br",modo:"online",adv:r.apelido||r.usuario,r:r.res,d:r.delta,n:null}));
+ histSrv=data.map(histMap);
  return true;
 }
 function histMenu(){
@@ -1751,7 +1764,7 @@ function histMenu(){
  histCarregar().then(ok=>{if(ok&&!$("menu").hidden)pinta()});
 }
 function histPerfil(){
- const box=$("pfhist"),mod=pfMod;
+ const box=$("pfhist"),mod=pfMod;$("pfhlb").textContent="Suas últimas partidas";
  const pinta=()=>{
   const a=histJunta().filter(h=>h.v===mod&&h.modo!=="local").slice(0,8);
   box.hidden=!a.length;if(a.length)histRender($("pfhl2"),a,"");
