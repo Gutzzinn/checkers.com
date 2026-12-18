@@ -99,6 +99,7 @@ details p{margin:8px 0 0}
 #fora[hidden],#dentro[hidden]{display:none}
 .rk{width:100%;border-collapse:collapse;text-align:center}.rk td,.rk th{padding:.45rem .25rem;border-bottom:1px solid #8884}
 .rk td:nth-child(2),.rk th:nth-child(2){text-align:left}.rk tr.eu{font-weight:700}
+#cancelar[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -149,7 +150,10 @@ details p{margin:8px 0 0}
 <h1>Jogar online</h1>
 <p>Crie uma sala e mande o código para um amigo, ou entre na sala dele.</p>
 <div class="card">
-<div class="lb">Sua cor ao criar a sala</div>
+<div class="lb">Partida rápida (adversário de nível parecido)</div>
+<button class="go" id="buscar">Buscar partida</button>
+<button class="ghost" id="cancelar" hidden>Cancelar busca</button>
+<div class="lb">Ou jogue com um amigo. Sua cor ao criar a sala</div>
 <div class="seg" id="ocl"><button data-c="1">Brancas</button><button data-c="-1">Pretas</button><button data-c="0">Aleatório</button></div>
 <button class="go" id="host">Criar sala</button>
 <div id="room" hidden><div class="code" id="code"></div><button class="ghost" id="copy">Copiar convite</button></div>
@@ -522,17 +526,19 @@ const opp=()=>net?"O adversário":"O computador";
 function ost(t){$("ost").textContent=t}
 function send(d){if(conn&&conn.open)conn.send(d)}
 function leave(){
+ parar();
  const p=peer;peer=null;conn=null;net=false;room="";matchId=oppUid=oppElo=null;inbox=[];wantMe=wantOpp=false;
  if(p)setTimeout(()=>p.destroy(),200);
- $("room").hidden=true;$("host").disabled=$("join").disabled=false;ost("");
+ $("room").hidden=true;$("host").disabled=$("join").disabled=$("buscar").disabled=false;ost("");
 }
 function newPeer(id){
  if(!window.Peer){ost("Não foi possível carregar o modo online. Verifique a internet e recarregue a página.");return null}
- $("host").disabled=$("join").disabled=true;
+ $("host").disabled=$("join").disabled=$("buscar").disabled=true;
  const p=id?new Peer(id):new Peer();
  p.on("error",e=>{
   if(peer!==p||net)return;
   leave();
+  if(viaFila){viaFila=false;ost("Adversário indisponível. Procurando outro…");setTimeout(iniciarBusca,600);return}
   ost(e.type==="peer-unavailable"?"Sala não encontrada. Confira o código.":"Falha na conexão ("+e.type+"). Tente de novo.");
  });
  p.on("disconnected",()=>{if(peer===p&&!p.destroyed&&!net)p.reconnect()});
@@ -546,15 +552,18 @@ function host(){
  const p=newPeer(PRE+room);if(!p)return;
  ost("Criando sala…");
  p.on("open",()=>{if(peer!==p)return;$("code").textContent=room;$("room").hidden=false;ost("Aguardando o adversário entrar…")});
- p.on("connection",c=>{
-  if(peer!==p||conn){c.on("open",()=>{c.send({t:"full"});setTimeout(()=>c.close(),500)});return}
-  wire(c);
-  /* a partida começa quando o convidado manda o "hello" com o Elo dele */
- });
+ p.on("connection",c=>receber(p,c));
+}
+function receber(p,c){
+ if(peer!==p||conn){c.on("open",()=>{c.send({t:"full"});setTimeout(()=>c.close(),500)});return}
+ wire(c);/* a partida começa quando o convidado manda o "hello" */
 }
 function join(){
  const code=$("jcode").value.trim().toUpperCase();
  if(code.length!==5){ost("Digite o código de 5 caracteres.");return}
+ conectar(code);
+}
+function conectar(code){
  leave();room=code;isHost=false;
  const p=newPeer();if(!p)return;
  ost("Conectando…");
@@ -570,17 +579,18 @@ function wire(c){
  c.on("close",()=>{
   if(conn!==c)return;
   conn=null;wantMe=wantOpp=false;
-  if(!net){leave();ost("A conexão caiu. Tente de novo.");return}
+  if(!net){leave();if(viaFila){viaFila=false;ost("Conexão falhou. Procurando outro…");setTimeout(iniciarBusca,600)}else ost("A conexão caiu. Tente de novo.");return}
   if(!over){end("win","O adversário saiu da partida.");render()}
   else{msg="O adversário saiu da sala.";render()}
  });
 }
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:r&3|8).toString(16)});
 function begin(color,id,uid){
+ clearInterval(tmBusca);clearTimeout(tmPareado);buscando=false;viaFila=false;$("cancelar").hidden=true;
  if(isHost){id=uuid();send({t:"start",color:-color,id,uid:user?user.id:null})}
  matchId=id||null;oppUid=uid||null;oppElo=null;
  if(db&&user&&oppUid&&matchId){
-  db.rpc("iniciar_partida",{p_id:matchId,p_adv:oppUid});
+  db.rpc("iniciar_partida",{p_id:matchId,p_adv:oppUid}).then(()=>{});
   db.rpc("ver_jogador",{p_id:oppUid}).then(({data})=>{if(data&&data[0]&&matchId===id){oppElo=data[0].elo;render()}});
  }
  net=true;me=color;inbox=[];wantMe=wantOpp=false;
@@ -609,11 +619,46 @@ function tryAgain(){
  if(isHost)begin(-me,null,oppUid);
  return true;
 }
+/* ===== Partida rápida: o servidor junta dois jogadores de Elo parecido ===== */
+let buscando=false,esperando=false,ocupado=false,viaFila=false,tmBusca=null,tmPareado=null;
+function parar(){
+ clearInterval(tmBusca);clearTimeout(tmPareado);
+ if(buscando&&db&&user)db.rpc("sair_fila").then(()=>{});
+ buscando=false;esperando=false;$("cancelar").hidden=true;
+}
+function iniciarBusca(){
+ leave();
+ if(!db||!user){ost("Entre na sua conta para buscar partidas.");return}
+ const abc="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ room=Array.from({length:5},()=>abc[Math.random()*abc.length|0]).join("");
+ isHost=true;oc=0;orender();
+ const p=newPeer(PRE+room);if(!p)return;
+ buscando=true;esperando=false;$("cancelar").hidden=false;
+ ost("Procurando adversário…");
+ p.on("open",()=>{if(peer!==p)return;tick();tmBusca=setInterval(tick,4000)});
+ p.on("connection",c=>receber(p,c));
+}
+async function tick(){
+ if(!buscando||!peer||ocupado)return;
+ ocupado=true;
+ const{data,error}=await db.rpc("buscar_partida",{p_codigo:room,p_esperando:esperando});
+ ocupado=false;
+ if(!buscando)return;
+ const x=data&&data[0];
+ if(error||!x){ost("Falha na busca. Tentando de novo…");return}
+ if(x.acao==="entrar"){viaFila=true;conectar(x.sala)}/* entra na sala de quem já esperava */
+ else if(x.acao==="pareado"){
+  clearInterval(tmBusca);ost("Adversário encontrado! Conectando…");
+  tmPareado=setTimeout(()=>{if(!net)iniciarBusca()},15000);
+ }else{esperando=true;ost("Procurando adversário…")}
+}
 function orender(){document.querySelectorAll("#ocl button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c===oc))}
 document.querySelectorAll("#ocl button").forEach(b=>b.onclick=()=>{oc=+b.dataset.c;orender()});
 $("toonline").onclick=()=>{orender();show("online")};
 $("oback").onclick=()=>{leave();show("menu")};
 $("host").onclick=host;
+$("buscar").onclick=iniciarBusca;
+$("cancelar").onclick=()=>{viaFila=false;leave();ost("Busca cancelada.")};
 $("join").onclick=join;
 $("jcode").onkeydown=e=>{if(e.key==="Enter")join()};
 $("copy").onclick=()=>{
