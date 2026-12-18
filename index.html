@@ -486,6 +486,10 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="pfg"><div><b id="pfelo"></b><span>Elo</span></div><div><b id="pfpos"></b><span>Posição</span></div><div><b id="pftot"></b><span>Partidas</span></div></div>
 <div class="pfg"><div><b id="pfv"></b><span>Vitórias</span></div><div><b id="pfe"></b><span>Empates</span></div><div><b id="pfd"></b><span>Derrotas</span></div></div>
 <div class="pfbar" id="pfbar" role="img" aria-label="Proporção de vitórias, empates e derrotas"><i class="v"></i><i class="e"></i><i class="d"></i></div>
+<div id="pfh" hidden>
+<div class="lb" id="pfhl"></div>
+<div class="pfg"><div><b id="pfhv"></b><span>Vitórias suas</span></div><div><b id="pfhe"></b><span>Empates</span></div><div><b id="pfhd"></b><span>Derrotas suas</span></div></div>
+</div>
 <p class="sub" id="pftx"></p>
 </div>
 <button class="go" id="pfamigo" hidden></button>
@@ -1495,7 +1499,7 @@ function modChips(){
  }
 }
 async function abrirPerfil(u,de,mod){
- pfDe=de||"rank";pfUser=u;if(mod&&VARS[mod])pfMod=mod;show("perfil");modChips();$("pfc").hidden=true;
+ pfDe=de||"rank";pfUser=u;if(mod&&VARS[mod])pfMod=mod;show("perfil");modChips();$("pfc").hidden=true;$("pfh").hidden=true;
  const st=t=>$("pfst").textContent=t,n=++pfN;
  if(!db){st(SEM);return}
  st("Carregando…");
@@ -1515,6 +1519,20 @@ async function abrirPerfil(u,de,mod){
  $("pftx").textContent=tot?"Taxa de vitórias: "+Math.round(p.v/tot*100)+"% em "+tot+(tot===1?" partida online.":" partidas online de "+VARS[pfMod].nome.toLowerCase()+"."):"Ainda não jogou "+VARS[pfMod].nome.toLowerCase()+" online valendo Elo.";
  $("pfc").hidden=false;
  pfAmigo(p);
+ pfConfronto(p);
+}
+/* confronto direto: seu histórico (V/E/D) contra o jogador do perfil, na modalidade escolhida */
+async function pfConfronto(p){
+ const box=$("pfh");box.hidden=true;
+ if(!db||!user||p.eu)return;
+ const mod=pfMod,alvo=p.usuario;
+ const{data,error}=await db.rpc("confronto_direto",{p_usuario:alvo,p_mod:mod});
+ if(error||mod!==pfMod||alvo!==pfUser&&alvo.toLowerCase()!==String(pfUser).toLowerCase())return;
+ const r=data&&data[0];if(!r)return;
+ const v=+r.v||0,e=+r.e||0,d=+r.d||0,t=v+e+d;
+ $("pfhl").textContent=t?"Você contra "+p.apelido+" · "+t+(t===1?" partida":" partidas"):"Você contra "+p.apelido;
+ $("pfhv").textContent=v;$("pfhe").textContent=e;$("pfhd").textContent=d;
+ box.hidden=false;
 }
 async function pfAmigo(p){
  const b=$("pfamigo");b.hidden=true;
