@@ -23,7 +23,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 header p{margin:0;color:var(--mute)}
 .strip{height:12px;margin-bottom:24px;border-radius:3px;background:repeating-conic-gradient(var(--dk) 0 25%,var(--frame) 0 50%) 0 0/24px 24px}
 main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:26px;align-items:start}
-#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;width:100%;max-width:640px;border:10px solid var(--frame);border-radius:12px;overflow:hidden;background:var(--dk);box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.6)}
+#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;width:min(100%,640px,max(260px,calc(100vh - 180px)));width:min(100%,640px,max(260px,calc(100dvh - 180px)));border:10px solid var(--frame);border-radius:12px;overflow:hidden;background:var(--dk);box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.6)}
 .sq{position:relative;min-width:0;min-height:0;display:grid;place-items:center;background:var(--lt)}
 .sq.d{background:var(--dk);cursor:pointer}
 .sq.last::before{content:"";position:absolute;inset:0;background:rgba(240,180,60,.25)}
@@ -91,7 +91,9 @@ details p{margin:8px 0 0}
 .lb{font-weight:600;margin:0 0 2px}
 .mode{width:100%;margin-top:10px;padding:12px;border:1px dashed var(--line);border-radius:8px;background:transparent;color:var(--mute);font:inherit;text-align:left}
 .ghost{width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
-@media (max-width:820px){main{grid-template-columns:1fr}#board{margin:0 auto}.logo{font-size:30px}}
+@media (max-height:820px){.wrap{padding-top:12px}.strip{margin-bottom:12px}header{margin-bottom:8px}header p{display:none}}
+@media (max-width:480px){#board{border-width:6px;border-radius:8px}.wrap{padding-left:10px;padding-right:10px}}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}#board{margin:0 auto}.logo{font-size:30px}}
 .inp{font:700 1.4rem/1 monospace;letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:.6rem;border:2px solid #8886;border-radius:8px;background:transparent;color:inherit;width:100%;box-sizing:border-box}
 .code{font:700 2.2rem/1.4 monospace;letter-spacing:.3em;text-align:center;user-select:all}
 #room[hidden]{display:none}#room{display:grid;gap:.5rem}
@@ -129,7 +131,7 @@ details p{margin:8px 0 0}
 <button class="go" id="toonline">Jogar online com um amigo</button>
 <button class="go" id="torank">Ranking</button>
 <button class="ghost" id="toconta">Entrar ou cadastrar</button>
-<button class="mode" disabled>Dois jogadores no mesmo aparelho (em breve)</button>
+<button class="go" id="tolocal">Dois jogadores no mesmo aparelho</button>
 </div>
 <details><summary>Como jogar</summary>
 <p>As brancas começam. As peças andam uma casa na diagonal e capturam para frente e para trás. A captura é obrigatória e vale a lei da maioria: escolha a sequência que captura mais peças. Uma pedra só vira dama se terminar a jogada na última fileira. Empate após 20 lances de damas sem captura ou quando a mesma posição aparece 3 vezes.</p></details>
@@ -205,6 +207,7 @@ details p{margin:8px 0 0}
 <script>
 const D=[[-1,-1],[-1,1],[1,-1],[1,1]],ok=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
 let B,turn,reps={},pm=0,arm=false,result="",rsub="",showRes=false,sound=true,me=1,level=3,part=[],moves=[],hist=[],over=false,busy=false,quiet=0,last=[],cw=0,cb=0,msg="";
+let local=false,vencedor="";
 const nm=i=>String.fromCharCode(97+(i&7))+(8-(i>>3));
 function seqs(b,from,king,col){
  const out=[],emp=s=>b[s]===0||s===from;
@@ -340,7 +343,7 @@ const mode=()=>net?"on":"cpu",vsElo=()=>net?oppElo:BOT[level];
 const valeOnline=()=>net&&db&&user&&oppUid&&matchId;
 const meuElo=()=>net?(perfil?perfil.elo:"—"):elo.cpu.r;
 function rate(r){
- if(counted||!rated())return;
+ if(local||counted||!rated())return;
  counted=true;
  if(net){/* online: quem calcula o Elo é o servidor */
   if(!valeOnline())return;
@@ -351,7 +354,7 @@ function rate(r){
  loadElo();delta=calc("cpu",BOT[level],r);elo.pend=null;saveElo();showElo();
 }
 function markPending(){
- if(counted||!rated())return;
+ if(local||counted||!rated())return;
  loadElo();
  if(net){if(valeOnline())elo.pendOn={id:matchId}}
  else elo.pend={mode:"cpu",vs:BOT[level]};
@@ -362,6 +365,7 @@ function showElo(){
  $("myelo").textContent=`Seu Elo. ${on}. Computador: ${c.r} (${c.w}V ${c.d}E ${c.l}D).`;
 }
 function eloTxt(){
+ if(local)return "";
  if(delta===null)return " Partida não valeu Elo.";
  if(delta==="…")return " Elo: atualizando…";
  if(delta==="pend")return " O Elo será atualizado quando o adversário confirmar o resultado.";
@@ -400,16 +404,19 @@ async function play(m){
  }
  B=fin;if(Math.abs(p0)===1&&Math.abs(fin[m.path[m.path.length-1]])===2)setTimeout(()=>sfx("king"),150);
  quiet=(k&&!m.caps.length)?quiet+1:0;
- if(turn===me){cw+=m.caps.length;pm++}else cb+=m.caps.length;
+ if(local){if(turn===1)cw+=m.caps.length;else cb+=m.caps.length;pm++}
+ else if(turn===me){cw+=m.caps.length;pm++}else cb+=m.caps.length;
  const t=m.path.map(nm).join(m.caps.length?"x":"-");
  if(turn===1)hist.push([t,""]);else hist[hist.length-1][1]=t;
  last=[m.path[0],m.path[m.path.length-1]];
  turn=-turn;moves=legal(B,turn);busy=false;
+ if(local)me=turn;
  if(over){render();return}
  const rep=reps[B.join()+turn]=(reps[B.join()+turn]||0)+1;
- if(!moves.length){turn===me?end("loss","Você ficou sem peças ou sem lances."):end("win",opp()+" ficou sem peças ou sem lances.")}
+ if(!moves.length){if(local){vencedor=turn===1?"Pretas":"Brancas";end("win",vencedor+" venceram: "+(turn===1?"as brancas":"as pretas")+" ficaram sem peças ou sem lances.")}else turn===me?end("loss","Você ficou sem peças ou sem lances."):end("win",opp()+" ficou sem peças ou sem lances.")}
  else if(quiet>=40){end("draw","20 lances de damas sem captura.")}
  else if(rep>=3){end("draw","A mesma posição apareceu 3 vezes.")}
+ else if(local)msg=(turn===1?"Vez das brancas":"Vez das pretas")+(moves[0].caps.length?". Captura obrigatória.":".")
  else if(turn===me)msg=moves[0].caps.length?"Sua vez. Captura obrigatória.":"Sua vez.";
  else if(net)msg="Vez do adversário…";
  else{msg="O computador está pensando…";busy=true;setTimeout(ai,300)}
@@ -438,7 +445,7 @@ function render(){
  const dst=new Set(),src=new Set();
  if(!over&&!busy&&turn===me){if(part.length)cands().forEach(m=>dst.add(m.path[part.length]));else moves.forEach(m=>src.add(m.path[0]))}
  for(let q=0;q<64;q++){
-  const i=me===1?q:63-q,r=i>>3,c=i&7,d=(r+c)&1,s=document.createElement("div");
+  const i=(local||me===1)?q:63-q,r=i>>3,c=i&7,d=(r+c)&1,s=document.createElement("div");
   s.className="sq"+(d?" d":"")+(last.includes(i)?" last":"")+(src.has(i)?" src":"")+(dst.has(i)?" dst":"")+(part.includes(i)?" pick":"");
   if((q&7)===0){const x=document.createElement("span");x.className="co r";x.textContent=8-r;s.append(x)}
   if((q>>3)===7){const x=document.createElement("span");x.className="co f";x.textContent=String.fromCharCode(97+c);s.append(x)}
@@ -448,16 +455,18 @@ function render(){
   el.append(s);
  }
  document.getElementById("st").textContent=msg;
- document.getElementById("cw").textContent="Você capturou: "+cw;
- document.getElementById("cb").textContent=(net?"Adversário: ":"Computador: ")+cb;
+ document.getElementById("cw").textContent=(local?"Brancas capturaram: ":"Você capturou: ")+cw;
+ document.getElementById("cb").textContent=(local?"Pretas capturaram: ":net?"Adversário: ":"Computador: ")+cb;
  document.getElementById("info").textContent=(net?"Sala "+room:"Nível "+["","fácil","","médio","","difícil"][level])+", você de "+(me===1?"brancas":"pretas");
  document.getElementById("info").textContent+=". Elo: você "+meuElo()+", "+(net?"adversário ":"computador ")+(vsElo()??"—");
+ if(local)document.getElementById("info").textContent="Dois jogadores no mesmo aparelho";
  const q=document.getElementById("quit");q.hidden=over;document.getElementById("new").hidden=!over;document.getElementById("tomain").hidden=!over;
  const g=document.getElementById("game");if(over)g.dataset.r=result;else delete g.dataset.r;
  const T={win:["♛","Vitória!"],loss:["✕","Derrota"],draw:["=","Empate"]}[result]||["",""];
+ if(local&&result==="win")T[1]=vencedor+" venceram!";
  document.getElementById("res").hidden=!(over&&showRes);
  document.getElementById("ic").textContent=T[0];document.getElementById("rt").textContent=T[1];
- document.getElementById("rs").textContent=rsub+" Capturas: você "+cw+(net?", adversário ":", computador ")+cb+"."+eloTxt();q.textContent=pm===0?(net?"Sair da sala":"Abortar partida"):arm?"Confirmar abandono":"Abandonar partida";
+ document.getElementById("rs").textContent=rsub+(local?" Capturas: brancas "+cw+", pretas "+cb+".":" Capturas: você "+cw+(net?", adversário ":", computador ")+cb+"."+eloTxt());q.textContent=pm===0?(net?"Sair da sala":"Abortar partida"):arm?"Confirmar abandono":"Abandonar partida";
  const lg=document.getElementById("log");
  lg.innerHTML=hist.map((h,n)=>`<li><span>${n+1}.</span><span>${h[0]}</span><span>${h[1]}</span></li>`).join("");
  lg.scrollTop=lg.scrollHeight;
@@ -470,9 +479,10 @@ function start(){
  for(let r=0;r<8;r++)for(let c=0;c<8;c++)if((r+c)&1){if(r<3)B[r*8+c]=-1;if(r>4)B[r*8+c]=1}
  turn=1;reps={};pm=0;arm=false;showRes=false;result="";part=[];hist=[];over=false;busy=false;quiet=0;last=[];cw=cb=0;
  moves=legal(B,1);
- $("gt").textContent=net?"Partida online":"Partida contra o computador";
+ $("gt").textContent=local?"Dois jogadores":net?"Partida online":"Partida contra o computador";
  for(const id of ["new","rnew"])$(id).textContent=net?"Revanche":"Nova partida";
- if(net)msg="Partida iniciada! Você joga com as "+(me===1?"brancas. Sua vez.":"pretas. O adversário começa.");
+ if(local){me=1;msg="Partida iniciada! As brancas começam."}
+ else if(net)msg="Partida iniciada! Você joga com as "+(me===1?"brancas. Sua vez.":"pretas. O adversário começa.");
  else if(me===1)msg="Partida iniciada! Você joga com as brancas. Sua vez.";
  else{msg="Partida iniciada! Você joga com as pretas. O computador começa.";busy=true;setTimeout(ai,600)}
  render();
@@ -486,18 +496,26 @@ function mrender(){
 }
 document.querySelectorAll("#mlv button").forEach(b=>b.onclick=()=>{level=+b.dataset.l;mrender()});
 document.querySelectorAll("#mcl button").forEach(b=>b.onclick=()=>{mc=+b.dataset.c;mrender()});
+function iniciarLocal(){
+ leave();local=true;me=1;show("game");start();
+ $("board").animate([{opacity:0,transform:"scale(.95)"},{opacity:1,transform:"none"}],{duration:350,easing:"ease-out"});
+}
+$("tolocal").onclick=iniciarLocal;
 $("tosetup").onclick=()=>{mrender();show("setup")};
 $("back").onclick=()=>show("menu");
-$("play").onclick=()=>{me=mc||(Math.random()<.5?1:-1);show("game");start();$("board").animate([{opacity:0,transform:"scale(.95)"},{opacity:1,transform:"none"}],{duration:350,easing:"ease-out"})};
-$("new").onclick=()=>{if(over&&!busy){if(net)rematch();else{mrender();show("setup")}}};
+$("play").onclick=()=>{local=false;me=mc||(Math.random()<.5?1:-1);show("game");start();$("board").animate([{opacity:0,transform:"scale(.95)"},{opacity:1,transform:"none"}],{duration:350,easing:"ease-out"})};
+$("new").onclick=()=>{if(over&&!busy){if(net)rematch();else if(local)iniciarLocal();else{mrender();show("setup")}}};
 $("tomain").onclick=()=>{if(over){leave();show("menu")}};
 $("quit").onclick=()=>{
  if(busy||over)return;
- if(pm===0){if(net){leave();show("menu")}else{mrender();show("setup")}return}
+ if(pm===0){if(net){leave();show("menu")}else if(local)show("menu");else{mrender();show("setup")}return}
  if(!arm){arm=true;render();setTimeout(()=>{arm=false;render()},3000);return}
- arm=false;if(net)send({t:"resign"});end("loss","Você abandonou a partida.");render();
+ arm=false;
+ if(local){vencedor=turn===1?"Pretas":"Brancas";end("win",(turn===1?"As brancas":"As pretas")+" abandonaram a partida.")}
+ else{if(net)send({t:"resign"});end("loss","Você abandonou a partida.")}
+ render();
 };
-$("rnew").onclick=()=>{if(net)rematch();else{mrender();show("setup")}};
+$("rnew").onclick=()=>{if(net)rematch();else if(local)iniciarLocal();else{mrender();show("setup")}};
 $("rmain").onclick=()=>{leave();show("menu")};
 $("rview").onclick=()=>{showRes=false;render()};
 $("snd").onclick=()=>{sound=!sound;$("snd").setAttribute("aria-checked",sound)};
@@ -526,7 +544,7 @@ const opp=()=>net?"O adversário":"O computador";
 function ost(t){$("ost").textContent=t}
 function send(d){if(conn&&conn.open)conn.send(d)}
 function leave(){
- parar();
+ parar();local=false;
  const p=peer;peer=null;conn=null;net=false;room="";matchId=oppUid=oppElo=null;inbox=[];wantMe=wantOpp=false;
  if(p)setTimeout(()=>p.destroy(),200);
  $("room").hidden=true;$("host").disabled=$("join").disabled=$("buscar").disabled=false;ost("");
@@ -586,7 +604,7 @@ function wire(c){
 }
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:r&3|8).toString(16)});
 function begin(color,id,uid){
- clearInterval(tmBusca);clearTimeout(tmPareado);buscando=false;viaFila=false;$("cancelar").hidden=true;
+ clearInterval(tmBusca);clearTimeout(tmPareado);buscando=false;viaFila=false;local=false;$("cancelar").hidden=true;
  if(isHost){id=uuid();send({t:"start",color:-color,id,uid:user?user.id:null})}
  matchId=id||null;oppUid=uid||null;oppElo=null;
  if(db&&user&&oppUid&&matchId){
