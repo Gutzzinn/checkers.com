@@ -110,6 +110,7 @@ details{margin-top:14px;font-size:14px;color:var(--mute)}
 summary{cursor:pointer;color:var(--ink)}
 details p{margin:8px 0 0}
 [hidden]{display:none!important}
+.ghost.danger{color:#e0524b;border-color:#e0524b}.ghost.danger:hover{background:color-mix(in srgb,#e0524b 12%,transparent)}
 .dq{display:flex;flex-direction:column;gap:8px;padding:12px;margin:0 0 10px;border:1.5px solid var(--acc);border-radius:14px;background:var(--bg)}.dq .go,.dq .ghost{margin:0}
 .hl{display:flex;flex-direction:column;gap:8px}.hi{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .hi .hr2{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff}.hi .hr2.win{background:#3a9d5d}.hi .hr2.loss{background:#d0554f}.hi .hr2.draw{background:#8a8f98}
@@ -440,7 +441,10 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <input class="tx" id="nsenha" type="password" maxlength="72" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password">
 <button class="ghost" id="trocasenha">Trocar senha</button>
 <hr class="sep">
-<button class="ghost" id="sair">Sair da conta</button></div>
+<button class="ghost" id="sair">Sair da conta</button>
+<hr class="sep">
+<div class="lb">Zona de perigo</div>
+<button class="ghost danger" id="apagarconta">Apagar minha conta</button></div>
 </div>
 <button class="go" id="cclose">Fechar</button></div></div>
 <section id="menu">
@@ -1784,6 +1788,21 @@ $("hclear").onclick=()=>{if(!confirm("Apagar o histórico salvo neste aparelho? 
 $("entrar").onclick=()=>acessar(false);
 $("cadastrar").onclick=()=>acessar(true);
 $("sair").onclick=async()=>{await db.auth.signOut()};
+$("apagarconta").onclick=async()=>{
+ if(!db||!user)return;
+ const t=prompt("Isso apaga PARA SEMPRE a sua conta, o Elo, a foto, as amizades e o histórico online. Não dá para desfazer.\n\nDigite APAGAR para confirmar:");
+ if(t===null)return;
+ if(t.trim().toUpperCase()!=="APAGAR"){cst("Confirmação incorreta. Nada foi apagado.");return}
+ const b=$("apagarconta");b.disabled=true;cst("Apagando a conta…");
+ try{await db.storage.from("avatares").remove([user.id+"/avatar"])}catch(e){}
+ const{error}=await db.rpc("apagar_conta");
+ b.disabled=false;
+ if(error){cst("Não foi possível apagar a conta: "+error.message);return}
+ try{localStorage.removeItem(SVKEY)}catch(e){}
+ histSrv=null;
+ await db.auth.signOut();
+ cst("Conta apagada.");
+};
 $("ap").oninput=()=>{$("pw").autocomplete=$("ap").value.trim()?"new-password":"current-password"};
 $("cadastrar").addEventListener("pointerdown",()=>{$("pw").autocomplete="new-password"});
 $("esqueci").onclick=async()=>{
