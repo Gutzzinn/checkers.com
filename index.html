@@ -169,13 +169,17 @@ details p{margin:8px 0 0}
 <h1>Sua conta</h1>
 <p id="cst" aria-live="polite"></p>
 <div class="card" id="fora">
-<input class="tx" id="ap" maxlength="16" placeholder="Apelido (só para cadastrar)" autocomplete="username">
+<input class="tx" id="ap" maxlength="16" placeholder="Nome de usuário (só ao criar conta)" autocomplete="username">
 <input class="tx" id="em" type="email" placeholder="E-mail" autocomplete="email">
 <input class="tx" id="pw" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password">
 <button class="go" id="entrar">Entrar</button>
 <button class="ghost" id="cadastrar">Criar conta</button>
 </div>
-<div class="card" id="dentro" hidden><button class="ghost" id="sair">Sair da conta</button></div>
+<div class="card" id="dentro" hidden>
+<div class="lb">Apelido (aparece no ranking; pode trocar 1 vez por dia)</div>
+<input class="tx" id="apel" maxlength="20" autocomplete="off">
+<button class="go" id="salvapel">Salvar apelido</button>
+<button class="ghost" id="sair">Sair da conta</button></div>
 </section>
 <main id="game" hidden>
 <div id="board" role="grid" aria-label="Tabuleiro de damas"></div>
@@ -316,9 +320,9 @@ function sfx(k){
  else if(k==="draw"){tone(440,0,.3,"sine",.25);tone(440,.28,.4,"sine",.25)}
 }
 /* ===== Elo: um para partidas online e outro contra o computador ===== */
-const KEY="damas-elo-v2",BOT={1:200,3:600,5:1000};
+const KEY="damas-elo-v3",BOT={1:200,3:600,5:1000};
 const novo=()=>({r:400,n:0,w:0,l:0,d:0});
-let elo={on:novo(),cpu:novo(),pend:null},counted=false,delta=null,oppElo=400;
+let elo={cpu:novo(),pend:null,pendOn:null},counted=false,delta=null,oppElo=null,oppUid=null,matchId=null,perfil=null;
 function loadElo(){try{Object.assign(elo,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}}
 function saveElo(){try{localStorage.setItem(KEY,JSON.stringify(elo))}catch(e){}}
 function calc(mode,vs,r){
@@ -329,19 +333,36 @@ function calc(mode,vs,r){
 }
 const rated=()=>hist.length>0&&hist[0][1]!=="";/* só vale depois que os dois jogaram */
 const mode=()=>net?"on":"cpu",vsElo=()=>net?oppElo:BOT[level];
+const valeOnline=()=>net&&db&&user&&oppUid&&matchId;
+const meuElo=()=>net?(perfil?perfil.elo:"—"):elo.cpu.r;
 function rate(r){
  if(counted||!rated())return;
- counted=true;loadElo();delta=calc(mode(),vsElo(),r);elo.pend=null;
- if(mode()==="on"&&elo.uid)elo.dirty=true;
- saveElo();showElo();enviar();
+ counted=true;
+ if(net){/* online: quem calcula o Elo é o servidor */
+  if(!valeOnline())return;
+  delta="…";loadElo();elo.pendOn=null;saveElo();
+  const id=matchId;relatar(id,r).then(()=>acompanhar(id));
+  return;
+ }
+ loadElo();delta=calc("cpu",BOT[level],r);elo.pend=null;saveElo();showElo();
 }
 function markPending(){
  if(counted||!rated())return;
- loadElo();elo.pend={mode:mode(),vs:vsElo()};saveElo();
+ loadElo();
+ if(net){if(valeOnline())elo.pendOn={id:matchId}}
+ else elo.pend={mode:"cpu",vs:BOT[level]};
+ saveElo();
 }
 function showElo(){
- const t=(n,p)=>`${n}: ${p.r} (${p.w}V ${p.d}E ${p.l}D)`;
- document.getElementById("myelo").textContent="Seu Elo. "+t("Online",elo.on)+". "+t("Computador",elo.cpu)+".";
+ const c=elo.cpu,on=perfil?`Online: ${perfil.elo} (${perfil.v}V ${perfil.e}E ${perfil.d}D)`:"Online: entre na conta para pontuar";
+ $("myelo").textContent=`Seu Elo. ${on}. Computador: ${c.r} (${c.w}V ${c.d}E ${c.l}D).`;
+}
+function eloTxt(){
+ if(delta===null)return " Partida não valeu Elo.";
+ if(delta==="…")return " Elo: atualizando…";
+ if(delta==="pend")return " O Elo será atualizado quando o adversário confirmar o resultado.";
+ if(delta==="disp")return " Os resultados divergiram, então o Elo não mudou.";
+ return " Elo: "+meuElo()+" ("+(delta>=0?"+":"")+delta+").";
 }
 function end(r,why){
  rate(r);
@@ -426,13 +447,13 @@ function render(){
  document.getElementById("cw").textContent="Você capturou: "+cw;
  document.getElementById("cb").textContent=(net?"Adversário: ":"Computador: ")+cb;
  document.getElementById("info").textContent=(net?"Sala "+room:"Nível "+["","fácil","","médio","","difícil"][level])+", você de "+(me===1?"brancas":"pretas");
- document.getElementById("info").textContent+=". Elo: você "+elo[mode()].r+", "+(net?"adversário ":"computador ")+vsElo();
+ document.getElementById("info").textContent+=". Elo: você "+meuElo()+", "+(net?"adversário ":"computador ")+(vsElo()??"—");
  const q=document.getElementById("quit");q.hidden=over;document.getElementById("new").hidden=!over;document.getElementById("tomain").hidden=!over;
  const g=document.getElementById("game");if(over)g.dataset.r=result;else delete g.dataset.r;
  const T={win:["♛","Vitória!"],loss:["✕","Derrota"],draw:["=","Empate"]}[result]||["",""];
  document.getElementById("res").hidden=!(over&&showRes);
  document.getElementById("ic").textContent=T[0];document.getElementById("rt").textContent=T[1];
- document.getElementById("rs").textContent=rsub+" Capturas: você "+cw+(net?", adversário ":", computador ")+cb+"."+(delta===null?" Partida não valeu Elo.":" Elo: "+elo[mode()].r+" ("+(delta>=0?"+":"")+delta+").");q.textContent=pm===0?(net?"Sair da sala":"Abortar partida"):arm?"Confirmar abandono":"Abandonar partida";
+ document.getElementById("rs").textContent=rsub+" Capturas: você "+cw+(net?", adversário ":", computador ")+cb+"."+eloTxt();q.textContent=pm===0?(net?"Sair da sala":"Abortar partida"):arm?"Confirmar abandono":"Abandonar partida";
  const lg=document.getElementById("log");
  lg.innerHTML=hist.map((h,n)=>`<li><span>${n+1}.</span><span>${h[0]}</span><span>${h[1]}</span></li>`).join("");
  lg.scrollTop=lg.scrollHeight;
@@ -501,7 +522,7 @@ const opp=()=>net?"O adversário":"O computador";
 function ost(t){$("ost").textContent=t}
 function send(d){if(conn&&conn.open)conn.send(d)}
 function leave(){
- const p=peer;peer=null;conn=null;net=false;room="";inbox=[];wantMe=wantOpp=false;
+ const p=peer;peer=null;conn=null;net=false;room="";matchId=oppUid=oppElo=null;inbox=[];wantMe=wantOpp=false;
  if(p)setTimeout(()=>p.destroy(),200);
  $("room").hidden=true;$("host").disabled=$("join").disabled=false;ost("");
 }
@@ -540,7 +561,7 @@ function join(){
  p.on("open",()=>{
   if(peer!==p)return;
   const c=p.connect(PRE+code,{reliable:true});wire(c);
-  c.on("open",()=>{loadElo();c.send({t:"hello",elo:elo.on.r})});
+  c.on("open",()=>c.send({t:"hello",uid:user?user.id:null}));
  });
 }
 function wire(c){
@@ -554,15 +575,20 @@ function wire(c){
   else{msg="O adversário saiu da sala.";render()}
  });
 }
-function begin(color){
- if(isHost){loadElo();send({t:"start",color:-color,elo:elo.on.r})}
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:r&3|8).toString(16)});
+function begin(color,id,uid){
+ if(isHost){id=uuid();send({t:"start",color:-color,id,uid:user?user.id:null})}
+ matchId=id||null;oppUid=uid||null;oppElo=null;
+ if(db&&user&&oppUid&&matchId){
+  db.rpc("iniciar_partida",{p_id:matchId,p_adv:oppUid});
+  db.rpc("ver_jogador",{p_id:oppUid}).then(({data})=>{if(data&&data[0]&&matchId===id){oppElo=data[0].elo;render()}});
+ }
  net=true;me=color;inbox=[];wantMe=wantOpp=false;
  show("game");start();
 }
 function receive(d){
- if(Number.isFinite(d.elo))oppElo=d.elo;
- if(d.t==="hello"){if(isHost&&!net)begin(oc||(Math.random()<.5?1:-1))}
- else if(d.t==="start")begin(d.color);
+ if(d.t==="hello"){if(isHost&&!net)begin(oc||(Math.random()<.5?1:-1),null,d.uid)}
+ else if(d.t==="start")begin(d.color,d.id,d.uid);
  else if(d.t==="full"){leave();ost("Essa sala já está cheia.")}
  else if(d.t==="move"){inbox.push(d.path);pull()}
  else if(d.t==="resign"){if(!over){end("win","O adversário abandonou a partida.");render()}}
@@ -575,12 +601,12 @@ function pull(){
 }
 function rematch(){
  if(!conn){leave();show("online");return}
- wantMe=true;send({t:"again",elo:elo.on.r});
+ wantMe=true;send({t:"again"});
  if(!tryAgain()){msg="Aguardando o adversário aceitar a revanche…";showRes=false;render()}
 }
 function tryAgain(){
  if(!(wantMe&&wantOpp))return false;
- if(isHost)begin(-me);
+ if(isHost)begin(-me,null,oppUid);
  return true;
 }
 function orender(){document.querySelectorAll("#ocl button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c===oc))}
@@ -594,55 +620,65 @@ $("copy").onclick=()=>{
  const web=location.protocol.startsWith("http"),txt=web?location.href.split("#")[0]+"#sala="+room:room;
  navigator.clipboard.writeText(txt).then(()=>ost("Convite copiado. Aguardando o adversário…"),()=>ost("Copie manualmente: "+txt));
 };
-/* ===== Conta e ranking (Supabase). COLE AQUI os dados do seu projeto ===== */
-const SUPA_URL="https://vjmdqkblkwvuinlacjul.supabase.co";/* ex.: https://abcdefgh.supabase.co */
-const SUPA_KEY="sb_publishable_pirigP53kudiGnBp3_bpBw_N5ZZXT_r";/* chave publishable (ou anon). NUNCA use a secret/service_role */
+/* ===== Conta e ranking (Supabase). O Elo online é calculado pelo servidor ===== */
+const SUPA_URL="https://vjmdqkblkwvuinlacjul.supabase.co";
+const SUPA_KEY="sb_publishable_pirigP53kudiGnBp3_bpBw_N5ZZXT_r";/* cole aqui a chave publishable (ou anon). NUNCA use a secret/service_role */
 const db=SUPA_URL&&SUPA_KEY&&window.supabase?window.supabase.createClient(SUPA_URL,SUPA_KEY):null;
 const SEM="Contas e ranking ainda não foram configurados.";
 let user=null;
 function cst(t){$("cst").textContent=t}
+async function carregarPerfil(){
+ if(!db||!user){perfil=null;showElo();conta();return}
+ const{data}=await db.rpc("meu_perfil");
+ perfil=data&&data[0]||null;showElo();conta();
+}
 function conta(){
  $("fora").hidden=!!user;$("dentro").hidden=!user;
- const nome=user?user.user_metadata.apelido:"";
- $("toconta").textContent=user?"Conta: "+nome:"Entrar ou cadastrar";
- cst(!db?SEM:user?"Você entrou como "+nome+".":"Entre na sua conta ou crie uma para aparecer no ranking.");
+ $("toconta").textContent=user?"Conta: "+(perfil?perfil.apelido:"…"):"Entrar ou cadastrar";
+ cst(!db?SEM:user?"Você entrou"+(perfil?" como "+perfil.apelido+" (@"+perfil.usuario+")":"")+".":"Entre na sua conta ou crie uma para aparecer no ranking.");
+ if(perfil&&document.activeElement!==$("apel"))$("apel").value=perfil.apelido;
 }
-async function enviar(){
- if(!db||!user||!elo.dirty||elo.uid!==user.id)return;
- const p=elo.on,{error}=await db.rpc("salvar_elo",{p_elo:p.r,p_v:p.w,p_e:p.d,p_d:p.l});
- if(!error){elo.dirty=false;saveElo()}
+async function relatar(id,r){
+ const{error}=await db.rpc("relatar_resultado",{p_id:id,p_res:r});
+ return !error;
 }
-async function sincronizar(){
- if(!user)return;
- loadElo();
- if(elo.dirty&&elo.uid===user.id){await enviar();return}
- const{data}=await db.from("jogadores").select("*").eq("id",user.id).single();
- if(!data)return;
- elo.on={r:data.elo,n:data.v+data.e+data.d,w:data.v,d:data.e,l:data.d};
- elo.uid=user.id;elo.dirty=false;saveElo();showElo();
+async function acompanhar(id){
+ for(let i=0;i<10;i++){
+  const{data}=await db.rpc("resultado_partida",{p_id:id}),x=data&&data[0];
+  if(x&&x.estado==="aplicada"){await carregarPerfil();if(matchId===id){delta=x.delta;render()}return}
+  if(x&&x.estado==="disputada"){if(matchId===id){delta="disp";render()}return}
+  await new Promise(r=>setTimeout(r,3000));
+ }
+ if(matchId===id){delta="pend";render()}
 }
-async function acessar(novaConta){
+async function acessar(nova){
  if(!db){cst(SEM);return}
- const email=$("em").value.trim(),password=$("pw").value,apelido=$("ap").value.trim();
+ const email=$("em").value.trim(),password=$("pw").value,usuario=$("ap").value.trim();
  if(!email||password.length<6){cst("Preencha o e-mail e uma senha com pelo menos 6 caracteres.");return}
- if(novaConta&&!/^[A-Za-z0-9_]{3,16}$/.test(apelido)){cst("O apelido precisa de 3 a 16 letras sem acento, números ou _.");return}
+ if(nova&&!/^[A-Za-z0-9_]{3,16}$/.test(usuario)){cst("O nome de usuário precisa ter de 3 a 16 letras sem acento, números ou _.");return}
  cst("Aguarde…");
- const{data,error}=novaConta?await db.auth.signUp({email,password,options:{data:{apelido}}}):await db.auth.signInWithPassword({email,password});
- if(error){cst(novaConta?"Não foi possível cadastrar. O apelido ou o e-mail pode já estar em uso.":"Não foi possível entrar. Confira o e-mail e a senha.");return}
- if(!data.session)cst("Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre.");
+ const{data,error}=nova
+  ?await db.auth.signUp({email,password,options:{data:{usuario},emailRedirectTo:location.origin+location.pathname}})
+  :await db.auth.signInWithPassword({email,password});
+ if(error){
+  cst(nova?"Não foi possível cadastrar. O nome de usuário pode já estar em uso.":/confirm/i.test(error.message)?"Confirme seu e-mail antes de entrar (veja o link na sua caixa de entrada).":"Não foi possível entrar. Confira o e-mail e a senha.");
+  return;
+ }
+ if(nova&&!data.session)cst("Enviamos um link de confirmação para o seu e-mail. Confirme e depois entre.");
 }
 async function ranking(){
  show("rank");$("rkb").textContent="";
  const st=t=>$("rkst").textContent=t;
  if(!db){st(SEM);return}
  st("Carregando…");
- const{data,error}=await db.from("jogadores").select("*").order("elo",{ascending:false}).limit(50);
+ if(user)await db.rpc("fechar_pendentes");
+ const{data,error}=await db.rpc("ranking");
  if(error){st("Não foi possível carregar o ranking.");return}
  st(data.length?"Os 50 melhores das partidas online.":"Ninguém no ranking ainda.");
- data.forEach((j,i)=>{
+ data.forEach(j=>{
   const tr=document.createElement("tr");
-  if(user&&j.id===user.id)tr.className="eu";
-  for(const v of [i+1,j.apelido,j.elo,j.v,j.e,j.d]){const td=document.createElement("td");td.textContent=v;tr.append(td)}
+  if(j.eu)tr.className="eu";
+  for(const v of [j.pos,j.apelido+" (@"+j.usuario+")",j.elo,j.v,j.e,j.d]){const td=document.createElement("td");td.textContent=v;tr.append(td)}
   $("rkb").append(tr);
  });
 }
@@ -650,13 +686,27 @@ $("torank").onclick=ranking;
 $("toconta").onclick=()=>{conta();show("conta")};
 $("entrar").onclick=()=>acessar(false);
 $("cadastrar").onclick=()=>acessar(true);
-$("sair").onclick=async()=>{await enviar();await db.auth.signOut();elo.on=novo();elo.uid=null;elo.dirty=false;saveElo();showElo()};
+$("sair").onclick=async()=>{await db.auth.signOut()};
+$("salvapel").onclick=async()=>{
+ const{error}=await db.rpc("trocar_apelido",{p_novo:$("apel").value});
+ if(error){cst("Não foi possível trocar. Use de 3 a 20 caracteres, e só dá para trocar uma vez por dia.");return}
+ await carregarPerfil();cst("Apelido salvo.");
+};
 
 loadElo();
-if(elo.pend){calc(elo.pend.mode,elo.pend.vs,"loss");if(elo.pend.mode==="on"&&elo.uid)elo.dirty=true;elo.pend=null;saveElo()}/* fechou a página no meio: derrota */
+if(elo.pend){calc("cpu",elo.pend.vs,"loss");elo.pend=null;saveElo()}/* fechou a página no meio: derrota */
 showElo();
 conta();
-if(db)db.auth.onAuthStateChange((_,sessao)=>{user=sessao?sessao.user:null;conta();setTimeout(sincronizar,0)});
+if(db)db.auth.onAuthStateChange((_,sessao)=>{
+ user=sessao?sessao.user:null;conta();
+ setTimeout(async()=>{
+  if(!user){perfil=null;showElo();conta();return}
+  await db.rpc("fechar_pendentes");
+  loadElo();
+  if(elo.pendOn&&elo.pendOn.id!==matchId){const id=elo.pendOn.id;elo.pendOn=null;saveElo();await relatar(id,"loss")}
+  await carregarPerfil();
+ },0);
+});
 mrender();
 const inv=location.hash.match(/^#sala=([A-Za-z0-9]{5})$/);
 if(inv){$("jcode").value=inv[1].toUpperCase();orender();show("online");ost("Toque em “Entrar na sala” para jogar.")}
