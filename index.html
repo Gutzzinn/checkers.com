@@ -32,13 +32,16 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 header p{margin:0;color:var(--mute)}
 main{display:grid;grid-template-columns:minmax(0,1fr) var(--side,310px);gap:32px;align-items:start}
 #board{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));grid-template-rows:repeat(var(--n,8),minmax(0,1fr));aspect-ratio:1;width:min(100%,var(--bmax,640px),max(260px,calc(100vh - 180px)));width:min(100%,var(--bmax,640px),max(260px,calc(100dvh - 180px)));--bw:var(--fw);border:var(--bw) solid var(--frame);border-radius:var(--fr);outline:var(--tw) solid var(--trim);outline-offset:calc(var(--bw)*-1);overflow:hidden;background:var(--dk);box-shadow:var(--ring),var(--bsh)}
+#board,#board *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#board{touch-action:manipulation}
+#board .sq:focus,#board .sq:focus-visible,#board .pc:focus{outline:0}
 .sq{position:relative;min-width:0;min-height:0;display:grid;place-items:center;background-color:var(--lt);background-image:var(--texl);box-shadow:inset 0 0 0 1px var(--sqedge)}
 .sq.d{background-color:var(--dk);background-image:var(--texd);cursor:pointer}
-.sq.last::before{content:"";position:absolute;inset:0;background:var(--hl);opacity:.32}
-.sq.src{box-shadow:inset 0 0 0 3px var(--hl)}
-.sq.pick{box-shadow:inset 0 0 0 4px var(--hl);background-color:var(--pick);background-image:none}
-.sq.dst::after{content:"";width:26%;aspect-ratio:1;border-radius:50%;background:var(--hl);opacity:.9}
-.sq.cap.src{box-shadow:inset 0 0 0 3px var(--loss)}.sq.cap.dst::after{background:var(--loss)}
+.sq.last::before{content:"";position:absolute;top:50%;left:50%;width:92%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--hl);opacity:.34;pointer-events:none}
+.sq.src::after,.sq.pick::after{content:"";position:absolute;top:50%;left:50%;box-sizing:border-box;width:94%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--hr,var(--hl));border-radius:50%;pointer-events:none}
+.sq.pick::after{border-width:4px}
+.sq.dst:not(.pick)::after{content:"";width:26%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle closest-side,var(--dot,var(--hl)) 90%,transparent);opacity:.9}
+.sq.sqcap.src{--hr:var(--loss)}.sq.sqcap.dst::after{--dot:var(--loss)}
 html[data-lm="0"] .sq.last::before{display:none}
 #board.mono{--sqedge:rgba(255,255,255,.16)}
 #board.n10 .pc{width:84%}#board.n12 .pc{width:86%;font-size:clamp(10px,3vw,24px)}
@@ -879,7 +882,8 @@ function slide(f,t){
  if(!a||!z)return;
  const ra=a.getBoundingClientRect(),rz=z.getBoundingClientRect();
  z.style.zIndex=3;
- const af=animF();if(af)z.animate([{transform:`translate(${ra.left-rz.left}px,${ra.top-rz.top}px)`},{transform:"none"}],{duration:150*af,easing:"ease-in-out"});
+ const dx=(ra.left+ra.width/2)-(rz.left+rz.width/2),dy=(ra.top+ra.height/2)-(rz.top+rz.height/2);
+ const af=animF();if(af)z.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:150*af,easing:"ease-in-out"});
 }
 async function play(m){
  if(net&&turn===me)send({t:"move",path:m.path});
@@ -895,7 +899,7 @@ async function play(m){
    if(cp&&animF())cp.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(.4)"}],{duration:130*animF(),delay:70*animF(),fill:"both"});
    await sleep(210*animF());
    b[m.caps[h-1]]=0;B=b.slice();render();
-  }else await sleep(150*animF());
+  }else await sleep(175*animF());
  }
  B=fin;if(Math.abs(p0)===1&&Math.abs(fin[m.path[m.path.length-1]])===2)setTimeout(()=>sfx("king"),150);
  quiet=(k&&!m.caps.length)?quiet+1:0;
@@ -943,7 +947,7 @@ function render(){
  if(!over&&!busy&&turn===me&&(pref.hint||obrig)){if(part.length)cands().forEach(m=>dst.add(m.path[part.length]));else moves.forEach(m=>src.add(m.path[0]))}
  for(let q=0;q<N*N;q++){
   const i=(local||me===1)?q:N*N-1-q,r=i/N|0,c=i%N,d=usa(r,c)?1:0,s=document.createElement("div");
-  s.className="sq"+(d?" d":"")+(last.includes(i)?" last":"")+(src.has(i)?" src":"")+(dst.has(i)?" dst":"")+(obrig&&(src.has(i)||dst.has(i))?" cap":"")+(part.includes(i)?" pick":"");
+  s.className="sq"+(d?" d":"")+(last.includes(i)?" last":"")+(src.has(i)?" src":"")+(dst.has(i)?" dst":"")+(obrig&&(src.has(i)||dst.has(i))?" sqcap":"")+(part.includes(i)?" pick":"");
   if(q%N===0){const x=document.createElement("span");x.className="co r";x.textContent=N-r;s.append(x)}
   if((q/N|0)===N-1){const x=document.createElement("span");x.className="co f";x.textContent=String.fromCharCode(97+c);s.append(x)}
   const p=B[i];
