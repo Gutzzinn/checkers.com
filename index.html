@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vjmdqkblkwvuinlacjul.supabase.co; media-src 'self' blob: https://vjmdqkblkwvuinlacjul.supabase.co; connect-src 'self' https://vjmdqkblkwvuinlacjul.supabase.co https://0.peerjs.com wss://0.peerjs.com; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://flagcdn.com https://vjmdqkblkwvuinlacjul.supabase.co; media-src 'self' blob: https://vjmdqkblkwvuinlacjul.supabase.co; connect-src 'self' https://vjmdqkblkwvuinlacjul.supabase.co https://0.peerjs.com wss://0.peerjs.com; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>checkers.com – damas online</title>
 <meta name="claude:search" content="Site de damas online com nove modalidades: brasileiras, internacionais (10x10), inglesas, russas, italianas, turcas, canadenses (12x12), espanholas e pool. A pessoa joga contra o computador em três níveis de dificuldade, em dois no mesmo aparelho ou online. Parecido com chess.com, mas para damas.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -584,7 +584,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="card" id="dentro" hidden>
 <button class="go out" id="meuperfil">Ver meu perfil</button>
 <hr class="sep">
-<div class="lb">País (uma bandeirinha ao lado do seu nome nas partidas)</div>
+<div class="lb">País (uma bandeirinha ao lado do seu nome nas partidas; "Mundo" mostra a bandeira com o mapa-múndi)</div>
 <div class="paisw"><img class="flg" id="paisflg" alt="" hidden><select class="msel" id="pais" aria-label="País"></select></div>
 <hr class="sep">
 <div class="lb">Apelido (aparece no ranking; pode trocar 1 vez por dia)</div>
@@ -1388,7 +1388,7 @@ function lerFoto(file){
 }
 const PAISES="AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW".split(" ");
 let _dn=null;try{_dn=new Intl.DisplayNames(["pt-BR"],{type:"region"})}catch(e){}
-const paisNome=c=>{try{return(_dn&&_dn.of(c))||c}catch(e){return c}};
+const paisNome=c=>{if(c==="UN")return"Mundo";try{return(_dn&&_dn.of(c))||c}catch(e){return c}};
 const paisUrl=c=>typeof c==="string"&&/^[A-Z]{2}$/.test(c)?"https://flagcdn.com/w40/"+c.toLowerCase()+".png":"";
 function paisImg(el,c){/* mostra a bandeira em <img class="flg">; some se não houver país ou a imagem não carregar */
  if(!el)return;const u=paisUrl(c);
@@ -1400,16 +1400,16 @@ function paisImg(el,c){/* mostra a bandeira em <img class="flg">; some se não h
 function paisInit(){
  ["pais","apais"].forEach(id=>{
   const sel=$(id);if(!sel||sel.options.length)return;
-  const o0=document.createElement("option");o0.value="";o0.textContent="Não mostrar";sel.appendChild(o0);
-  PAISES.map(c=>({c,n:paisNome(c)})).sort((a,b)=>a.c==="BR"?-1:b.c==="BR"?1:a.n.localeCompare(b.n,"pt-BR")).forEach(x=>{const o=document.createElement("option");o.value=x.c;o.textContent=x.n;sel.appendChild(o)});
+  const o0=document.createElement("option");o0.value="UN";o0.textContent="Mundo";sel.appendChild(o0);
+  PAISES.map(c=>({c,n:paisNome(c)})).sort((a,b)=>a.n.localeCompare(b.n,"pt-BR")).forEach(x=>{const o=document.createElement("option");o.value=x.c;o.textContent=x.n;sel.appendChild(o)});
  });
 }
 function paisPadrao(){/* sugere o país pelo idioma do navegador (pt-BR → BR); a pessoa pode trocar */
- try{const l=(navigator.languages&&navigator.languages[0])||navigator.language||"",r=(l.split("-")[1]||"").toUpperCase();return PAISES.includes(r)?r:""}catch(e){return""}
+ try{const l=(navigator.languages&&navigator.languages[0])||navigator.language||"",r=(l.split("-")[1]||"").toUpperCase();return PAISES.includes(r)?r:"UN"}catch(e){return"UN"}
 }
 function paisSync(){
  const sel=$("pais");if(!sel)return;paisInit();
- const c=perfil&&perfil.pais||"";
+ const c=perfil&&perfil.pais||"UN";
  if(document.activeElement!==sel)sel.value=c;
  paisImg($("paisflg"),c);
 }
@@ -1442,7 +1442,7 @@ function barras(){
  const adv=net?(oppNome||"Adversário"):"Computador";
  const ea=rk?(net?oppElo:BOT[level]):null;
  barra("pt",cima,adv,ea,cn(cima)+(net?"":" · nível "+nv.toLowerCase()),cb,net?(oppFoto||oppAv):"",net?oppDelta:null,undefined,net?oppPais:"");
- barra("pb",baixo,meu,eu,cn(baixo),cw,minhaImg(),delta,undefined,user&&perfil?perfil.pais:"");
+ barra("pb",baixo,meu,eu,cn(baixo),cw,minhaImg(),delta,undefined,user&&perfil?(perfil.pais||"UN"):"");
 }
 function render(){
  const el=document.getElementById("board"),N=V.n;el.innerHTML="";
@@ -1995,7 +1995,7 @@ async function acessar(nova){
   if(nd==="usado"){say("Esse nome de usuário já está em uso. Escolha outro.");return}
  }
  const{data,error}=nova
-  ?await db.auth.signUp({email,password,options:{data:{usuario,pais:$("apais").value||null},emailRedirectTo:location.origin+location.pathname}})
+  ?await db.auth.signUp({email,password,options:{data:{usuario,pais:$("apais").value||"UN"},emailRedirectTo:location.origin+location.pathname}})
   :await db.auth.signInWithPassword({email,password});
 if(error){
   if(error.code==="weak_password"){say(FRACA);return}
@@ -2079,7 +2079,7 @@ async function abrirPerfil(u,de,mod){
  const tot=p.v+p.e+p.d,img=$("pfimg"),u2=p.eu?(minhaImg()||avUrl(p.avatar)):avUrl(p.avatar);
  img.hidden=!u2;if(u2)img.src=u2;else img.removeAttribute("src");
  $("pfin").textContent=u2?"":(p.apelido||"?").charAt(0).toUpperCase();
- paisImg($("pfflg"),p.pais);$("pfnome").textContent=p.apelido;$("pfuser").textContent="@"+p.usuario+(p.eu?" · você":"");
+ paisImg($("pfflg"),p.pais||"UN");$("pfnome").textContent=p.apelido;$("pfuser").textContent="@"+p.usuario+(p.eu?" · você":"");
  $("pfelo").textContent=p.elo==null?"—":p.elo;$("pfelol").textContent=geral?"Melhor Elo":"Elo";$("pfelom").textContent=geral?(best?VARS[best.m].nome:"Ainda sem partidas online"):VARS[pfMod].nome;$("pfpos").textContent=p.pos?"#"+p.pos:"—";$("pftot").textContent=tot;
  $("pfv").textContent=p.v;$("pfe").textContent=p.e;$("pfd").textContent=p.d;
  const b=$("pfbar").children;
@@ -3078,9 +3078,9 @@ $("trocasenha").onclick=async()=>{
 };
 $("pais").onchange=async()=>{
  if(!db||!user)return;
- const v=$("pais").value,{error}=await db.rpc("definir_pais",{p_pais:v||null});
+ const v=$("pais").value,{error}=await db.rpc("definir_pais",{p_pais:v||"UN"});
  if(error){cst("Não foi possível salvar o país.");paisSync();return}
- await carregarPerfil();cst(v?"País salvo.":"País removido.");
+ await carregarPerfil();cst(v==="UN"?"Bandeira do mundo selecionada.":"País salvo.");
 };
 $("salvapel").onclick=async()=>{
  const{error}=await db.rpc("trocar_apelido",{p_novo:$("apel").value});
