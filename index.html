@@ -405,6 +405,22 @@ html[data-co="0"] .co{display:none}
 @media (hover:none){.msgs .xg{opacity:.7}}
 .msgs .xg .xb{opacity:1;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .msgf .tx{border-radius:999px;padding-left:1rem}.msgf .go{border-radius:999px}
+/* responder mensagem + notificações */
+#cvlog{overflow-x:hidden}
+.msgs .rq{display:block;margin:0 0 4px;padding:3px 8px;border-left:3px solid var(--acc);border-radius:6px;background:color-mix(in srgb,currentColor 10%,transparent);font-size:12.5px;line-height:1.3;cursor:pointer;text-align:left;white-space:normal;overflow:hidden}
+.msgs .m.eu .rq{border-left-color:var(--on)}
+.msgs .m.mid .rq{margin:3px 3px 4px}
+.msgs .rq b{display:block;font-size:11.5px;opacity:.9}
+.msgs .rq span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.85;font-style:normal}
+.msgs .rq.apg{font-style:italic;opacity:.75}
+.msgs .m.flash{animation:cvflash 1.2s ease-out}
+@keyframes cvflash{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+.rbar{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 8px 6px 10px;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;background:var(--bg);font-size:13px}
+.rbar[hidden]{display:none}
+.rbar>div{flex:1;min-width:0}.rbar b{display:block;font-size:12px;color:var(--acc)}
+.rbar span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+.rbar button{border:0;background:transparent;color:var(--mute);font:inherit;font-size:16px;cursor:pointer;padding:2px 6px}
+#ntfst{margin:6px 0 0;font-size:13px;color:var(--mute)}
 </style>
 <div class="ov" id="dn" hidden role="dialog" aria-modal="true" aria-labelledby="dnt"><div class="dnc"><h3 id="dnt">Denunciar</h3><p class="mut" id="dnsub"></p><div class="dncat" id="dncat" role="radiogroup" aria-label="Motivo da denúncia"></div><textarea id="dnd" maxlength="300" placeholder="Detalhes (opcional, até 300 caracteres)" aria-label="Detalhes da denúncia"></textarea><div class="dnb"><button class="ghost" id="dnx" type="button">Cancelar</button><button class="go" id="dnok" type="button" disabled>Enviar denúncia</button></div><p id="dnst" role="status"></p></div></div>
 <div class="ov" id="dl" hidden role="dialog" aria-modal="true" aria-labelledby="dlt"><div class="dnc"><h3 id="dlt">Apagar mensagem</h3><p class="mut" id="dlsub"></p><div class="dlb"><button class="ghost" id="dlmim" type="button">Apagar para mim</button><button class="ghost dng" id="dltod" type="button">Apagar para todos</button><button class="ghost" id="dlx" type="button">Cancelar</button></div><p class="nota" id="dlnota" hidden></p></div></div>
@@ -585,6 +601,8 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 </div>
 <div id="tp-som" hidden>
 <div class="row"><span>Som</span><button class="sw" id="snd" role="switch" aria-checked="true" aria-label="Som"><i></i></button></div>
+<div class="row"><span>Notificações de mensagens</span><button class="sw" id="ntf" role="switch" aria-checked="false" aria-label="Notificações de mensagens"><i></i></button></div>
+<p id="ntfst" aria-live="polite"></p>
 <h3>Pacote de sons <small id="spn"></small></h3><div class="chips" id="spk"></div>
 <h3>Quais sons tocar</h3><div id="stp"></div>
 <button class="ghost reset" id="sreset">Restaurar sons</button>
@@ -722,6 +740,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <section id="amigos" hidden>
 <h1>Amigos</h1>
 <p id="amst" aria-live="polite"></p>
+<button class="ghost" id="ntfbtn" type="button" hidden style="margin:0 0 10px">🔔 Ativar notificações de mensagens</button>
 <div class="card"><div class="lb">Buscar jogador</div><input class="tx" id="aq" maxlength="20" autocomplete="off" placeholder="Usuário ou apelido" aria-label="Buscar jogador para adicionar"><div class="amg" id="ares" aria-live="polite"></div></div>
 <div class="card" id="apen" hidden><div class="lb">Pedidos recebidos</div><div class="amg" id="apenl"></div></div>
 <div class="card" id="alc"><div class="lb">Seus amigos</div><div class="amg" id="alist"></div></div>
@@ -737,6 +756,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <p class="dig" id="cvdig" aria-live="polite" hidden></p>
 <div class="msgt"><button class="chip" id="cvemo" type="button" aria-label="Emojis" aria-expanded="false">😊</button><button class="chip" id="cvarq" type="button" aria-label="Enviar imagem, vídeo ou áudio" title="Imagem, vídeo ou áudio">📎</button><button class="chip" id="cvmic" type="button" aria-label="Gravar áudio" title="Gravar áudio">🎤</button><button class="chip" id="cvmicx" type="button" aria-label="Cancelar gravação" hidden>✕</button><input type="file" id="cvfile" accept="image/*,video/*,audio/*" multiple hidden></div>
 <div class="emo" id="cvemop" hidden></div>
+<div class="rbar" id="cvrp" hidden><div><b id="cvrpn"></b><span id="cvrpt"></span></div><button type="button" id="cvrpx" aria-label="Cancelar resposta" title="Cancelar resposta">✕</button></div>
 <div class="msgf"><input class="tx" id="cvin" maxlength="500" autocomplete="off" placeholder="Mensagem" aria-label="Mensagem"><button class="go" id="cvenv" type="button">Enviar</button></div>
 </div>
 <button class="ghost" id="cvback" type="button" style="margin-top:12px">Voltar</button>
@@ -2517,14 +2537,22 @@ async function contaPedidos(){
 const cv={u:"",ap:"",ult:0,prim:0,pend:[],lidaAte:0,ids:new Set(),msgs:[],busy:false,volta:null};
 let nlMap={},pedN=0,nlTot=0,nlInit=false;
 function setBadge(el,n){let b=el.querySelector(".nb");if(!n){if(b)b.remove();el.title=el.getAttribute("aria-label").replace(/ \(\d+\+?\)$/,"");return}if(!b){b=document.createElement("span");b.className="nb";el.append(b)}b.textContent=n>99?"99+":n}
-function rotAm(){const n=user?pedN+nlTot:0,e=$("toamigos");setBadge(e,n);const t=n?"Amigos ("+n+")":"Amigos";e.title=t;e.setAttribute("aria-label",t)}
+function rotAm(){document.title=(user&&nlTot?"("+nlTot+") ":"")+BASE_TITLE;const n=user?pedN+nlTot:0,e=$("toamigos");setBadge(e,n);const t=n?"Amigos ("+n+")":"Amigos";e.title=t;e.setAttribute("aria-label",t)}
 function diaTxt(t){const d=new Date(t),h=new Date(),i=new Date(h-864e5),k=x=>x.toDateString();return k(d)===k(h)?"Hoje":k(d)===k(i)?"Ontem":d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"})}
 const BK="chat-midia",MAXMB=20,cvEls=new Map(),urlCache=new Map();let cvK=0,gr=null;
 function cvMsgEl(m,est){
- const el=document.createElement("div");el.className="m"+(m.minha?" eu":"");el.dataset.h=hhmm(m.criada);
+ const el=document.createElement("div");el.className="m"+(m.minha?" eu":"");el.dataset.h=hhmm(m.criada);if(m.id)el.dataset.id=m.id;
  if(m.apagada){
   el.classList.add("apg");const s=document.createElement("span");s.textContent="🚫 Mensagem apagada";
   const t=document.createElement("small");t.textContent=el.dataset.h;el.append(s,t);return el;
+ }
+ if(m.resp_id){
+  const q=document.createElement("div"),qn=document.createElement("b"),qt=document.createElement("span");
+  q.className="rq"+(m.resp_apagada?" apg":"");q.setAttribute("role","button");q.tabIndex=0;
+  qn.textContent=m.resp_minha?"Você":(cv.ap||cv.u);
+  qt.textContent=m.resp_apagada?"🚫 Mensagem apagada":(m.resp_texto||RTIPO[m.resp_tipo]||"Mensagem");
+  q.append(qn,qt);q.onclick=()=>cvIrPara(m.resp_id);q.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();cvIrPara(m.resp_id)}};
+  el.append(q);
  }
  if(m.tipo){el.classList.add("mid");if(m.tipo==="audio")el.classList.add("mida");else if(!m.texto)el.classList.add("sotm");el.append(midiaEl(m))}
  if(m.texto){const s=document.createElement("span");s.textContent=m.texto;el.append(s)}
@@ -2532,6 +2560,8 @@ function cvMsgEl(m,est){
  if(m.id){/* ações: apagar (para mim / para todos) e, nas recebidas, denunciar */
   el.classList.add("dl");
   const g=document.createElement("span");g.className="xg"+(m.minha?" eu":"");
+  const rp=document.createElement("button");rp.type="button";rp.className="xb";rp.textContent="↩";rp.title="Responder";rp.setAttribute("aria-label","Responder mensagem");
+  rp.onclick=()=>cvResponder(m);g.append(rp);
   if(!m.minha){
    const f=document.createElement("button");f.type="button";f.className="xb fb";f.title="Denunciar mensagem";f.setAttribute("aria-label","Denunciar mensagem");
    if(denunciados.has("mensagem"+m.id)){f.textContent="✓ Denunciada";f.disabled=true}else f.textContent="⚑";
@@ -2544,13 +2574,50 @@ function cvMsgEl(m,est){
  }
  return el;
 }
+const RTIPO={imagem:"📷 Foto",video:"🎥 Vídeo",audio:"🎤 Áudio"};
+/* ----- responder (citar) uma mensagem ----- */
+function cvResponder(m){
+ if(!m||!m.id||m.apagada)return;
+ cv.resp={id:m.id,minha:!!m.minha,texto:m.texto?m.texto.slice(0,120):null,tipo:m.tipo||null};
+ $("cvrpn").textContent=m.minha?"Você":(cv.ap||cv.u);
+ $("cvrpt").textContent=m.texto||RTIPO[m.tipo]||"Mensagem";
+ $("cvrp").hidden=false;$("cvin").focus();
+}
+function cvRespLimpa(){cv.resp=null;$("cvrp").hidden=true}
+$("cvrpx").onclick=()=>{cvRespLimpa();$("cvin").focus()};
+function cvIrPara(id){
+ const el=cvEls.get("m"+id)||cvEls.get("m"+id+"x");
+ if(!el){$("cvst").textContent="Essa mensagem é mais antiga: toque em “Mensagens anteriores” para carregá-la.";return}
+ el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");
+}
+/* arrastar a mensagem para a direita (celular) também responde */
+(function(){
+ let x0=0,y0=0,el=null,dx=0;const L=$("cvlog");
+ L.addEventListener("touchstart",e=>{
+  el=e.touches.length>1||e.target.closest("input,video,audio,button,.rq")?null:e.target.closest(".m[data-id]");
+  if(!el)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;
+ },{passive:true});
+ L.addEventListener("touchmove",e=>{
+  if(!el)return;const t=e.touches[0];dx=t.clientX-x0;
+  if(Math.abs(t.clientY-y0)>Math.abs(dx)&&Math.abs(t.clientY-y0)>10){el.style.transform="";el=null;return}
+  if(dx>0){el.style.transition="none";el.style.transform="translateX("+Math.min(dx,70)+"px)"}
+ },{passive:true});
+ const fim=ok=>{if(!el)return;const m=el;el=null;m.style.transition="transform .15s";m.style.transform="";
+  if(ok&&dx>60){const msg=cv.msgs.find(z=>String(z.id)===m.dataset.id);if(msg)cvResponder(msg)}};
+ L.addEventListener("touchend",()=>fim(true),{passive:true});
+ L.addEventListener("touchcancel",()=>fim(false),{passive:true});
+})();
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cvrp").hidden&&!$("conversa").hidden)cvRespLimpa()});
 async function cvApagar(m){
  const u=cv.u,{data,error}=await db.rpc("apagar_mensagem",{p_id:m.id});
  if(u!==cv.u)return;
  if(error){$("cvst").textContent=error.message;cvDesenha("");return}
  $("cvst").textContent="";
  if(data){const c=urlCache.get(data);if(c&&c.exp===Infinity)URL.revokeObjectURL(c.u);urlCache.delete(data);db.storage.from(BK).remove([data]).catch(()=>{})}
- m.apagada=true;m.texto=null;m.midia=null;m.tipo=null;cvDesenha("");
+ m.apagada=true;m.texto=null;m.midia=null;m.tipo=null;
+ for(const z of cv.msgs)if(z.resp_id===m.id){z.resp_apagada=true;z.resp_texto=null;z.resp_tipo=null}
+ if(cv.resp&&cv.resp.id===m.id)cvRespLimpa();
+ cvDesenha("");
 }
 /* apagar para todos: só o autor, e não depois de APAGA_H horas desde que o amigo leu (o servidor confere também; troque '2 hours' no SQL se mudar) */
 const APAGA_H=2;
@@ -2588,7 +2655,7 @@ async function cvSync(){
  const{data,error}=await db.rpc("mensagens_apagadas",{p_usuario:u,p_ids:ids});
  if(error||u!==cv.u||!data||!data.length)return;
  const set=new Set(data.map(r=>r.id));let mudou=false;
- for(const m of cv.msgs)if(set.has(m.id)&&!m.apagada){m.apagada=true;m.texto=null;m.midia=null;m.tipo=null;mudou=true}
+ for(const m of cv.msgs){if(set.has(m.id)&&!m.apagada){m.apagada=true;m.texto=null;m.midia=null;m.tipo=null;mudou=true}if(m.resp_id&&set.has(m.resp_id)&&!m.resp_apagada){m.resp_apagada=true;m.resp_texto=null;m.resp_tipo=null;mudou=true}}
  if(mudou)cvDesenha("");
 }
 function cvDesenha(modo){
@@ -2597,7 +2664,7 @@ function cvDesenha(modo){
   const dk=new Date(m.criada).toDateString();
   if(dk!==dia){dia=dk;want.push({k:"d"+dk,make:()=>{const d=document.createElement("div");d.className="dia";d.textContent=diaTxt(m.criada);return d}})}
   const est=m.minha?(m.id<=cv.lidaAte?"lido":"env"):"";
-  want.push({k:"m"+m.id+(m.apagada?"x":""),make:()=>cvMsgEl(m,est),upd:el=>setEst(el,est)});
+  want.push({k:"m"+m.id+(m.apagada?"x":"")+(m.resp_apagada?"r":""),make:()=>cvMsgEl(m,est),upd:el=>setEst(el,est)});
  }
  for(const q of cv.pend)want.push({k:"p"+q.k,make:()=>cvMsgEl(q,q.estado),upd:el=>{
   setEst(el,q.estado);
@@ -2704,12 +2771,17 @@ async function cvLidas(){
  const n=+data||0;
  if(n>cv.lidaAte){cv.lidaAte=n;const ag=new Date().toISOString();for(const m of cv.msgs)if(m.minha&&m.id<=n&&!m.lida_em)m.lida_em=ag;cvDesenha("")}
 }
+function cvAnexaResp(q){
+ const r=cv.resp;if(!r)return;
+ q.resp_id=r.id;q.resp_texto=r.texto;q.resp_tipo=r.tipo;q.resp_minha=r.minha;q.resp_apagada=false;
+ cvRespLimpa();
+}
 function cvEnviar(){
  const inp=$("cvin"),t=limpaTxt(inp.value,500);
  if(!t||!db||!user||!cv.u)return;
  inp.value="";
  const q={k:++cvK,minha:true,texto:t,estado:"pend",criada:new Date().toISOString(),u:cv.u};
- cv.pend.push(q);cvDesenha("fim");cvMandar(q);inp.focus();
+ cvAnexaResp(q);cv.pend.push(q);cvDesenha("fim");cvMandar(q);inp.focus();
 }
 async function cvMandar(q){
  q.estado="pend";
@@ -2720,13 +2792,13 @@ async function cvMandar(q){
   if(e1){q.estado="erro";$("cvst").textContent=/row-level security|violates|policy/i.test(e1.message||"")?"Limite de envios ou de armazenamento atingido. Apague mensagens com arquivos antigos ou espere um pouco.":"Não foi possível enviar o arquivo: "+e1.message;cvDesenha("fim");return}
   q.path=path;
  }
- const{data,error}=await db.rpc("enviar_mensagem",{p_usuario:q.u,p_texto:q.texto||null,p_midia:q.path||null,p_tipo:q.path?q.tipo:null});
+ const{data,error}=await db.rpc("enviar_mensagem",{p_usuario:q.u,p_texto:q.texto||null,p_midia:q.path||null,p_tipo:q.path?q.tipo:null,p_resp:q.resp_id||null});
  if(!cv.pend.includes(q))return;/* trocou de conversa */
  if(error){q.estado="erro";$("cvst").textContent=error.message;cvDesenha("fim");return}
  $("cvst").textContent="";cv.pend=cv.pend.filter(x=>x!==q);
  if(q.path&&q.local)urlCache.set(q.path,{u:q.local,exp:Infinity});/* já temos o arquivo aqui: não precisa baixar de novo */
  const x=data&&data[0];
- if(x&&!cv.ids.has(x.id)){cv.ids.add(x.id);cv.msgs.push({id:x.id,minha:true,texto:q.texto||null,criada:x.criada,midia:q.path||null,tipo:q.path?q.tipo:null});cv.msgs.sort((a,b)=>a.id-b.id)}
+ if(x&&!cv.ids.has(x.id)){cv.ids.add(x.id);cv.msgs.push({id:x.id,minha:true,texto:q.texto||null,criada:x.criada,midia:q.path||null,tipo:q.path?q.tipo:null,resp_id:q.resp_id||null,resp_texto:q.resp_texto||null,resp_tipo:q.resp_tipo||null,resp_minha:q.resp_minha,resp_apagada:false});cv.msgs.sort((a,b)=>a.id-b.id)}
  cvDesenha("fim");cvBuscar("novas");
 }
 /* ----- preparar e enviar arquivos ----- */
@@ -2760,7 +2832,7 @@ async function cvEnviarArq(f){
  $("cvst").textContent="";
  const inp=$("cvin"),t=limpaTxt(inp.value,500);inp.value="";/* o texto digitado vira legenda */
  const q={k:++cvK,minha:true,texto:t||null,tipo:p.tipo,local:URL.createObjectURL(p.blob),arq:p,estado:"pend",criada:new Date().toISOString(),u:cv.u};
- cv.pend.push(q);cvDesenha("fim");cvMandar(q);
+ cvAnexaResp(q);cv.pend.push(q);cvDesenha("fim");cvMandar(q);
 }
 $("cvarq").onclick=()=>$("cvfile").click();
 $("cvfile").onchange=async e=>{const fs=[...e.target.files].slice(0,5);e.target.value="";for(const f of fs)await cvEnviarArq(f)};
@@ -2852,7 +2924,7 @@ function abrirConversa(u,ap,volta){
  if(gr)gr.cancel();
  for(const[k,c]of urlCache)if(c.exp===Infinity){URL.revokeObjectURL(c.u);urlCache.delete(k)}
  cvEls.clear();$("cvemop").hidden=true;
- Object.assign(cv,{u,ap,volta,pend:[],lidaAte:0,errCarga:false,ult:0,prim:0,ids:new Set(),msgs:[],busy:false});
+ cvRespLimpa();Object.assign(cv,{resp:null,u,ap,volta,pend:[],lidaAte:0,errCarga:false,ult:0,prim:0,ids:new Set(),msgs:[],busy:false});
  $("cvdig").hidden=true;$("cvnome").textContent=ap;$("cvuser").textContent="@"+u;$("cvlog").textContent="";$("cvmais").hidden=true;$("cvin").value="";$("cvst").textContent="Carregando…";
  show("conversa");
  if(matchMedia("(pointer:fine)").matches)$("cvin").focus();
@@ -2879,30 +2951,64 @@ async function cvDigPoll(){
 setInterval(cvDigPoll,1500);
 $("cvin").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();cvEnviar()}};
 $("cvmais").onclick=()=>cvBuscar("ant");
-$("cvback").onclick=()=>{const v=cv.volta;if(gr)gr.cancel();cv.u="";if(v)v();else amigos()};
+$("cvback").onclick=()=>{const v=cv.volta;if(gr)gr.cancel();cvRespLimpa();cv.u="";if(v)v();else amigos()};
 /* mensagens não lidas: número no botão Amigos, na lista e um aviso quando chega mensagem nova */
+/* ----- notificações do navegador (funcionam com o site aberto, mesmo em outra aba ou minimizado) ----- */
+var BASE_TITLE=document.title;const NTFK="damas-ntf-v1";let swReg=null,nlUlt={};
+const ntfOk=()=>"Notification"in window;
+const ntfPref=()=>{try{return localStorage.getItem(NTFK)}catch(e){return null}};
+const ntfSet=v=>{try{localStorage.setItem(NTFK,v?"1":"0")}catch(e){}};
+const ntfAtivo=()=>ntfOk()&&ntfPref()==="1"&&Notification.permission==="granted";
+function ntfUI(){
+ const on=ntfAtivo();$("ntf").setAttribute("aria-checked",on);
+ $("ntfbtn").hidden=!(ntfOk()&&ntfPref()===null&&Notification.permission!=="denied");
+ $("ntfst").textContent=!ntfOk()?"Este navegador não oferece notificações.":Notification.permission==="denied"?"Notificações bloqueadas: libere nas permissões do site no navegador.":"";
+}
+async function ntfLiga(){
+ if(!ntfOk()){ntfUI();return}
+ if(ntfAtivo()){ntfSet(false);ntfUI();return}
+ let p=Notification.permission;
+ if(p==="default"){try{p=await Notification.requestPermission()}catch(e){}}
+ if(p==="granted"){ntfSet(true);toast("🔔 Notificações ativadas")}
+ ntfUI();
+}
+$("ntf").onclick=$("ntfbtn").onclick=ntfLiga;
+if("serviceWorker"in navigator){
+ navigator.serviceWorker.register("sw.js").then(r=>{swReg=r}).catch(()=>{});
+ navigator.serviceWorker.addEventListener("message",e=>{const d=e.data;if(d&&d.abrirChat&&db&&user)abrirConversa(d.abrirChat,d.ap||d.abrirChat,()=>amigos())});
+}
+async function ntfMostra(r){
+ const op={body:r.previa||"Nova mensagem",tag:"msg-"+r.usuario,renotify:true,data:{u:r.usuario,ap:r.apelido}},tit="💬 "+r.apelido;
+ try{if(swReg&&swReg.active){await swReg.showNotification(tit,op);return}}catch(e){}
+ try{const n=new Notification(tit,op);n.onclick=()=>{window.focus();n.close();if(db&&user)abrirConversa(r.usuario,r.apelido,()=>amigos())}}catch(e){}
+}
+function dingMsg(){tone(880,0,.12,"sine",.18);tone(1320,.11,.18,"sine",.18)}
 async function atualizaNL(){
  if(!db)return;
- if(!user){nlMap={};nlTot=0;nlInit=false;rotAm();return}
- if(document.hidden)return;
+ if(!user){nlMap={};nlTot=0;nlInit=false;nlUlt={};rotAm();return}
  const{data,error}=await db.rpc("mensagens_nao_lidas");
  if(error||!user)return;
- const aberta=!$("conversa").hidden?cv.u:"",m={};let tot=0,mudou=false,avisar=null;
+ const oculta=document.hidden,aberta=!oculta&&!$("conversa").hidden?cv.u:"",m={};let tot=0,mudou=false;const novas=[];
  for(const r of data||[]){
-  if(r.usuario===aberta)continue;/* essa conversa já está sendo lida */
+  if(r.usuario===aberta){nlUlt[r.usuario]=Math.max(nlUlt[r.usuario]||0,+r.ultima||0);continue}/* essa conversa já está sendo lida */
   m[r.usuario]={ap:r.apelido,q:r.qtd};tot+=r.qtd;
   const antes=nlMap[r.usuario]?nlMap[r.usuario].q:0;
   if(r.qtd!==antes)mudou=true;
-  if(nlInit&&r.qtd>antes)avisar=r;
+  if(nlInit&&(+r.ultima||0)>(nlUlt[r.usuario]||0))novas.push(r);
+  nlUlt[r.usuario]=Math.max(nlUlt[r.usuario]||0,+r.ultima||0);
  }
  if(Object.keys(nlMap).length!==Object.keys(m).length)mudou=true;
  nlMap=m;nlTot=tot;nlInit=true;rotAm();
  if(mudou&&!$("amigos").hidden)amigos(true);
- if(avisar&&$("game").hidden)toast("💬 Nova mensagem de "+avisar.apelido,()=>abrirConversa(avisar.usuario,avisar.apelido,()=>amigos()));
+ if(!novas.length)return;
+ const r=novas[novas.length-1];
+ if(oculta||!document.hasFocus()){if(ntfAtivo())novas.slice(-3).forEach(ntfMostra)}
+ if(!oculta&&$("game").hidden){dingMsg();toast("💬 "+r.apelido+(r.previa?": "+r.previa:""),()=>abrirConversa(r.usuario,r.apelido,()=>amigos()))}
 }
 setInterval(()=>{if(db&&user&&!document.hidden&&!$("conversa").hidden){cvBuscar("novas");cvSync()}},3000);
 setInterval(atualizaNL,10000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualizaNL()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){atualizaNL();if(db&&user&&!$("conversa").hidden){cvBuscar("novas")}}});
+ntfUI();
 function abrirConta(){
  conta();$("cfg").hidden=false;
  const b=document.querySelector('#ctabs button[data-t="conta"]');if(b)b.click();
