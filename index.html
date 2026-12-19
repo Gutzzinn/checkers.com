@@ -220,6 +220,7 @@ details p{margin:8px 0 0}
 .amg .chip.ib.neg:hover:not(:disabled){color:var(--loss);border-color:var(--loss)}
 .amg .chip.ib.pos{color:var(--win);border-color:var(--win)}.amg .chip.ib.pos:hover:not(:disabled){background:color-mix(in srgb,var(--win) 14%,transparent)}
 .amg .chip.ib .nb{position:absolute;top:-6px;right:-6px;margin:0;min-width:18px;padding:0 5px;line-height:18px;box-shadow:0 0 0 2px var(--panel)}
+.onl{display:inline-flex;align-items:center;gap:7px;margin:0 0 10px;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--win,#2a9d4b) 14%,transparent);font-size:13px;font-weight:600}.onl[hidden]{display:none}.onl:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--win,#2a9d4b)}
 .dig{margin:4px 2px 0;min-height:1.3em;font-size:12.5px;font-style:italic;color:var(--mute)}.dig[hidden]{display:none}.dig i{font-style:normal;display:inline-block;animation:digp 1.2s infinite}.dig i:nth-child(2){animation-delay:.2s}.dig i:nth-child(3){animation-delay:.4s}@keyframes digp{0%,60%,100%{opacity:.25}30%{opacity:1}}
 .msgs{display:flex;flex-direction:column;gap:4px;height:150px;overflow-y:auto;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:14px;overscroll-behavior:contain}
 .msgs .m{max-width:85%;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);align-self:flex-start;overflow-wrap:anywhere;line-height:1.35;white-space:pre-wrap}
@@ -687,6 +688,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 </section>
 <section id="online" hidden>
 <h1>Jogar online</h1>
+<p class="onl" id="oonl" aria-live="polite" hidden></p>
 <p id="odesc">Ache um adversário parecido com você ou jogue com um amigo por código.</p>
 <div class="card">
 <div class="lb">Partida rápida</div>
@@ -1640,10 +1642,30 @@ function desCancelaSrv(){const f=desafiando;desafiando=false;desLimpa();if(f&&ty
 const opp=()=>net?"O adversário":"O computador";
 function ost(t){$("ost").textContent=t}
 function ovar(){
+ onlinePoll(true);
  $("buscar").disabled=false;
  $("qsub").textContent="Adversário de nível parecido com o seu. Vale Elo e ranking de "+V.nome.toLowerCase()+".";
  $("odesc").textContent="Modalidade: "+V.tit+". Ache um adversário parecido com você ou jogue com um amigo por código.";
 }
+let onlT=0,onlBusy=false;
+async function onlinePoll(forcar){
+ const el=$("oonl");
+ try{
+  if(!db||$("online").hidden){return}
+  const n=Date.now();if(!forcar&&n-onlT<8000)return;
+  if(onlBusy&&!forcar)return;
+  onlT=n;onlBusy=true;const m=V.id;
+  const{data,error}=await db.rpc("online_modalidade",{p_mod:m});
+  onlBusy=false;
+  if(m!==V.id||$("online").hidden)return;
+  const x=data&&data[0];
+  if(error||!x){el.hidden=true;return}
+  const p=+x.procurando||0,j=+x.jogando||0,t=p+j;
+  el.textContent=t===0?"Ninguém online em "+V.nome+" agora":t+(t===1?" jogador online":" jogadores online")+" em "+V.nome+" · "+p+" procurando · "+j+" jogando";
+  el.hidden=false;
+ }catch(e){onlBusy=false;el.hidden=true}
+}
+setInterval(()=>{if(!document.hidden)onlinePoll(false)},10000);
 const modNome=m=>m==="geral"?"Geral":VARS[m].nome;
 function modSelect(box,rotulo,pick,geral){
  const sel=document.createElement("select");sel.className="msel";sel.setAttribute("aria-label",rotulo);
@@ -2114,7 +2136,7 @@ function rkRender(){
 document.querySelectorAll(".rkseg button").forEach(b=>b.onclick=()=>{rkSel=b.dataset.r==="1";try{localStorage.setItem("damas-rk-v1",rkSel?"1":"0")}catch(e){}rkRender()});
 try{if(localStorage.getItem("damas-rk-v1")==="0")rkSel=false}catch(e){}
 rkRender();
-$("toonline").onclick=()=>{orender();show("online")};
+$("toonline").onclick=()=>{orender();show("online");onlinePoll(true)};
 $("oback").onclick=()=>{leave();show("menu")};
 $("host").onclick=host;
 $("buscar").onclick=iniciarBusca;
