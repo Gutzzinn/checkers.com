@@ -132,7 +132,11 @@ details p{margin:8px 0 0}
 .sw[aria-checked="true"] i{transform:translateX(20px);background:var(--on)}
 .soon{margin:14px 0 8px!important;color:var(--mute)}
 
-.hr{display:flex;align-items:center;gap:14px}
+.hr{display:flex;align-items:center;gap:8px}.hr p{margin-right:6px}
+.gear{position:relative;flex:none}.gear:hover{border-color:var(--actx)}.gear:focus-visible{outline:2px solid var(--actx);outline-offset:2px}
+.gear[hidden]{display:none}.gear.on{color:var(--win);border-color:var(--win)}
+.gear .nb{position:absolute;top:-7px;right:-7px;margin:0;box-shadow:0 0 0 2px var(--bg)}
+@media (max-width:560px){#hsub{display:none}}
 .ghost.hm{width:auto;margin:0;padding:8px 14px}
 .info{margin:0 0 14px;font-weight:600}
 #game{--rcol:var(--draw)}
@@ -179,6 +183,21 @@ details p{margin:8px 0 0}
 .tx{font:inherit;padding:.75rem;border:1.5px solid var(--line2);border-radius:10px;background:var(--bg);color:inherit;width:100%;box-sizing:border-box}
 .inp:focus,.tx:focus{outline:0;border-color:var(--actx);box-shadow:0 0 0 3px color-mix(in srgb,var(--actx) 28%,transparent)}
 #fora[hidden],#dentro[hidden]{display:none}
+#aform{display:flex;flex-direction:column;gap:12px}#aform[hidden],#aok[hidden],#atabs[hidden],#ahint[hidden]{display:none}
+#fora .seg{margin:0}#ahint{margin:0}
+.fl{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}.fl[hidden]{display:none}
+.fl small{font-weight:400;color:var(--mute);font-size:12.5px;line-height:1.35}.fl small[hidden]{display:none}
+.pwr{position:relative;display:block}.pwr .tx{padding-right:48px}
+.pwr button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--mute);cursor:pointer}
+.pwr button:hover,.pwr button[aria-pressed="true"]{color:var(--ink)}
+.pwr svg,.aoki svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.amsg{margin:0;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.4;background:var(--bg);border:1px solid var(--line)}.amsg[hidden]{display:none}
+.amsg.err{border-color:var(--loss);color:var(--loss)}.amsg.ok{border-color:var(--win);color:var(--win)}
+.lnk{background:none;border:0;padding:4px 2px;font:inherit;color:var(--actx);text-decoration:underline;cursor:pointer}
+.sub.atr{margin:2px 0 0;text-align:center}
+#aok{display:flex;flex-direction:column;gap:12px;text-align:center;align-items:stretch}#aok h3{margin:0;font-family:var(--fh);font-size:22px}#aok .sub{margin:0}
+.aoki{width:56px;height:56px;margin:0 auto;display:grid;place-items:center;border-radius:50%;background:var(--bg);border:1px solid var(--line);color:var(--actx)}.aoki svg{width:28px;height:28px}
+.aos{margin:0;padding:0 0 0 22px;text-align:left;font-size:14px;color:var(--mute);display:grid;gap:4px}
 #replay{max-width:480px;margin:18px auto 0}#replay h1{font-family:var(--fh);font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}#replay>p{color:var(--mute);margin:0 0 18px}
 #rboard{margin:0 auto}.rpbar{display:flex;gap:8px;align-items:center}.rpbar button{flex:1;margin:0;min-width:0}.rpbar span{flex:1.2;text-align:center;font-variant-numeric:tabular-nums;color:var(--mute)}
 #rplog{display:flex;flex-wrap:wrap;gap:4px;max-height:210px;overflow:auto}#rplog .num{color:var(--mute);font-size:13px;align-self:center;margin:0 2px 0 6px}#rplog button{font:inherit;font-size:14px;padding:3px 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;cursor:pointer}#rplog button[aria-current="true"]{background:var(--actx);border-color:var(--actx);color:#fff}
@@ -192,7 +211,14 @@ details p{margin:8px 0 0}
 .pbar.champ .pn b::after{content:" 🏆"}.pbar.champ .ps{color:var(--win);font-weight:700}.pbar.vice{opacity:.82}
 .rpp{margin:0}
 /* chat (partida e amigos) */
-.amg>div{flex-wrap:wrap}.amg .frm{flex:1 1 170px}
+.amg>div{flex-wrap:nowrap}.amg .frm{flex:1 1 0}
+.amg .chip.ib{position:relative;flex:none;display:inline-grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;border-radius:12px}
+.amg .chip.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.amg .chip.ib:hover:not(:disabled){background:var(--bg)}.amg .chip.ib:focus-visible{outline:2px solid var(--actx);outline-offset:2px}
+.amg .chip.ib:disabled{opacity:.55;cursor:default}
+.amg .chip.ib.neg:hover:not(:disabled){color:var(--loss);border-color:var(--loss)}
+.amg .chip.ib.pos{color:var(--win);border-color:var(--win)}.amg .chip.ib.pos:hover:not(:disabled){background:color-mix(in srgb,var(--win) 14%,transparent)}
+.amg .chip.ib .nb{position:absolute;top:-6px;right:-6px;margin:0;min-width:18px;padding:0 5px;line-height:18px;box-shadow:0 0 0 2px var(--panel)}
 .msgs{display:flex;flex-direction:column;gap:4px;height:150px;overflow-y:auto;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:14px;overscroll-behavior:contain}
 .msgs .m{max-width:85%;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);align-self:flex-start;overflow-wrap:anywhere;line-height:1.35;white-space:pre-wrap}
 .msgs .m.eu{align-self:flex-end;background:var(--acc);color:var(--on);border-color:var(--acc)}
@@ -477,7 +503,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <circle cx="36" cy="35" r="14.5" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1.4"/>
 <path d="M18.5 28a19 19 0 0 1 17-12" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>
 <g transform="translate(24 22.5)" fill="url(#lr)" class="crown" stroke-width=".9" stroke-linejoin="round"><path d="M3.5 18.5 2.5 8l5.5 4.5L12 5l4 7.5L21.5 8l-1 10.5z"/><rect x="3.5" y="19.8" width="17" height="2.6" rx="1"/><circle cx="2.5" cy="7.5" r="1.5"/><circle cx="12" cy="4.5" r="1.5"/><circle cx="21.5" cy="7.5" r="1.5"/></g>
-</svg><div class="logo">checkers<span>.com</span></div></div><div class="hr"><p id="hsub">Damas brasileiras online</p><button class="ghost hm" id="hmenu" hidden>← Menu</button><button class="gear" id="gear" aria-label="Configurações"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></header>
+</svg><div class="logo">checkers<span>.com</span></div></div><div class="hr"><p id="hsub">Damas brasileiras online</p><button class="ghost hm" id="hmenu" hidden>← Menu</button><button class="gear" id="torank" type="button" title="Ranking" aria-label="Ranking"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></button><button class="gear" id="toamigos" type="button" title="Amigos" aria-label="Amigos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button><button class="gear" id="toconta" type="button" title="Entrar ou cadastrar" aria-label="Entrar ou cadastrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button><button class="gear" id="gear" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></header>
 <div id="dsf" hidden role="alertdialog" aria-live="assertive" aria-label="Desafio recebido"><div class="dsft" id="dsft"></div><div class="dsfb"><button class="go" id="dsfok" type="button">Aceitar</button><button class="ghost" id="dsfno" type="button">Recusar</button></div></div>
 <div class="ov" id="cfg" hidden role="dialog" aria-modal="true" aria-labelledby="ct"><div class="rc cfgc"><div class="rt" id="ct">Configurações</div>
 <div class="seg tabs" id="ctabs"><button data-t="cores" aria-pressed="true">Estilo</button><button data-t="tab" aria-pressed="false">Tabuleiro</button><button data-t="som" aria-pressed="false">Som</button><button data-t="jogo" aria-pressed="false">Jogo</button><button data-t="conta" aria-pressed="false">Conta</button></div>
@@ -521,12 +547,27 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <p class="sub">Aparece para você e para o adversário nas partidas e no ranking. Com a conta ativa, a foto fica salva nela; sem conta, só neste aparelho.</p>
 <input type="file" id="finp" accept="image/*" hidden></div>
 <div class="card" id="fora">
-<input class="tx" id="ap" maxlength="16" placeholder="Nome de usuário (só ao criar conta)" autocomplete="off">
-<input class="tx" id="em" type="email" placeholder="E-mail" autocomplete="username">
-<input class="tx" id="pw" type="password" maxlength="72" placeholder="Senha (mínimo 8 caracteres)" autocomplete="current-password">
-<button class="go" id="entrar">Entrar</button>
-<button class="ghost" id="cadastrar">Criar conta</button>
+<div class="seg" id="atabs" role="group" aria-label="Entrar ou criar conta"><button type="button" data-m="entrar" aria-pressed="true">Entrar</button><button type="button" data-m="criar" aria-pressed="false">Criar conta</button></div>
+<p class="sub" id="ahint"></p>
+<form id="aform" novalidate>
+<label class="fl" id="lap" hidden>Nome de usuário<input class="tx" id="ap" maxlength="16" placeholder="ex.: mestre_das_damas" autocomplete="username" autocapitalize="none" spellcheck="false"><small>3 a 16 letras sem acento, números ou _. É o seu @ no ranking e não muda depois.</small></label>
+<label class="fl">E-mail<input class="tx" id="em" type="email" placeholder="voce@email.com" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+<label class="fl">Senha<span class="pwr"><input class="tx" id="pw" type="password" maxlength="72" placeholder="Sua senha" autocomplete="current-password"><button type="button" id="pwver" aria-label="Mostrar senha" title="Mostrar senha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span><small id="pwdica" hidden>Mínimo de 8 caracteres. Evite senhas comuns como 12345678.</small></label>
+<p class="amsg" id="amsg" role="status" aria-live="polite" hidden></p>
+<button class="go" id="entrar" type="submit">Entrar</button>
 <button class="ghost" id="esqueci" type="button">Esqueci minha senha</button>
+<p class="sub atr"><span id="atroca0">Ainda não tem conta?</span> <button class="lnk" id="atroca" type="button">Criar conta</button></p>
+</form>
+<div id="aok" hidden>
+<div class="aoki" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+<h3>Confirme o seu e-mail</h3>
+<p class="sub">Enviamos um link para <b id="aokem"></b>.</p>
+<ol class="aos"><li>Abra o e-mail (olhe também o spam).</li><li>Toque no link de confirmação.</li><li>Pronto: você já entra na sua conta.</li></ol>
+<button class="go" id="aokja" type="button">Já confirmei, quero entrar</button>
+<button class="ghost" id="aokre" type="button">Reenviar e-mail</button>
+<button class="lnk" id="aokout" type="button">Usar outro e-mail</button>
+<p class="amsg" id="aokmsg" role="status" aria-live="polite" hidden></p>
+</div>
 </div>
 <div class="card" id="dentro" hidden>
 <button class="go out" id="meuperfil">Ver meu perfil</button>
@@ -561,9 +602,6 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <button class="go" id="tosetup">Jogar contra o computador</button>
 <button class="go" id="toonline">Jogar online</button>
 <button class="ghost" id="tolocal">Dois jogadores no mesmo aparelho</button>
-<hr class="sep">
-<div class="duo"><button class="ghost" id="torank">Ranking</button><button class="ghost" id="toconta">Entrar / cadastrar</button></div>
-<button class="ghost" id="toamigos" style="margin-top:10px">Amigos</button>
 </div>
 <div class="card" id="hmcard" style="margin-top:14px" hidden><div class="lb">Últimas partidas</div><div class="hl" id="hml"></div><button class="ghost" id="hmall">Ver histórico completo</button></div>
 <details><summary>Como jogar</summary>
@@ -1386,7 +1424,7 @@ $("fesc").onclick=()=>$("finp").click();
 $("finp").onchange=e=>{lerFoto(e.target.files[0]);e.target.value=""};
 $("frem").onclick=async()=>{setFoto("");if(typeof removerAvatar==="function"&&user&&perfil&&perfil.avatar)await removerAvatar()};
 fotoUI();
-function show(id){if(id!=="replay")rpFecha();for(const x of ["menu","setup","online","rank","historico","perfil","amigos","conversa","replay","game"])$(x).hidden=x!==id;$("hmenu").hidden=id==="menu";hm=false;$("hmenu").textContent="← Menu";trava();if(id==="menu")histMenu();window.scrollTo(0,0)}
+function show(id){if(id!=="replay")rpFecha();for(const x of ["menu","setup","online","rank","historico","perfil","amigos","conversa","replay","game"])$(x).hidden=x!==id;$("hmenu").hidden=id==="menu";for(const b of ["torank","toamigos","toconta"])$(b).hidden=id==="game";hm=false;$("hmenu").textContent="← Menu";trava();if(id==="menu")histMenu();window.scrollTo(0,0)}
 function mrender(){
  document.querySelectorAll("#mlv button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.l===level));
  document.querySelectorAll("#mcl button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c===mc));
@@ -1745,7 +1783,7 @@ let user=null;
 function cst(t){$("cst").textContent=t}
 let cpN=0;
 async function carregarPerfil(){
- if(!db||!user){perfil=null;histSrv=null;showElo();conta();fotoUI();$("toamigos").textContent="Amigos";return}
+ if(!db||!user){perfil=null;histSrv=null;showElo();conta();fotoUI();setBadge($("toamigos"),0);return}
  const n=++cpN,{data}=await db.rpc("meu_perfil",{p_mod:V.id});
  if(n!==cpN)return;
  perfil=data&&data[0]||null;showElo();conta();fotoUI();
@@ -1789,8 +1827,8 @@ async function removerAvatar(){
 }
 function conta(){
  $("fora").hidden=!!user;$("dentro").hidden=!user;
- $("toconta").textContent=user?"Conta: "+(perfil?perfil.apelido:"…"):"Entrar ou cadastrar";
- cst(!db?SEM:recup&&user?"Defina a sua nova senha abaixo, no campo “Trocar senha”.":user?"Você entrou"+(perfil?" como "+perfil.apelido+" (@"+perfil.usuario+")":"")+".":"Entre na sua conta ou crie uma para aparecer no ranking.");
+ {const t=user?"Conta: "+(perfil?perfil.apelido:"…"):"Entrar ou cadastrar";$("toconta").title=t;$("toconta").setAttribute("aria-label",t);$("toconta").classList.toggle("on",!!user)}
+ cst(!db?SEM:recup&&user?"Defina a sua nova senha abaixo, no campo “Trocar senha”.":user?"Você entrou"+(perfil?" como "+perfil.apelido+" (@"+perfil.usuario+")":"")+".":"");
  if(perfil&&document.activeElement!==$("apel"))$("apel").value=perfil.apelido;
 }
 async function relatar(id,r){
@@ -1817,33 +1855,55 @@ function senhaFraca(p,email,usuario){
 }
 const FRACA="Senha fraca demais. Use 8 ou mais caracteres e evite senhas comuns.",MUITAS="Muitas tentativas. Aguarde alguns minutos e tente de novo.";
 let recup=false;
+function say(t,tipo){const e=$("amsg");e.textContent=t||"";e.hidden=!t;e.className="amsg"+(!t||/^Aguarde/.test(t)?"":" "+(tipo||"err"))}
+let amodo="entrar";
+function amodoSet(m){
+ amodo=m;const c=m==="criar";
+ document.querySelectorAll("#atabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
+ $("lap").hidden=!c;$("pwdica").hidden=!c;$("esqueci").hidden=c;
+ $("entrar").textContent=c?"Criar minha conta":"Entrar";
+ $("pw").autocomplete=c?"new-password":"current-password";$("pw").placeholder=c?"Crie uma senha":"Sua senha";
+ $("atroca").textContent=c?"Entrar":"Criar conta";$("atroca0").textContent=c?"Já tem conta?":"Ainda não tem conta?";
+ $("ahint").textContent=c?"Crie sua conta para aparecer no ranking, jogar online e adicionar amigos. Leva menos de um minuto.":"Entre para jogar online, aparecer no ranking e conversar com seus amigos.";
+ say("");
+}
+function mostraOk(email){
+ $("aform").hidden=true;$("atabs").hidden=true;$("ahint").hidden=true;$("aok").hidden=false;
+ $("aokem").textContent=email;$("aokmsg").hidden=true;say("");
+}
+function aokVolta(m){
+ $("aok").hidden=true;$("aform").hidden=false;$("atabs").hidden=false;$("ahint").hidden=false;
+ amodoSet(m||"entrar");
+}
 async function acessar(nova){
- if(!db){cst(SEM);return}
+ if(!db){say(SEM);return}
  const email=$("em").value.trim(),password=$("pw").value,usuario=$("ap").value.trim();
- if(!email||!password){cst("Preencha o e-mail e a senha.");return}
- if(nova){const f=senhaFraca(password,email,usuario);if(f){cst(f);return}}
- if(nova&&!/^[A-Za-z0-9_]{3,16}$/.test(usuario)){cst("O nome de usuário precisa ter de 3 a 16 letras sem acento, números ou _.");return}
- cst("Aguarde…");
+ if(!email||!password){say("Preencha o e-mail e a senha.");return}
+ if(nova){const f=senhaFraca(password,email,usuario);if(f){say(f);return}}
+ if(nova&&!/^[A-Za-z0-9_]{3,16}$/.test(usuario)){say("O nome de usuário precisa ter de 3 a 16 letras sem acento, números ou _.");return}
+ say("Aguarde…");
  const{data,error}=nova
   ?await db.auth.signUp({email,password,options:{data:{usuario},emailRedirectTo:location.origin+location.pathname}})
   :await db.auth.signInWithPassword({email,password});
 if(error){
-  if(error.code==="weak_password"){cst(FRACA);return}
-  if(error.status===429||/rate limit/i.test(error.message||"")){cst(MUITAS);return}
+  if(error.code==="weak_password"){say(FRACA);return}
+  if(error.status===429||/rate limit/i.test(error.message||"")){say(MUITAS);return}
   if(nova){
    const c=error.code||"",m=error.message||"";
-   if(c==="user_already_exists"||c==="email_exists"||/already registered/i.test(m)){cst("Este e-mail já está cadastrado. Tente entrar.");return}
-   if(c==="email_address_invalid"){cst("E-mail inválido.");return}
-   if(c==="signup_disabled"||c==="email_provider_disabled"){cst("Cadastros por e-mail estão desativados no Supabase.");return}
-   if(c==="over_email_send_rate_limit"){cst(MUITAS);return}
-   if(c==="email_address_not_authorized"||/sending (confirmation|email)|not authorized/i.test(m)){cst("O Supabase não conseguiu enviar o e-mail de confirmação. O envio padrão só atende a equipe do projeto; configure um SMTP próprio. ("+(c||error.status)+")");return}
-   if(/database error|unexpected_failure/i.test(m+c)){cst("O banco recusou o cadastro. Esse nome de usuário já pode estar em uso, ou o SQL do banco não foi executado por completo. ("+(c||error.status)+")");return}
-   cst("Não foi possível cadastrar. ("+(c||error.status||"?")+": "+m+")");return;
+   if(c==="user_already_exists"||c==="email_exists"||/already registered/i.test(m)){amodoSet("entrar");say("Este e-mail já tem uma conta. Digite a sua senha para entrar.","ok");$("pw").focus();return}
+   if(c==="email_address_invalid"){say("E-mail inválido.");return}
+   if(c==="signup_disabled"||c==="email_provider_disabled"){say("Cadastros por e-mail estão desativados no Supabase.");return}
+   if(c==="over_email_send_rate_limit"){say(MUITAS);return}
+   if(c==="email_address_not_authorized"||/sending (confirmation|email)|not authorized/i.test(m)){say("O Supabase não conseguiu enviar o e-mail de confirmação. O envio padrão só atende a equipe do projeto; configure um SMTP próprio. ("+(c||error.status)+")");return}
+   if(/database error|unexpected_failure/i.test(m+c)){say("O banco recusou o cadastro. Esse nome de usuário já pode estar em uso, ou o SQL do banco não foi executado por completo. ("+(c||error.status)+")");return}
+   say("Não foi possível cadastrar. ("+(c||error.status||"?")+": "+m+")");return;
   }
-  cst(/confirm/i.test(error.message)?"Confirme seu e-mail antes de entrar (veja o link na sua caixa de entrada).":"Não foi possível entrar. Confira o e-mail e a senha.");
+  if(/confirm/i.test(error.message||"")){mostraOk(email);return}
+  say("Não foi possível entrar. Confira o e-mail e a senha.");
   return;
  }
- if(nova&&!data.session)cst("Enviamos um link de confirmação para o seu e-mail. Confirme e depois entre.");
+ if(nova&&!data.session){mostraOk(email);return}
+ say("");$("pw").value="";$("cfg").hidden=true;toast(nova?"🎉 Conta criada! Bem-vindo(a).":"✅ Você entrou na sua conta.");
 }
 async function ranking(){
  show("rank");modChips();$("rkb").textContent="";
@@ -1969,6 +2029,24 @@ async function buscarJog(){
 $("bq").oninput=()=>{clearTimeout(bt);bt=setTimeout(buscarJog,350)};
 $("torank").onclick=()=>{rkMod=V.id;ranking()};
 /* ===== Amigos ===== */
+const IC={
+ "Mensagem":["Enviar mensagem",'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>'],
+ "Desafiar":["Desafiar para uma partida",'<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/>'],
+ "Remover":["Remover amigo",'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 11h6"/>',"neg"],
+ "Adicionar":["Adicionar amigo",'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>'],
+ "Aceitar":["Aceitar pedido",'<path d="M20 6 9 17l-5-5"/>',"pos"],
+ "Recusar":["Recusar pedido",'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',"neg"],
+ "Cancelar":["Cancelar pedido",'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',"neg"],
+ "Enviado":["Pedido enviado",'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+ "Amigo ✓":["Já são amigos",'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>']
+};
+function icoBtn(a,txt){
+ const d=IC[txt];if(!d)return false;
+ a.classList.add("ib");if(d[2])a.classList.add(d[2]);
+ a.title=d[0];a.setAttribute("aria-label",d[0]);
+ a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+d[1]+'</svg>';
+ return true;
+}
 function linhaAm(j,acoes){
  const r=document.createElement("div"),b=document.createElement("button");
  b.type="button";b.className="frm";
@@ -1979,9 +2057,9 @@ function linhaAm(j,acoes){
  b.append(t,e);b.onclick=()=>abrirPerfil(j.usuario,"amigos",V.id);
  r.append(b);
  for(const [txt,fn,off,nb] of acoes){
-  const a=document.createElement("button");a.type="button";a.className="chip";a.textContent=txt;a.disabled=!!off;
+  const a=document.createElement("button");a.type="button";a.className="chip";if(!icoBtn(a,txt))a.textContent=txt;a.disabled=!!off;
   if(fn)a.onclick=async()=>{a.disabled=true;const{error}=await fn();if(error)$("amst").textContent=error.message;else $("amst").textContent="";await amigos(true);buscarAm()};
-  if(nb){const c=document.createElement("span");c.className="nb";c.textContent=nb>99?"99+":nb;c.setAttribute("aria-label",nb+" não lidas");a.append(c)}
+  if(nb){const c=document.createElement("span");c.className="nb";c.textContent=nb>99?"99+":nb;c.setAttribute("aria-label",nb+" não lidas");a.append(c);a.setAttribute("aria-label","Enviar mensagem ("+nb+" não lidas)")}
   r.append(a);
  }
  return r;
@@ -2040,7 +2118,8 @@ async function contaPedidos(){
 /* ===== Chat entre amigos: fica salvo no servidor; com a conversa aberta, busca novas mensagens a cada 3 s ===== */
 const cv={u:"",ap:"",ult:0,prim:0,pend:[],lidaAte:0,ids:new Set(),msgs:[],busy:false,volta:null};
 let nlMap={},pedN=0,nlTot=0,nlInit=false;
-function rotAm(){const n=user?pedN+nlTot:0;$("toamigos").textContent=n?"Amigos ("+n+")":"Amigos"}
+function setBadge(el,n){let b=el.querySelector(".nb");if(!n){if(b)b.remove();el.title=el.getAttribute("aria-label").replace(/ \(\d+\+?\)$/,"");return}if(!b){b=document.createElement("span");b.className="nb";el.append(b)}b.textContent=n>99?"99+":n}
+function rotAm(){const n=user?pedN+nlTot:0,e=$("toamigos");setBadge(e,n);const t=n?"Amigos ("+n+")":"Amigos";e.title=t;e.setAttribute("aria-label",t)}
 function diaTxt(t){const d=new Date(t),h=new Date(),i=new Date(h-864e5),k=x=>x.toDateString();return k(d)===k(h)?"Hoje":k(d)===k(i)?"Ontem":d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"})}
 const BK="chat-midia",MAXMB=20,cvEls=new Map(),urlCache=new Map();let cvK=0,gr=null;
 function cvMsgEl(m,est){
@@ -2800,8 +2879,28 @@ $("hmais").onclick=()=>{hN+=50;hPinta()};
 $("hmall").onclick=()=>histTela({titulo:"Histórico",sub:"Partidas online confirmadas ficam na sua conta; as demais, neste aparelho.",rpc:"meu_historico",args:{p_mod:null},volta:()=>show("menu")});
 $("hback").onclick=()=>{if(histVolta)histVolta();else show("menu")};
 
-$("entrar").onclick=()=>acessar(false);
-$("cadastrar").onclick=()=>acessar(true);
+$("aform").addEventListener("submit",async e=>{
+ e.preventDefault();const b=$("entrar");if(b.disabled)return;
+ b.disabled=true;
+ try{await acessar(amodo==="criar")}finally{b.disabled=false}
+});
+document.querySelectorAll("#atabs button").forEach(b=>b.onclick=()=>amodoSet(b.dataset.m));
+$("atroca").onclick=()=>amodoSet(amodo==="criar"?"entrar":"criar");
+$("pwver").onclick=()=>{const v=$("pw").type==="password";$("pw").type=v?"text":"password";$("pwver").setAttribute("aria-pressed",v);$("pwver").setAttribute("aria-label",v?"Esconder senha":"Mostrar senha");$("pwver").title=v?"Esconder senha":"Mostrar senha"};
+$("aokja").onclick=()=>{aokVolta("entrar");$("pw").focus()};
+$("aokout").onclick=()=>aokVolta("criar");
+let reT=0;
+$("aokre").onclick=async()=>{
+ const b=$("aokre"),m=$("aokmsg"),email=$("aokem").textContent;
+ if(!db||b.disabled)return;
+ b.disabled=true;
+ const{error}=await db.auth.resend({type:"signup",email,options:{emailRedirectTo:location.origin+location.pathname}});
+ m.hidden=false;m.className="amsg "+(error?"err":"ok");
+ m.textContent=error?(error.status===429||/rate limit/i.test(error.message||"")?MUITAS:"Não foi possível reenviar agora. Tente de novo em instantes."):"E-mail reenviado. Olhe a caixa de entrada e o spam.";
+ let t=30;clearInterval(reT);b.textContent="Reenviar e-mail ("+t+")";
+ reT=setInterval(()=>{t--;if(t<=0){clearInterval(reT);b.disabled=false;b.textContent="Reenviar e-mail"}else b.textContent="Reenviar e-mail ("+t+")"},1000);
+};
+amodoSet("entrar");
 $("sair").onclick=async()=>{await db.auth.signOut()};
 $("apagarconta").onclick=async()=>{
  if(!db||!user||!user.email)return;
@@ -2832,15 +2931,13 @@ $("apok").onclick=async()=>{
  await db.auth.signOut();
  cst("Conta apagada.");
 };
-$("ap").oninput=()=>{$("pw").autocomplete=$("ap").value.trim()?"new-password":"current-password"};
-$("cadastrar").addEventListener("pointerdown",()=>{$("pw").autocomplete="new-password"});
 $("esqueci").onclick=async()=>{
- if(!db){cst(SEM);return}
+ if(!db){say(SEM);return}
  const email=$("em").value.trim();
- if(!email){cst("Digite o seu e-mail no campo acima e toque em “Esqueci minha senha”.");return}
- cst("Aguarde…");
+ if(!email){say("Digite o seu e-mail no campo acima e toque em “Esqueci minha senha”.");$("em").focus();return}
+ say("Aguarde…");
  const{error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
- cst(error&&(error.status===429||/rate limit/i.test(error.message||""))?MUITAS:"Se esse e-mail tiver conta, enviamos um link para criar uma nova senha.");
+ const lim=error&&(error.status===429||/rate limit/i.test(error.message||""));say(lim?MUITAS:"Se esse e-mail tiver conta, enviamos um link para criar uma nova senha.",lim?"err":"ok");
 };
 $("trocasenha").onclick=async()=>{
  if(!db||!user)return;
@@ -2864,6 +2961,7 @@ conta();
 histMenu();
 if(db)db.auth.onAuthStateChange((ev,sessao)=>{
  user=sessao?sessao.user:null;
+ if(user&&!$("aok").hidden){aokVolta("entrar");$("cfg").hidden=true;toast("✅ E-mail confirmado! Você já está dentro.")}
  if(ev==="PASSWORD_RECOVERY"){recup=true;abrirConta();setTimeout(()=>$("nsenha").focus(),80)}
  if(ev==="SIGNED_OUT")recup=false;
  conta();
