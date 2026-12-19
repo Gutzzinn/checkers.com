@@ -633,6 +633,9 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="seg" id="mlv"><button data-l="1">Fácil</button><button data-l="3">Médio</button><button data-l="5">Difícil</button></div>
 <div class="lb">Sua cor</div>
 <div class="seg" id="mcl"><button data-c="0">Aleatório</button><button data-c="1">Brancas</button><button data-c="-1">Pretas</button></div>
+<div class="lb">Tipo de partida</div>
+<div class="seg rkseg" role="group" aria-label="Tipo de partida"><button type="button" data-r="1">Valendo Elo</button><button type="button" data-r="0">Amistosa</button></div>
+<p class="sub rksub"></p>
 <button class="go" id="play">Começar partida</button>
 <button class="ghost" id="back">Voltar</button>
 </div>
@@ -649,6 +652,9 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="lb">Jogar com um amigo</div>
 <p class="sub">Escolha a sua cor e crie uma sala.</p>
 <div class="seg" id="ocl"><button data-c="0">Aleatório</button><button data-c="1">Brancas</button><button data-c="-1">Pretas</button></div>
+<div class="lb">Tipo de partida</div>
+<div class="seg rkseg" role="group" aria-label="Tipo de partida"><button type="button" data-r="1">Valendo Elo</button><button type="button" data-r="0">Amistosa</button></div>
+<p class="sub rksub"></p>
 <button class="go out" id="host">Criar sala</button>
 <div id="room" hidden><div class="code" id="code"></div><button class="ghost" id="copy">Copiar convite</button></div>
 <hr class="sep">
@@ -1206,7 +1212,8 @@ function calc(p,vs,r){
  p.r=nr;p.n++;p[{win:"w",draw:"d",loss:"l"}[r]]++;
  return dif;
 }
-const rated=()=>hist.length>0&&hist[0][1]!=="";/* só vale depois que os dois jogaram */
+let ranked=true,rkSel=true,rkFila=false;
+const rated=()=>ranked&&hist.length>0&&hist[0][1]!=="";/* só vale depois que os dois jogaram */
 const mode=()=>net?"on":"cpu",vsElo=()=>net?oppElo:BOT[level];
 const valeOnline=()=>net&&db&&user&&oppUid&&matchId;
 const meuElo=()=>net?(perfil?perfil.elo:"—"):cpuP(V.id).r;
@@ -1250,6 +1257,7 @@ async function carregarGeral(){/* soma as 9 modalidades (no máx. a cada 8 s, ex
 }
 function eloTxt(){
  if(local)return "";
+ if(!ranked)return " Partida amistosa, sem Elo.";
  if(delta===null)return " Partida não valeu Elo.";
  if(delta==="…")return " Elo: atualizando…";
  if(delta==="pend")return " O Elo será atualizado quando o adversário confirmar o resultado.";
@@ -1423,7 +1431,7 @@ function barras(){
   return;
  }
  const meu=net?(user&&perfil?perfil.apelido:"Você"):(perfil?perfil.apelido:"Você");
- const rk=true;
+ const rk=ranked;
  const eu=rk?(net?(perfil?perfil.elo:null):cpuP(V.id).r):null;
  const adv=net?(oppNome||"Adversário"):"Computador";
  const ea=rk?(net?oppElo:BOT[level]):null;
@@ -1448,7 +1456,7 @@ function render(){
  }
  document.getElementById("st").textContent=msg;
  barras();clkDraw();
- document.getElementById("info").textContent=V.tit+". "+(net?"Sala "+room:"Nível "+["","fácil","","médio","","difícil"][level])+", você de "+(me===1?"brancas":"pretas");
+ document.getElementById("info").textContent=V.tit+(ranked?"":" (amistosa)")+". "+(net?"Sala "+room:"Nível "+["","fácil","","médio","","difícil"][level])+", você de "+(me===1?"brancas":"pretas");
  if(local)document.getElementById("info").textContent=V.tit+": dois jogadores no mesmo aparelho";
  trava();
  {const db=$("drawb"),ok=!over&&hist.length>=3&&!busy;
@@ -1503,7 +1511,7 @@ function iniciarLocal(){
 $("tolocal").onclick=iniciarLocal;
 $("tosetup").onclick=()=>{mrender();show("setup")};
 $("back").onclick=()=>show("menu");
-$("play").onclick=()=>{local=false;me=mc||(Math.random()<.5?1:-1);show("game");start();entra()};
+$("play").onclick=()=>{local=false;ranked=rkSel;me=mc||(Math.random()<.5?1:-1);show("game");start();entra()};
 $("new").onclick=()=>{if(over&&!busy){if(net)rematch();else if(local)iniciarLocal();else{mrender();show("setup")}}};
 $("tomain").onclick=()=>{if(over){leave();show("menu")}};
 $("quit").onclick=()=>{
@@ -1693,6 +1701,7 @@ $("chin").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();i
 $("chmute").onclick=()=>{chMudo=!chMudo;$("chmute").setAttribute("aria-pressed",chMudo);$("chmute").textContent=chMudo?"Ativar":"Silenciar";chatSys(chMudo?"Você silenciou o chat do adversário.":"Chat do adversário ativado.")};
 ["Boa jogada!","Boa partida!","Boa sorte!","Obrigado!"].forEach(t=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=t;b.onclick=()=>chatEnviar(t);$("chq").append(b)});
 function leave(){
+ rkFila=false;
  desCancelaSrv();parar();local=false;drawOut=drawIn=false;
  const p=peer;peer=null;conn=null;net=false;room="";matchId=oppUid=oppElo=null;oppNome="";oppFoto="";oppAv="";oppPais="";inbox=[];wantMe=wantOpp=false;
  if(p)setTimeout(()=>p.destroy(),200);
@@ -1753,12 +1762,12 @@ function wire(c){
  });
 }
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:r&3|8).toString(16)});
-function begin(color,id,uid,v,nome,foto){
+function begin(color,id,uid,v,nome,foto,rkp){
  desafiando=false;desLimpa();
  clearInterval(tmBusca);clearTimeout(tmPareado);buscando=false;viaFila=false;local=false;$("cancelar").hidden=true;
- if(isHost){id=uuid();send({t:"start",color:-color,id,uid:user?user.id:null,v:V.id,nome:perfil?perfil.apelido:null,foto:minhaFoto||null})}
- else{const ant=V.id;setVar(VARS[v]?v:"br",false);if(db&&user&&V.id!==ant)carregarPerfil().then(()=>{if(net)render()})}
- const rk=true;/* todas as modalidades pontuam, cada uma com seu Elo */
+ if(isHost){ranked=rkp===undefined?(rkFila||rkSel):!!rkp;rkFila=false;id=uuid();send({t:"start",color:-color,id,uid:user?user.id:null,v:V.id,nome:perfil?perfil.apelido:null,foto:minhaFoto||null,rk:ranked?1:0})}
+ else{ranked=rkp!==0&&rkp!==false;const ant=V.id;setVar(VARS[v]?v:"br",false);if(db&&user&&V.id!==ant)carregarPerfil().then(()=>{if(net)render()})}
+ const rk=ranked;/* partidas valendo Elo contam em cada modalidade; amistosas não */
  matchId=rk?(id||null):null;oppUid=rk?(uid||null):null;oppElo=null;oppPais="";oppNome=String(nome||"").slice(0,20);oppFoto=okFoto(foto)?foto:"";
  if(db&&user&&oppUid&&matchId){
   db.rpc("iniciar_partida",{p_id:matchId,p_adv:oppUid,p_mod:V.id}).then(()=>{});
@@ -1773,7 +1782,7 @@ function receive(d){
  if(d.t==="ping")return;
  if(d.t==="flag"){if(net&&!over){clk[-me]=0;end("win","O tempo do adversário acabou.");render()}return}
  if(d.t==="hello"){if(isHost&&!net)begin(oc||(Math.random()<.5?1:-1),null,d.uid,null,d.nome,d.foto)}
- else if(d.t==="start")begin(d.color,d.id,d.uid,d.v,d.nome,d.foto);
+ else if(d.t==="start")begin(d.color,d.id,d.uid,d.v,d.nome,d.foto,d.rk);
  else if(d.t==="full"){leave();ost("Essa sala já está cheia.")}
  else if(d.t==="move"){if(typeof d.left==="number")d.path.left=d.left;inbox.push(d.path);pull()}
  else if(d.t==="resign"){if(!over){end("win","O adversário abandonou a partida.");render()}}
@@ -1796,7 +1805,7 @@ function rematch(){
 }
 function tryAgain(){
  if(!(wantMe&&wantOpp))return false;
- if(isHost)begin(-me,null,oppUid,null,oppNome,oppFoto);
+ if(isHost)begin(-me,null,oppUid,null,oppNome,oppFoto,ranked);
  return true;
 }
 /* ===== Partida rápida: o servidor junta dois jogadores de Elo parecido ===== */
@@ -1811,7 +1820,7 @@ function iniciarBusca(){
  if(!db||!user){ost("Entre na sua conta para buscar partidas.");return}
  const abc="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
  room=Array.from({length:5},()=>abc[Math.random()*abc.length|0]).join("");
- isHost=true;oc=0;orender();
+ isHost=true;oc=0;orender();rkFila=true;
  const p=newPeer(PRE+room);if(!p)return;
  buscando=true;esperando=false;$("cancelar").hidden=false;
  ost("Procurando adversário…");
@@ -1834,6 +1843,13 @@ async function tick(){
 }
 function orender(){document.querySelectorAll("#ocl button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c===oc))}
 document.querySelectorAll("#ocl button").forEach(b=>b.onclick=()=>{oc=+b.dataset.c;orender()});
+function rkRender(){
+ document.querySelectorAll(".rkseg button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.r==="1")===rkSel));
+ document.querySelectorAll(".rksub").forEach(e=>e.textContent=rkSel?"Vale Elo e ranking.":"Amistosa: não altera o Elo de ninguém e não entra no ranking.");
+}
+document.querySelectorAll(".rkseg button").forEach(b=>b.onclick=()=>{rkSel=b.dataset.r==="1";try{localStorage.setItem("damas-rk-v1",rkSel?"1":"0")}catch(e){}rkRender()});
+try{if(localStorage.getItem("damas-rk-v1")==="0")rkSel=false}catch(e){}
+rkRender();
 $("toonline").onclick=()=>{orender();show("online")};
 $("oback").onclick=()=>{leave();show("menu")};
 $("host").onclick=host;
@@ -2558,7 +2574,7 @@ async function desafiar(u,ap,mod){
   if(peer!==p)return;
   if(error){leave();ost(error.message);return}
   desafiando=true;$("cancelar").hidden=false;
-  ost("Desafio enviado para "+ap+" ("+V.nome+"). Aguardando a resposta…");
+  ost("Desafio enviado para "+ap+" ("+V.nome+(rkSel?"":", amistosa, sem Elo")+"). Aguardando a resposta…");
   tmDes=setInterval(async()=>{
    if(!desafiando||net)return;
    const{data}=await db.rpc("estado_desafio");
