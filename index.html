@@ -241,6 +241,8 @@ details p{margin:8px 0 0}
 .pfeb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:16px 10px;text-align:center;background:var(--bg);border:2px solid var(--actx);border-radius:18px}
 .pfeb span{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .pfeb b{font:800 48px/1.05 var(--fh);font-variant-numeric:tabular-nums}.pfeb small{font-size:12.5px;color:var(--mute)}
+.melo{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin:0 0 14px}.melo .sub{grid-column:1/-1;margin:0;text-align:center}.melo .sub:empty{display:none}
+.pfeb.mini{border-width:1.5px;border-color:var(--line2)}.pfeb.mini b{font-size:32px}
 .pfbar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line)}.pfbar i{display:block;height:100%}.pfbar .v{background:#3a9d5d}.pfbar .e{background:#8a8f98}.pfbar .d{background:#d0554f}.rk .jg{display:flex;align-items:center;gap:8px}.rk .jg img,.rk .jg i{width:28px;height:28px;flex:none;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.rk .jg i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}.rk .jg span,.rk .jg .lk{min-width:0;overflow-wrap:anywhere}
 #cancelar[hidden]{display:none}
 /* chat: emojis, mídia, gravação */
@@ -601,7 +603,11 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <section id="menu">
 <h1 id="mh1">Jogue damas brasileiras</h1>
 <p id="mdesc">Tabuleiro 8×8, captura obrigatória e dama que anda quantas casas quiser.</p>
-<p id="myelo"></p>
+<div class="melo" aria-label="Seu Elo">
+<div class="pfeb"><span>Elo online</span><b id="meloon">—</b><small id="melovd"></small></div>
+<div class="pfeb mini"><span>Computador</span><b id="melocpu">—</b><small id="melocvd"></small></div>
+<p class="sub" id="myelo"></p>
+</div>
 <div class="card">
 <div class="lb">Modalidade</div>
 <div class="chips" id="vch" role="group" aria-label="Modalidade"></div>
@@ -1219,8 +1225,23 @@ function markPending(){
  saveElo();
 }
 function showElo(){
- const c=cpuP(V.id),on=perfil?`Online (${V.nome.toLowerCase()}): ${perfil.elo} (${perfil.v}V ${perfil.e}E ${perfil.d}D)`:"Online: entre na conta para pontuar";
- $("myelo").textContent=`Seu Elo. ${on}. Computador${V.id==="br"?"":" ("+V.nome.toLowerCase()+")"}: ${c.r} (${c.w}V ${c.d}E ${c.l}D).`;
+ const c=cpuP(V.id),g=geralTot;
+ $("meloon").textContent=perfil?perfil.elo:"—";
+ $("melovd").textContent=perfil?perfil.v+"V "+perfil.e+"E "+perfil.d+"D · "+V.nome:"Entre na conta para pontuar online";
+ $("melocpu").textContent=c.r;$("melocvd").textContent=c.w+"V "+c.d+"E "+c.l+"D";
+ const t=g?g.v+g.e+g.d:0;
+ $("myelo").textContent=perfil&&g&&t?"Geral online: "+g.v+"V "+g.e+"E "+g.d+"D em "+t+(t===1?" partida":" partidas")+(g.best?" · melhor Elo "+g.best.elo+" ("+VARS[g.best.m].nome.toLowerCase()+")":""):"";
+}
+let geralTot=null,geralN=0,geralT=0;
+async function carregarGeral(){/* soma as 9 modalidades (no máx. a cada 8 s, exceto logo após uma partida) */
+ if(!db||!user){geralTot=null;showElo();return}
+ if(Date.now()-geralT<8000)return;
+ geralT=Date.now();const n=++geralN;
+ const rs=await Promise.all(ORDEM.map(m=>db.rpc("meu_perfil",{p_mod:m})));
+ if(n!==geralN)return;
+ const g={v:0,e:0,d:0,best:null};
+ rs.forEach((r,i)=>{const x=r.data&&r.data[0];if(!x)return;g.v+=x.v;g.e+=x.e;g.d+=x.d;if(x.v+x.e+x.d>0&&(!g.best||x.elo>g.best.elo))g.best={elo:x.elo,m:ORDEM[i]}});
+ geralTot=g;showElo();
 }
 function eloTxt(){
  if(local)return "";
@@ -1806,10 +1827,10 @@ let user=null;
 function cst(t){$("cst").textContent=t}
 let cpN=0;
 async function carregarPerfil(){
- if(!db||!user){perfil=null;histSrv=null;showElo();conta();fotoUI();setBadge($("toamigos"),0);return}
+ if(!db||!user){perfil=null;histSrv=null;geralTot=null;showElo();conta();fotoUI();setBadge($("toamigos"),0);return}
  const n=++cpN,{data}=await db.rpc("meu_perfil",{p_mod:V.id});
  if(n!==cpN)return;
- perfil=data&&data[0]||null;showElo();conta();fotoUI();
+ perfil=data&&data[0]||null;showElo();conta();fotoUI();carregarGeral();
  if(!$("menu").hidden)histMenu();
  if(perfil&&perfil.avatar)baixarAvatar(perfil.avatar);
  contaPedidos();
@@ -1861,7 +1882,7 @@ async function relatar(id,r){
 async function acompanhar(id){
  for(let i=0;i<10;i++){
   const{data}=await db.rpc("resultado_partida",{p_id:id}),x=data&&data[0];
-  if(x&&x.estado==="aplicada"){await carregarPerfil();if(matchId===id){delta=x.delta;if(x.delta_adv!=null){oppDelta=x.delta_adv;if(oppElo!=null)oppElo+=x.delta_adv}render()}return}
+  if(x&&x.estado==="aplicada"){geralT=0;await carregarPerfil();if(matchId===id){delta=x.delta;if(x.delta_adv!=null){oppDelta=x.delta_adv;if(oppElo!=null)oppElo+=x.delta_adv}render()}return}
   if(x&&x.estado==="disputada"){if(matchId===id){delta="disp";render()}return}
   await new Promise(r=>setTimeout(r,3000));
  }
