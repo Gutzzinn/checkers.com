@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://vjmdqkblkwvuinlacjul.supabase.co; connect-src 'self' https://vjmdqkblkwvuinlacjul.supabase.co https://0.peerjs.com wss://0.peerjs.com; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vjmdqkblkwvuinlacjul.supabase.co; media-src 'self' blob: https://vjmdqkblkwvuinlacjul.supabase.co; connect-src 'self' https://vjmdqkblkwvuinlacjul.supabase.co https://0.peerjs.com wss://0.peerjs.com; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>checkers.com – damas online</title>
 <meta name="claude:search" content="Site de damas online com nove modalidades: brasileiras, internacionais (10x10), inglesas, russas, italianas, turcas, canadenses (12x12), espanholas e pool. A pessoa joga contra o computador em três níveis de dificuldade, em dois no mesmo aparelho ou online. Parecido com chess.com, mas para damas.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -212,6 +212,17 @@ details p{margin:8px 0 0}
 .pfg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pfg div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}.pfg b{display:block;font:700 24px/1.1 var(--fh)}.pfg span{font-size:13px;color:var(--mute)}
 .pfbar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line)}.pfbar i{display:block;height:100%}.pfbar .v{background:#3a9d5d}.pfbar .e{background:#8a8f98}.pfbar .d{background:#d0554f}.rk .jg{display:flex;align-items:center;gap:8px}.rk .jg img,.rk .jg i{width:28px;height:28px;flex:none;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.rk .jg i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}.rk .jg span,.rk .jg .lk{min-width:0;overflow-wrap:anywhere}
 #cancelar[hidden]{display:none}
+/* chat: emojis, mídia, gravação */
+.msgt{display:flex;gap:6px;margin-top:8px;align-items:center}.msgt .chip{min-height:34px;padding:4px 12px;font-size:17px}.msgt .chip[hidden]{display:none}.msgt .chip.rec{border-color:var(--loss);color:var(--loss);font-size:14px;font-variant-numeric:tabular-nums}
+.chh .bt{display:flex;gap:6px}
+.emo{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:2px;max-height:168px;overflow-y:auto;margin-top:8px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);overscroll-behavior:contain}.emo[hidden]{display:none}
+.emo button{border:0;background:transparent;font-size:22px;line-height:1;padding:6px 0;border-radius:8px;cursor:pointer}.emo button:hover{background:var(--panel)}
+.msgs .m.mid{padding:4px}.msgs .m.mid>span{display:block;padding:2px 6px}.msgs .m.mid>small{padding:0 6px 2px}
+.msgs .mm{display:block;max-width:100%;border-radius:9px;background:var(--bg)}
+.msgs img.mm{max-height:260px;width:auto;cursor:zoom-in;object-fit:contain}.msgs img.mm:not([src]){width:160px;height:110px}
+.msgs video.mm{width:min(300px,64vw);max-height:300px}.msgs audio.mm{width:min(250px,64vw);height:40px}
+.msgs .mm.off{padding:10px 12px;font-size:13px;color:var(--mute);font-style:italic}
+#lb{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.88);cursor:zoom-out}#lb[hidden]{display:none}#lb img{max-width:96vw;max-height:92vh;object-fit:contain;border-radius:8px}
 
 .cfgc{max-width:440px!important;max-height:calc(100dvh - 32px);min-height:min(640px,calc(100dvh - 32px));overflow:auto}
 .cfgc h3{font-size:15px;margin:18px 0 10px;display:flex;justify-content:space-between;gap:8px}
@@ -290,6 +301,7 @@ html[data-co="0"] .co{display:none}
 #rpsum .dt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
 #rplog .mk{font-weight:800;margin-left:3px;font-size:12px}
 </style>
+<div id="lb" hidden role="dialog" aria-label="Imagem ampliada"><img alt=""></div>
 <script>
 const TKEY="damas-tema-v1",TBG0="#f6f3ee",TAC0="#1f6f4a";
 const TEMAS=[["Claro","#f6f3ee","#1f6f4a"],["Escuro","#0f0a07","#ff8a1f"],["Grafite","#16181b","#3b82f6"],["Noite","#0a1020","#8b5cf6"]];
@@ -588,6 +600,8 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="card">
 <button class="ghost" id="cvmais" type="button" hidden>Mensagens anteriores</button>
 <div class="msgs" id="cvlog" role="log" aria-label="Mensagens"></div>
+<div class="msgt"><button class="chip" id="cvemo" type="button" aria-label="Emojis" aria-expanded="false">😊</button><button class="chip" id="cvarq" type="button" aria-label="Enviar imagem, vídeo ou áudio" title="Imagem, vídeo ou áudio">📎</button><button class="chip" id="cvmic" type="button" aria-label="Gravar áudio" title="Gravar áudio">🎤</button><button class="chip" id="cvmicx" type="button" aria-label="Cancelar gravação" hidden>✕</button><input type="file" id="cvfile" accept="image/*,video/*,audio/*" multiple hidden></div>
+<div class="emo" id="cvemop" hidden></div>
 <div class="msgf"><input class="tx" id="cvin" maxlength="500" autocomplete="off" placeholder="Mensagem" aria-label="Mensagem"><button class="go" id="cvenv" type="button">Enviar</button></div>
 </div>
 <button class="ghost" id="cvback" type="button" style="margin-top:12px">Voltar</button>
@@ -657,8 +671,9 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <p id="st" aria-live="polite"></p>
 <div class="info" id="info"></div>
 <div class="chat" id="chat" hidden>
-<div class="chh"><b>Chat da partida</b><button class="chip" id="chmute" type="button" aria-pressed="false">Silenciar</button></div>
+<div class="chh"><b>Chat da partida</b><div class="bt"><button class="chip" id="chemo" type="button" aria-label="Emojis" aria-expanded="false">😊</button><button class="chip" id="chmute" type="button" aria-pressed="false">Silenciar</button></div></div>
 <div class="msgs" id="chlog" role="log" aria-label="Mensagens da partida"></div>
+<div class="emo" id="chemop" hidden></div>
 <div class="chq" id="chq"></div>
 <div class="msgf"><input class="tx" id="chin" maxlength="200" autocomplete="off" placeholder="Mensagem" aria-label="Mensagem para o adversário"><button class="go" id="chenv" type="button">Enviar</button></div>
 </div>
@@ -2000,24 +2015,62 @@ const cv={u:"",ap:"",ult:0,prim:0,pend:[],lidaAte:0,ids:new Set(),msgs:[],busy:f
 let nlMap={},pedN=0,nlTot=0,nlInit=false;
 function rotAm(){const n=user?pedN+nlTot:0;$("toamigos").textContent=n?"Amigos ("+n+")":"Amigos"}
 function diaTxt(t){const d=new Date(t),h=new Date(),i=new Date(h-864e5),k=x=>x.toDateString();return k(d)===k(h)?"Hoje":k(d)===k(i)?"Ontem":d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"})}
+const BK="chat-midia",MAXMB=20,cvEls=new Map(),urlCache=new Map();let cvK=0,gr=null;
+function cvMsgEl(m,est){
+ const el=document.createElement("div");el.className="m"+(m.minha?" eu":"");el.dataset.h=hhmm(m.criada);
+ if(m.tipo){el.classList.add("mid");el.append(midiaEl(m))}
+ if(m.texto){const s=document.createElement("span");s.textContent=m.texto;el.append(s)}
+ const t=document.createElement("small");t.textContent=el.dataset.h+(est?" · "+EST[est]:"");el.append(t);
+ return el;
+}
 function cvDesenha(modo){
- const box=$("cvlog"),h0=box.scrollHeight,t0=box.scrollTop,perto=h0-t0-box.clientHeight<60;
- box.textContent="";let dia="";
+ const box=$("cvlog"),h0=box.scrollHeight,t0=box.scrollTop,perto=h0-t0-box.clientHeight<60,want=[];let dia="";
  for(const m of cv.msgs){
   const dk=new Date(m.criada).toDateString();
-  if(dk!==dia){dia=dk;const d=document.createElement("div");d.className="dia";d.textContent=diaTxt(m.criada);box.append(d)}
-  box.append(msgEl(m.texto,m.minha,hhmm(m.criada),m.minha?(m.id<=cv.lidaAte?"lido":"env"):""));
+  if(dk!==dia){dia=dk;want.push({k:"d"+dk,make:()=>{const d=document.createElement("div");d.className="dia";d.textContent=diaTxt(m.criada);return d}})}
+  const est=m.minha?(m.id<=cv.lidaAte?"lido":"env"):"";
+  want.push({k:"m"+m.id,make:()=>cvMsgEl(m,est),upd:el=>setEst(el,est)});
  }
- for(const q of cv.pend){
-  const el=msgEl(q.texto,true,hhmm(q.criada),q.estado);
+ for(const q of cv.pend)want.push({k:"p"+q.k,make:()=>cvMsgEl(q,q.estado),upd:el=>{
+  setEst(el,q.estado);
   if(q.estado==="erro"){el.style.cursor="pointer";el.tabIndex=0;el.setAttribute("role","button");el.onclick=()=>cvReenviar(q)}
-  box.append(el);
+  else{el.style.cursor="";el.removeAttribute("tabindex");el.removeAttribute("role");el.onclick=null}
+ }});
+ if(!cv.msgs.length&&!cv.pend.length)want.push({k:"vazio",make:()=>{const d=document.createElement("div");d.className="sys";d.textContent="Nenhuma mensagem ainda. Diga oi!";return d}});
+ /* atualiza só o que mudou: assim vídeo/áudio tocando não são interrompidos */
+ const keep=new Set();let i=0;
+ for(const w of want){
+  let el=cvEls.get(w.k);
+  if(!el){el=w.make();cvEls.set(w.k,el)}
+  if(w.upd)w.upd(el);
+  keep.add(w.k);
+  if(box.children[i]!==el)box.insertBefore(el,box.children[i]||null);
+  i++;
  }
- if(!cv.msgs.length&&!cv.pend.length){const d=document.createElement("div");d.className="sys";d.textContent="Nenhuma mensagem ainda. Diga oi!";box.append(d)}
+ for(const[k,el]of cvEls)if(!keep.has(k)){el.remove();cvEls.delete(k)}
  if(modo==="fim"||perto)box.scrollTop=box.scrollHeight;
  else if(modo==="ant")box.scrollTop=t0+(box.scrollHeight-h0);
  else box.scrollTop=t0;
 }
+/* ----- mídia: URL assinada (o bucket é privado) ----- */
+async function cvUrl(p){
+ const c=urlCache.get(p);if(c&&c.exp>Date.now())return c.u;
+ const{data,error}=await db.storage.from(BK).createSignedUrl(p,10800);
+ if(error||!data)return null;
+ urlCache.set(p,{u:data.signedUrl,exp:Date.now()+9000e3});return data.signedUrl;
+}
+function midiaEl(m){
+ const tag=m.tipo==="imagem"?"img":m.tipo==="video"?"video":"audio",e=document.createElement(tag);e.className="mm";
+ if(tag==="img"){e.alt="Imagem enviada";e.decoding="async";e.onclick=()=>{if(e.src)abrirLb(e.src)}}
+ else{e.controls=true;e.preload="metadata";if(tag==="video")e.playsInline=true}
+ const poe=u=>{e.src=tag==="video"&&!u.startsWith("blob:")?u+"#t=0.001":u};
+ if(m.local)poe(m.local);
+ else cvUrl(m.midia).then(u=>{if(u)poe(u);else{const o=document.createElement("div");o.className="mm off";o.textContent="Arquivo indisponível";e.replaceWith(o)}});
+ return e;
+}
+function abrirLb(u){const l=$("lb");l.firstElementChild.src=u;l.hidden=false}
+$("lb").onclick=()=>{$("lb").hidden=true;$("lb").firstElementChild.removeAttribute("src")};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("lb").hidden)$("lb").click()});
 /* modo: "ini" (últimas 50), "novas" (depois da última recebida) ou "ant" (antes da mais antiga) */
 async function cvBuscar(modo){
  if(!db||!user||!cv.u||cv.busy)return;
@@ -2051,22 +2104,112 @@ function cvEnviar(){
  const inp=$("cvin"),t=limpaTxt(inp.value,500);
  if(!t||!db||!user||!cv.u)return;
  inp.value="";
- const q={texto:t,estado:"pend",criada:new Date().toISOString(),u:cv.u};
+ const q={k:++cvK,minha:true,texto:t,estado:"pend",criada:new Date().toISOString(),u:cv.u};
  cv.pend.push(q);cvDesenha("fim");cvMandar(q);inp.focus();
 }
 async function cvMandar(q){
  q.estado="pend";
- const{data,error}=await db.rpc("enviar_mensagem",{p_usuario:q.u,p_texto:q.texto});
+ if(q.arq&&!q.path){
+  const path=user.id+"/"+uuid()+"."+q.arq.ext;
+  const{error:e1}=await db.storage.from(BK).upload(path,q.arq.blob,{contentType:q.arq.mime,upsert:false});
+  if(!cv.pend.includes(q))return;/* trocou de conversa */
+  if(e1){q.estado="erro";$("cvst").textContent="Não foi possível enviar o arquivo: "+e1.message;cvDesenha("fim");return}
+  q.path=path;
+ }
+ const{data,error}=await db.rpc("enviar_mensagem",{p_usuario:q.u,p_texto:q.texto||null,p_midia:q.path||null,p_tipo:q.path?q.tipo:null});
  if(!cv.pend.includes(q))return;/* trocou de conversa */
  if(error){q.estado="erro";$("cvst").textContent=error.message;cvDesenha("fim");return}
  $("cvst").textContent="";cv.pend=cv.pend.filter(x=>x!==q);
+ if(q.path&&q.local)urlCache.set(q.path,{u:q.local,exp:Infinity});/* já temos o arquivo aqui: não precisa baixar de novo */
  const x=data&&data[0];
- if(x&&!cv.ids.has(x.id)){cv.ids.add(x.id);cv.msgs.push({id:x.id,minha:true,texto:q.texto,criada:x.criada});cv.msgs.sort((a,b)=>a.id-b.id)}
+ if(x&&!cv.ids.has(x.id)){cv.ids.add(x.id);cv.msgs.push({id:x.id,minha:true,texto:q.texto||null,criada:x.criada,midia:q.path||null,tipo:q.path?q.tipo:null});cv.msgs.sort((a,b)=>a.id-b.id)}
  cvDesenha("fim");cvBuscar("novas");
 }
+/* ----- preparar e enviar arquivos ----- */
+const EXTS={"image/jpeg":["jpg","imagem"],"image/png":["png","imagem"],"image/webp":["webp","imagem"],"image/gif":["gif","imagem"],
+ "video/mp4":["mp4","video"],"video/webm":["webm","video"],"video/quicktime":["mov","video"],
+ "audio/mpeg":["mp3","audio"],"audio/mp4":["m4a","audio"],"audio/x-m4a":["m4a","audio"],"audio/aac":["aac","audio"],"audio/ogg":["ogg","audio"],"audio/webm":["weba","audio"],"audio/wav":["wav","audio"]};
+const EXT2={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",mp4:"video/mp4",m4v:"video/mp4",webm:"video/webm",mov:"video/quicktime",mp3:"audio/mpeg",m4a:"audio/mp4",aac:"audio/aac",ogg:"audio/ogg",oga:"audio/ogg",wav:"audio/wav",weba:"audio/webm"};
+async function reduzImg(f){
+ const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height));
+ const c=document.createElement("canvas");c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));
+ const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();
+ return await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+}
+async function cvPreparar(f){
+ let mime=(f.type||"").split(";")[0].toLowerCase();
+ if(mime==="audio/x-wav"||mime==="audio/wave")mime="audio/wav";
+ if(!EXTS[mime]){const e=((f.name||"").match(/\.([a-z0-9]+)$/i)||[])[1];mime=EXT2[(e||"").toLowerCase()]||mime}
+ let info=EXTS[mime];
+ if(!info)throw"Formato não suportado. Use imagem (JPG, PNG, WebP, GIF), vídeo (MP4, WebM, MOV) ou áudio (MP3, M4A, OGG, WAV).";
+ let blob=f;
+ if(info[1]==="imagem"&&mime!=="image/gif"&&f.size>1e6){
+  try{const r=await reduzImg(f);if(r&&r.size<f.size){blob=r;mime="image/jpeg";info=EXTS[mime]}}catch(e){}
+ }
+ if(blob.size>MAXMB*1048576)throw"Arquivo grande demais (máximo "+MAXMB+" MB).";
+ if(!blob.size)throw"Arquivo vazio.";
+ return{blob,mime,ext:info[0],tipo:info[1]};
+}
+async function cvEnviarArq(f){
+ if(!db||!user||!cv.u||!f)return;
+ let p;try{p=await cvPreparar(f)}catch(e){$("cvst").textContent=String(e);return}
+ $("cvst").textContent="";
+ const inp=$("cvin"),t=limpaTxt(inp.value,500);inp.value="";/* o texto digitado vira legenda */
+ const q={k:++cvK,minha:true,texto:t||null,tipo:p.tipo,local:URL.createObjectURL(p.blob),arq:p,estado:"pend",criada:new Date().toISOString(),u:cv.u};
+ cv.pend.push(q);cvDesenha("fim");cvMandar(q);
+}
+$("cvarq").onclick=()=>$("cvfile").click();
+$("cvfile").onchange=async e=>{const fs=[...e.target.files].slice(0,5);e.target.value="";for(const f of fs)await cvEnviarArq(f)};
+/* ----- gravar áudio ----- */
+function micUI(on,seg){
+ const b=$("cvmic");$("cvmicx").hidden=!on;$("cvarq").disabled=$("cvemo").disabled=on;
+ b.classList.toggle("rec",on);b.textContent=on?"⏹ "+Math.floor(seg/60)+":"+String(seg%60).padStart(2,"0"):"🎤";
+ b.setAttribute("aria-label",on?"Parar e enviar áudio":"Gravar áudio");
+}
+async function gravar(){
+ if(gr){gr.stop();return}
+ if(!db||!user||!cv.u)return;
+ if(!navigator.mediaDevices||!window.MediaRecorder){$("cvst").textContent="Este navegador não permite gravar áudio.";return}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){$("cvst").textContent="Permita o uso do microfone para gravar.";return}
+ const mt=["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+ let rec;try{rec=new MediaRecorder(st,mt?{mimeType:mt}:{})}catch(e){st.getTracks().forEach(x=>x.stop());$("cvst").textContent="Não foi possível gravar áudio.";return}
+ const parts=[],t0=Date.now(),u0=cv.u;let cancel=false,tm=0;
+ gr={stop:()=>{if(rec.state!=="inactive")rec.stop()},cancel:()=>{cancel=true;if(rec.state!=="inactive")rec.stop()}};
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+ rec.onstop=()=>{
+  clearInterval(tm);st.getTracks().forEach(x=>x.stop());gr=null;micUI(false,0);
+  if(cancel||u0!==cv.u||!parts.length)return;
+  if(Date.now()-t0<800){$("cvst").textContent="Áudio muito curto.";return}
+  const type=(rec.mimeType||mt||"audio/webm").split(";")[0];
+  cvEnviarArq(new File([new Blob(parts,{type})],"audio",{type}));
+ };
+ rec.start();micUI(true,0);
+ tm=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);if(s>=180){gr&&gr.stop();return}micUI(true,s)},500);
+}
+$("cvmic").onclick=gravar;
+$("cvmicx").onclick=()=>{if(gr)gr.cancel()};
+/* ----- emojis (usado aqui e no chat da partida) ----- */
+const EMO="😀 😃 😄 😁 😆 😅 😂 🤣 🙂 😉 😊 😇 🥰 😍 🤩 😘 😋 😛 😜 🤪 😎 🤓 🥳 🤔 🤨 😐 😑 😶 🙄 😏 😬 😮 😯 😲 😳 🥺 😢 😭 😤 😠 😡 🤯 😱 😨 😰 😓 😴 🤤 😷 🤒 🤕 🤢 🥵 🥶 🤗 🤫 🤭 🫡 🫠 🙃 😈 💀 🤡 👻 👍 👎 👏 🙌 🙏 💪 👌 ✌️ 🤞 🤝 👋 🤙 👀 🫶 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 💯 🔥 ✨ ⭐ 🎉 🎊 🏆 🥇 🥈 🥉 🎯 🎮 ♟️ 👑 🍀 💥 ⚡ 🌟 🌈 ☀️ 🌙 🍕 🍔 🍺 ☕ 🎂 🐶 🐱 🦁 🐢 🚀 ⏳ ✅ ❌ ❓ ❗".split(" ");
+function emojiInit(btn,panel,input){
+ EMO.forEach(e=>{const b=document.createElement("button");b.type="button";b.textContent=e;b.setAttribute("aria-label",e);
+  b.onclick=()=>{
+   if(input.value.length+e.length>input.maxLength)return;
+   const a=input.selectionStart==null?input.value.length:input.selectionStart,z=input.selectionEnd==null?a:input.selectionEnd;
+   input.setRangeText(e,a,z,"end");input.focus();
+  };panel.append(b)});
+ const fecha=()=>{panel.hidden=true;btn.setAttribute("aria-expanded","false")};
+ btn.onclick=()=>{const abrir=panel.hidden;panel.hidden=!abrir;btn.setAttribute("aria-expanded",String(abrir))};
+ document.addEventListener("click",e=>{if(!panel.hidden&&!panel.contains(e.target)&&!btn.contains(e.target))fecha()});
+ input.addEventListener("keydown",e=>{if(e.key==="Escape")fecha()});
+}
+emojiInit($("cvemo"),$("cvemop"),$("cvin"));
+emojiInit($("chemo"),$("chemop"),$("chin"));
 function cvReenviar(q){if(q.estado==="erro"){cvDesenha("fim");cvMandar(q)}}
 function abrirConversa(u,ap,volta){
  if(!db||!user)return;
+ if(gr)gr.cancel();
+ for(const[k,c]of urlCache)if(c.exp===Infinity){URL.revokeObjectURL(c.u);urlCache.delete(k)}
+ cvEls.clear();$("cvemop").hidden=true;
  Object.assign(cv,{u,ap,volta,pend:[],lidaAte:0,errCarga:false,ult:0,prim:0,ids:new Set(),msgs:[],busy:false});
  $("cvnome").textContent=ap;$("cvuser").textContent="@"+u;$("cvlog").textContent="";$("cvmais").hidden=true;$("cvin").value="";$("cvst").textContent="Carregando…";
  show("conversa");
@@ -2076,7 +2219,7 @@ function abrirConversa(u,ap,volta){
 $("cvenv").onclick=cvEnviar;
 $("cvin").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();cvEnviar()}};
 $("cvmais").onclick=()=>cvBuscar("ant");
-$("cvback").onclick=()=>{const v=cv.volta;cv.u="";if(v)v();else amigos()};
+$("cvback").onclick=()=>{const v=cv.volta;if(gr)gr.cancel();cv.u="";if(v)v();else amigos()};
 /* mensagens não lidas: número no botão Amigos, na lista e um aviso quando chega mensagem nova */
 async function atualizaNL(){
  if(!db)return;
@@ -2550,6 +2693,7 @@ $("apok").onclick=async()=>{
  if(v.error){b.disabled=false;cst("Código inválido ou expirado. Nada foi apagado.");return}
  cst("Apagando a conta…");
  try{await db.storage.from("avatares").remove([user.id+"/avatar"])}catch(e){}
+ try{for(let n=0;n<20;n++){const{data:ls}=await db.storage.from(BK).list(user.id,{limit:100});if(!ls||!ls.length)break;await db.storage.from(BK).remove(ls.map(x=>user.id+"/"+x.name))}}catch(e){}
  const{error}=await db.rpc("apagar_conta");
  b.disabled=false;
  if(error){cst("Não foi possível apagar a conta: "+error.message);return}
