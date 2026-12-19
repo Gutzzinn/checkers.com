@@ -445,7 +445,12 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <button class="ghost" id="sair">Sair da conta</button>
 <hr class="sep">
 <div class="lb">Zona de perigo</div>
-<button class="ghost danger" id="apagarconta">Apagar minha conta</button></div>
+<button class="ghost danger" id="apagarconta">Apagar minha conta</button>
+<div id="apbox" hidden>
+<p class="sub">Para a sua segurança, enviamos um código para o seu e-mail. Digite-o abaixo para apagar PARA SEMPRE a conta, o Elo, a foto, as amizades e o histórico online. Não dá para desfazer.</p>
+<input class="tx" id="apcod" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Código recebido por e-mail">
+<button class="ghost danger" id="apok">Confirmar e apagar conta</button>
+<button class="ghost" id="apcan">Cancelar</button></div></div>
 </div>
 <button class="go" id="cclose">Fechar</button></div></div>
 <section id="menu">
@@ -1827,17 +1832,30 @@ $("entrar").onclick=()=>acessar(false);
 $("cadastrar").onclick=()=>acessar(true);
 $("sair").onclick=async()=>{await db.auth.signOut()};
 $("apagarconta").onclick=async()=>{
- if(!db||!user)return;
- const t=prompt("Isso apaga PARA SEMPRE a sua conta, o Elo, a foto, as amizades e o histórico online. Não dá para desfazer.\n\nDigite APAGAR para confirmar:");
- if(t===null)return;
- if(t.trim().toUpperCase()!=="APAGAR"){cst("Confirmação incorreta. Nada foi apagado.");return}
- const b=$("apagarconta");b.disabled=true;cst("Apagando a conta…");
+ if(!db||!user||!user.email)return;
+ const b=$("apagarconta");b.disabled=true;cst("Enviando o código para o seu e-mail…");
+ const{error}=await db.auth.signInWithOtp({email:user.email,options:{shouldCreateUser:false}});
+ b.disabled=false;
+ if(error){cst(error.status===429||/rate limit|seconds/i.test(error.message||"")?MUITAS:"Não foi possível enviar o código: "+error.message);return}
+ $("apcod").value="";$("apbox").hidden=false;b.hidden=true;
+ cst("Código enviado para "+user.email+". Olhe também o spam.");
+};
+$("apcan").onclick=()=>{$("apbox").hidden=true;$("apagarconta").hidden=false;$("apcod").value="";conta()};
+$("apok").onclick=async()=>{
+ if(!db||!user||!user.email)return;
+ const tok=$("apcod").value.replace(/\s/g,"");
+ if(!/^\d{6,10}$/.test(tok)){cst("Digite o código numérico que chegou no seu e-mail.");return}
+ const b=$("apok");b.disabled=true;cst("Verificando o código…");
+ const v=await db.auth.verifyOtp({email:user.email,token:tok,type:"email"});
+ if(v.error){b.disabled=false;cst("Código inválido ou expirado. Nada foi apagado.");return}
+ cst("Apagando a conta…");
  try{await db.storage.from("avatares").remove([user.id+"/avatar"])}catch(e){}
  const{error}=await db.rpc("apagar_conta");
  b.disabled=false;
  if(error){cst("Não foi possível apagar a conta: "+error.message);return}
  try{localStorage.removeItem(SVKEY)}catch(e){}
  histSrv=null;
+ $("apbox").hidden=true;$("apagarconta").hidden=false;$("apcod").value="";
  await db.auth.signOut();
  cst("Conta apagada.");
 };
