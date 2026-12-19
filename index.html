@@ -243,6 +243,8 @@ details p{margin:8px 0 0}
 .pfeb b{font:800 48px/1.05 var(--fh);font-variant-numeric:tabular-nums}.pfeb small{font-size:12.5px;color:var(--mute)}
 .melo{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin:0 0 14px}.melo .sub{grid-column:1/-1;margin:0;text-align:center}.melo .sub:empty{display:none}
 .pfeb.mini{border-width:1.5px;border-color:var(--line2)}.pfeb.mini b{font-size:32px}
+.flg{width:20px;height:15px;flex:none;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px var(--line);background:var(--bg)}.flg[hidden]{display:none}
+.pf .us{display:flex;align-items:center;gap:6px}.paisw{display:flex;align-items:center;gap:10px}.paisw .msel{flex:1;min-width:0}
 .pfbar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line)}.pfbar i{display:block;height:100%}.pfbar .v{background:#3a9d5d}.pfbar .e{background:#8a8f98}.pfbar .d{background:#d0554f}.rk .jg{display:flex;align-items:center;gap:8px}.rk .jg img,.rk .jg i{width:28px;height:28px;flex:none;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.rk .jg i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}.rk .jg span,.rk .jg .lk{min-width:0;overflow-wrap:anywhere}
 #cancelar[hidden]{display:none}
 /* chat: emojis, mídia, gravação */
@@ -581,6 +583,9 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="card" id="dentro" hidden>
 <button class="go out" id="meuperfil">Ver meu perfil</button>
 <hr class="sep">
+<div class="lb">País (uma bandeirinha ao lado do seu nome nas partidas)</div>
+<div class="paisw"><img class="flg" id="paisflg" alt="" hidden><select class="msel" id="pais" aria-label="País"></select></div>
+<hr class="sep">
 <div class="lb">Apelido (aparece no ranking; pode trocar 1 vez por dia)</div>
 <input class="tx" id="apel" maxlength="20" autocomplete="off">
 <button class="go" id="salvapel">Salvar apelido</button>
@@ -714,7 +719,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <p id="pfst" aria-live="polite"></p>
 <div class="chips" id="pfm" role="group" aria-label="Modalidade do perfil"></div>
 <div class="card pf" id="pfc" hidden>
-<div class="fto"><div class="av" id="pfav"><img id="pfimg" alt="" hidden><b id="pfin"></b></div><div class="fb"><div class="nm" id="pfnome"></div><div class="us" id="pfuser"></div></div></div>
+<div class="fto"><div class="av" id="pfav"><img id="pfimg" alt="" hidden><b id="pfin"></b></div><div class="fb"><div class="nm" id="pfnome"></div><div class="us"><img class="flg" id="pfflg" alt="" hidden><span id="pfuser"></span></div></div></div>
 <div class="pfe"><div class="pfeb"><span id="pfelol">Elo</span><b id="pfelo"></b><small id="pfelom"></small></div><div class="pfg"><div><b id="pfpos"></b><span>Posição</span></div><div><b id="pftot"></b><span>Partidas</span></div></div></div>
 <div class="pfg"><div><b id="pfv"></b><span>Vitórias</span></div><div><b id="pfe"></b><span>Empates</span></div><div><b id="pfd"></b><span>Derrotas</span></div></div>
 <div class="pfbar" id="pfbar" role="img" aria-label="Proporção de vitórias, empates e derrotas"><i class="v"></i><i class="e"></i><i class="d"></i></div>
@@ -737,9 +742,9 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <main id="game" hidden>
 <div id="bcol">
 <div id="elp" aria-hidden="true"></div>
-<div class="pbar" id="pt"><div class="av" id="ptv"><img id="ptf" alt="" hidden><div class="pc" id="pta"></div></div><div class="pi"><div class="pn"><b id="ptn"></b><span class="pe" id="pte"></span></div><div class="ps" id="pts"></div></div><div class="pcap" id="ptc"></div><div class="pclk" id="ptk" hidden>5:00</div></div>
+<div class="pbar" id="pt"><div class="av" id="ptv"><img id="ptf" alt="" hidden><div class="pc" id="pta"></div></div><div class="pi"><div class="pn"><b id="ptn"></b><img class="flg" id="ptg" alt="" hidden><span class="pe" id="pte"></span></div><div class="ps" id="pts"></div></div><div class="pcap" id="ptc"></div><div class="pclk" id="ptk" hidden>5:00</div></div>
 <div id="board" role="grid" aria-label="Tabuleiro de damas"></div>
-<div class="pbar" id="pb"><div class="av" id="pbv"><img id="pbf" alt="" hidden><div class="pc" id="pba"></div></div><div class="pi"><div class="pn"><b id="pbn"></b><span class="pe" id="pbe"></span></div><div class="ps" id="pbs"></div></div><div class="pcap" id="pbc"></div><div class="pclk" id="pbk" hidden>5:00</div></div>
+<div class="pbar" id="pb"><div class="av" id="pbv"><img id="pbf" alt="" hidden><div class="pc" id="pba"></div></div><div class="pi"><div class="pn"><b id="pbn"></b><img class="flg" id="pbg" alt="" hidden><span class="pe" id="pbe"></span></div><div class="ps" id="pbs"></div></div><div class="pcap" id="pbc"></div><div class="pclk" id="pbk" hidden>5:00</div></div>
 </div>
 <div class="ov" id="res" hidden role="dialog" aria-modal="true" aria-labelledby="rt"><div class="rc"><div class="ic" id="ic"></div><div class="rt" id="rt"></div><p id="rs"></p><button class="go" id="rnew">Nova partida</button><button class="ghost" id="rmain">Menu principal</button><button class="ghost" id="rpgn">Copiar PGN</button><button class="ghost" id="ranal">Analisar partida</button><button class="ghost danger" id="rrep" hidden>⚑ Denunciar adversário</button><button class="ghost" id="rview">Ver tabuleiro</button></div></div>
 <aside>
@@ -1191,7 +1196,7 @@ function sfx(k){
 /* ===== Elo: um para partidas online e outro contra o computador ===== */
 const KEY="damas-elo-v3",BOT={1:200,3:600,5:1000};
 const novo=()=>({r:400,n:0,w:0,l:0,d:0});
-let elo={cpu:novo(),cv:{},pend:null,pendOn:null},counted=false,delta=null,oppDelta=null,oppElo=null,oppNome="",oppFoto="",oppAv="",oppUid=null,matchId=null,perfil=null;
+let elo={cpu:novo(),cv:{},pend:null,pendOn:null},counted=false,delta=null,oppDelta=null,oppElo=null,oppNome="",oppFoto="",oppAv="",oppPais="",oppUid=null,matchId=null,perfil=null;
 function loadElo(){try{Object.assign(elo,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}}
 function saveElo(){try{localStorage.setItem(KEY,JSON.stringify(elo))}catch(e){}}
 const cpuP=v=>v==="br"?elo.cpu:(elo.cv[v]||(elo.cv[v]=novo()));
@@ -1372,7 +1377,30 @@ function lerFoto(file){
  };
  fr.readAsDataURL(file);
 }
-function barra(p,cor,nome,elo,sub,caps,foto,dl,fd){
+const PAISES="AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW".split(" ");
+let _dn=null;try{_dn=new Intl.DisplayNames(["pt-BR"],{type:"region"})}catch(e){}
+const paisNome=c=>{try{return(_dn&&_dn.of(c))||c}catch(e){return c}};
+const paisUrl=c=>typeof c==="string"&&/^[A-Z]{2}$/.test(c)?"https://flagcdn.com/w40/"+c.toLowerCase()+".png":"";
+function paisImg(el,c){/* mostra a bandeira em <img class="flg">; some se não houver país ou a imagem não carregar */
+ if(!el)return;const u=paisUrl(c);
+ if(!u){el.hidden=true;el.removeAttribute("src");return}
+ el.onerror=()=>{el.hidden=true};
+ if(el.getAttribute("src")!==u)el.src=u;
+ el.alt=el.title=paisNome(c);el.hidden=false;
+}
+function paisInit(){
+ const sel=$("pais");if(!sel||sel.options.length)return;
+ const o0=document.createElement("option");o0.value="";o0.textContent="Não mostrar";sel.appendChild(o0);
+ PAISES.map(c=>({c,n:paisNome(c)})).sort((a,b)=>a.c==="BR"?-1:b.c==="BR"?1:a.n.localeCompare(b.n,"pt-BR")).forEach(x=>{const o=document.createElement("option");o.value=x.c;o.textContent=x.n;sel.appendChild(o)});
+}
+function paisSync(){
+ const sel=$("pais");if(!sel)return;paisInit();
+ const c=perfil&&perfil.pais||"";
+ if(document.activeElement!==sel)sel.value=c;
+ paisImg($("paisflg"),c);
+}
+function barra(p,cor,nome,elo,sub,caps,foto,dl,fd,pais){
+ paisImg($(p+"g"),pais);
  $(p+"a").className="pc "+(cor===1?"w":"b");
  const im=$(p+"f"),ok=okImg(foto);im.hidden=!ok;if(ok&&im.getAttribute("src")!==foto)im.src=foto;$(p+"v").classList.toggle("ph",ok);
  $(p+"n").textContent=nome;const pe=$(p+"e");pe.textContent=elo==null?"":elo;
@@ -1399,8 +1427,8 @@ function barras(){
  const eu=rk?(net?(perfil?perfil.elo:null):cpuP(V.id).r):null;
  const adv=net?(oppNome||"Adversário"):"Computador";
  const ea=rk?(net?oppElo:BOT[level]):null;
- barra("pt",cima,adv,ea,cn(cima)+(net?"":" · nível "+nv.toLowerCase()),cb,net?(oppFoto||oppAv):"",net?oppDelta:null);
- barra("pb",baixo,meu,eu,cn(baixo),cw,minhaImg(),delta);
+ barra("pt",cima,adv,ea,cn(cima)+(net?"":" · nível "+nv.toLowerCase()),cb,net?(oppFoto||oppAv):"",net?oppDelta:null,undefined,net?oppPais:"");
+ barra("pb",baixo,meu,eu,cn(baixo),cw,minhaImg(),delta,undefined,user&&perfil?perfil.pais:"");
 }
 function render(){
  const el=document.getElementById("board"),N=V.n;el.innerHTML="";
@@ -1666,7 +1694,7 @@ $("chmute").onclick=()=>{chMudo=!chMudo;$("chmute").setAttribute("aria-pressed",
 ["Boa jogada!","Boa partida!","Boa sorte!","Obrigado!"].forEach(t=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=t;b.onclick=()=>chatEnviar(t);$("chq").append(b)});
 function leave(){
  desCancelaSrv();parar();local=false;drawOut=drawIn=false;
- const p=peer;peer=null;conn=null;net=false;room="";matchId=oppUid=oppElo=null;oppNome="";oppFoto="";oppAv="";inbox=[];wantMe=wantOpp=false;
+ const p=peer;peer=null;conn=null;net=false;room="";matchId=oppUid=oppElo=null;oppNome="";oppFoto="";oppAv="";oppPais="";inbox=[];wantMe=wantOpp=false;
  if(p)setTimeout(()=>p.destroy(),200);
  chatReset();chatUI();
  $("room").hidden=true;$("host").disabled=$("join").disabled=false;ovar();ost("");
@@ -1731,10 +1759,10 @@ function begin(color,id,uid,v,nome,foto){
  if(isHost){id=uuid();send({t:"start",color:-color,id,uid:user?user.id:null,v:V.id,nome:perfil?perfil.apelido:null,foto:minhaFoto||null})}
  else{const ant=V.id;setVar(VARS[v]?v:"br",false);if(db&&user&&V.id!==ant)carregarPerfil().then(()=>{if(net)render()})}
  const rk=true;/* todas as modalidades pontuam, cada uma com seu Elo */
- matchId=rk?(id||null):null;oppUid=rk?(uid||null):null;oppElo=null;oppNome=String(nome||"").slice(0,20);oppFoto=okFoto(foto)?foto:"";
+ matchId=rk?(id||null):null;oppUid=rk?(uid||null):null;oppElo=null;oppPais="";oppNome=String(nome||"").slice(0,20);oppFoto=okFoto(foto)?foto:"";
  if(db&&user&&oppUid&&matchId){
   db.rpc("iniciar_partida",{p_id:matchId,p_adv:oppUid,p_mod:V.id}).then(()=>{});
-  db.rpc("ver_jogador",{p_id:oppUid,p_mod:V.id}).then(({data})=>{if(data&&data[0]&&matchId===id){oppElo=data[0].elo;if(data[0].apelido)oppNome=data[0].apelido;oppAv=avUrl(data[0].avatar);render()}});
+  db.rpc("ver_jogador",{p_id:oppUid,p_mod:V.id}).then(({data})=>{if(data&&data[0]&&matchId===id){oppElo=data[0].elo;if(data[0].apelido)oppNome=data[0].apelido;oppAv=avUrl(data[0].avatar);oppPais=/^[A-Z]{2}$/.test(data[0].pais||"")?data[0].pais:"";render()}});
  }
  net=true;me=color;inbox=[];wantMe=wantOpp=false;
  chatUI();
@@ -1871,7 +1899,7 @@ async function removerAvatar(){
 }
 function conta(){
  $("fora").hidden=!!user;$("dentro").hidden=!user;
- contaBtn();
+ contaBtn();paisSync();
  cst(!db?SEM:recup&&user?"Defina a sua nova senha abaixo, no campo “Trocar senha”.":user?"Você entrou"+(perfil?" como "+perfil.apelido+" (@"+perfil.usuario+")":"")+".":"");
  if(perfil&&document.activeElement!==$("apel"))$("apel").value=perfil.apelido;
 }
@@ -2011,7 +2039,7 @@ async function abrirPerfil(u,de,mod){
  const tot=p.v+p.e+p.d,img=$("pfimg"),u2=p.eu?(minhaImg()||avUrl(p.avatar)):avUrl(p.avatar);
  img.hidden=!u2;if(u2)img.src=u2;else img.removeAttribute("src");
  $("pfin").textContent=u2?"":(p.apelido||"?").charAt(0).toUpperCase();
- $("pfnome").textContent=p.apelido;$("pfuser").textContent="@"+p.usuario+(p.eu?" · você":"");
+ paisImg($("pfflg"),p.pais);$("pfnome").textContent=p.apelido;$("pfuser").textContent="@"+p.usuario+(p.eu?" · você":"");
  $("pfelo").textContent=p.elo==null?"—":p.elo;$("pfelol").textContent=geral?"Melhor Elo":"Elo";$("pfelom").textContent=geral?(best?VARS[best.m].nome:"Ainda sem partidas online"):VARS[pfMod].nome;$("pfpos").textContent=p.pos?"#"+p.pos:"—";$("pftot").textContent=tot;
  $("pfv").textContent=p.v;$("pfe").textContent=p.e;$("pfd").textContent=p.d;
  const b=$("pfbar").children;
@@ -3005,6 +3033,12 @@ $("trocasenha").onclick=async()=>{
  const{error}=await db.auth.updateUser({password:novaSenha});
  if(error){cst(error.code==="weak_password"?FRACA:error.code==="same_password"?"A nova senha precisa ser diferente da atual.":error.status===429?MUITAS:"Não foi possível trocar a senha. Entre de novo e tente outra vez.");return}
  $("nsenha").value="";recup=false;cst("Senha alterada com sucesso.");
+};
+$("pais").onchange=async()=>{
+ if(!db||!user)return;
+ const v=$("pais").value,{error}=await db.rpc("definir_pais",{p_pais:v||null});
+ if(error){cst("Não foi possível salvar o país.");paisSync();return}
+ await carregarPerfil();cst(v?"País salvo.":"País removido.");
 };
 $("salvapel").onclick=async()=>{
  const{error}=await db.rpc("trocar_apelido",{p_novo:$("apel").value});
