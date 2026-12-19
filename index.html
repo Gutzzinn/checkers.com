@@ -315,6 +315,8 @@ html[data-co="0"] .co{display:none}
 #pv .pc{font-size:14px}
 .tabs{margin:14px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.msel{width:100%;box-sizing:border-box;min-height:46px;padding:.65rem 2.5rem .65rem .9rem;border:1.5px solid var(--line2);border-radius:12px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f98' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/18px;color:inherit;font:inherit;font-weight:600;-webkit-appearance:none;appearance:none;cursor:pointer;text-overflow:ellipsis}
+.msel:hover{border-color:var(--actx)}.msel:focus-visible{outline:2px solid var(--actx);outline-offset:2px}.msel option{background:var(--panel);color:var(--ink);font-weight:400}
 .chip{padding:8px 14px;min-height:38px;border:1px solid var(--line2);background:transparent;color:var(--ink);border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
 .chip:hover{border-color:var(--actx)}
 .chip[aria-pressed="true"]{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
@@ -1525,8 +1527,13 @@ function ovar(){
  $("qsub").textContent="Adversário de nível parecido com o seu. Vale Elo e ranking de "+V.nome.toLowerCase()+".";
  $("odesc").textContent="Modalidade: "+V.tit+". Ache um adversário parecido com você ou jogue com um amigo por código.";
 }
+function modSelect(box,rotulo,pick){
+ const sel=document.createElement("select");sel.className="msel";sel.setAttribute("aria-label",rotulo);
+ ORDEM.forEach(id=>{const o=document.createElement("option");o.value=id;o.textContent=VARS[id].nome;sel.appendChild(o)});
+ sel.onchange=()=>pick(sel.value);box.appendChild(sel);return sel;
+}
 function mvar(){
- $("vch").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===V.id));
+ {const sel=$("vch").querySelector("select");if(sel)sel.value=V.id}
  $("mh1").textContent="Jogue "+V.tit.toLowerCase();
  $("mdesc").textContent=V.desc;
  $("hsub").textContent=V.tit+" online";
@@ -1540,7 +1547,7 @@ function setVar(id,salvar){
  if(salvar&&typeof db!=="undefined"&&db&&user)carregarPerfil();
 }
 function iniciaVar(){
- ORDEM.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=VARS[id].nome;b.dataset.v=id;b.onclick=()=>setVar(id,true);$("vch").appendChild(b)});
+ modSelect($("vch"),"Modalidade",id=>setVar(id,true));
  let sv=null;try{sv=localStorage.getItem("damas-var-v1")}catch(e){}
  setVar(VARS[sv]?sv:"br",false);
 }
@@ -1946,8 +1953,8 @@ async function ranking(){
 let pfDe="rank",pfN=0,rkMod="br",pfMod="br",pfUser="";
 function modChips(){
  for(const [box,get,pick] of [[$("rkm"),()=>rkMod,id=>{rkMod=id;ranking()}],[$("pfm"),()=>pfMod,id=>abrirPerfil(pfUser,pfDe,id)]]){
-  if(!box.children.length)ORDEM.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=VARS[id].nome;b.dataset.v=id;b.onclick=()=>pick(id);box.appendChild(b)});
-  box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===get()));
+  if(!box.children.length)modSelect(box,box.getAttribute("aria-label"),pick);
+  box.querySelector("select").value=get();
  }
 }
 async function abrirPerfil(u,de,mod){
