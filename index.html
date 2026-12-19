@@ -222,6 +222,11 @@ details p{margin:8px 0 0}
 .msgs img.mm{max-height:260px;width:auto;cursor:zoom-in;object-fit:contain}.msgs img.mm:not([src]){width:160px;height:110px}
 .msgs video.mm{width:min(300px,64vw);max-height:300px}.msgs audio.mm{width:min(250px,64vw);height:40px}
 .msgs .mm.off{padding:10px 12px;font-size:13px;color:var(--mute);font-style:italic}
+/* apagar mensagem */
+.msgs .m.dl{position:relative;max-width:76%}
+.msgs .xb{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:6px;padding:2px 7px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--mute);font:inherit;font-size:12px;line-height:1.4;cursor:pointer;opacity:.55;white-space:nowrap}
+.msgs .xb:hover,.msgs .xb:focus-visible,.msgs .xb.sim{opacity:1}.msgs .xb.sim{color:var(--loss);border-color:var(--loss)}
+.msgs .m.apg,.msgs .m.eu.apg{background:transparent;color:var(--mute);border:1px dashed var(--line);font-style:italic}
 #lb{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.88);cursor:zoom-out}#lb[hidden]{display:none}#lb img{max-width:96vw;max-height:92vh;object-fit:contain;border-radius:8px}
 
 .cfgc{max-width:440px!important;max-height:calc(100dvh - 32px);min-height:min(640px,calc(100dvh - 32px));overflow:auto}
@@ -2018,10 +2023,42 @@ function diaTxt(t){const d=new Date(t),h=new Date(),i=new Date(h-864e5),k=x=>x.t
 const BK="chat-midia",MAXMB=20,cvEls=new Map(),urlCache=new Map();let cvK=0,gr=null;
 function cvMsgEl(m,est){
  const el=document.createElement("div");el.className="m"+(m.minha?" eu":"");el.dataset.h=hhmm(m.criada);
+ if(m.apagada){
+  el.classList.add("apg");const s=document.createElement("span");s.textContent="🚫 Mensagem apagada";
+  const t=document.createElement("small");t.textContent=el.dataset.h;el.append(s,t);return el;
+ }
  if(m.tipo){el.classList.add("mid");el.append(midiaEl(m))}
  if(m.texto){const s=document.createElement("span");s.textContent=m.texto;el.append(s)}
  const t=document.createElement("small");t.textContent=el.dataset.h+(est?" · "+EST[est]:"");el.append(t);
+ if(m.minha&&m.id){/* apagar: dois toques (o primeiro pede confirmação) */
+  el.classList.add("dl");
+  const b=document.createElement("button");b.type="button";b.className="xb";b.textContent="🗑";b.title="Apagar mensagem";b.setAttribute("aria-label","Apagar mensagem");
+  let tm=0;
+  b.onclick=()=>{
+   if(!b.dataset.c){b.dataset.c="1";b.textContent="Apagar?";b.classList.add("sim");tm=setTimeout(()=>{delete b.dataset.c;b.textContent="🗑";b.classList.remove("sim")},4000)}
+   else{clearTimeout(tm);b.disabled=true;cvApagar(m)}
+  };
+  el.append(b);
+ }
  return el;
+}
+async function cvApagar(m){
+ const u=cv.u,{data,error}=await db.rpc("apagar_mensagem",{p_id:m.id});
+ if(u!==cv.u)return;
+ if(error){$("cvst").textContent=error.message;cvDesenha("");return}
+ if(data){const c=urlCache.get(data);if(c&&c.exp===Infinity)URL.revokeObjectURL(c.u);urlCache.delete(data);db.storage.from(BK).remove([data]).catch(()=>{})}
+ m.apagada=true;m.texto=null;m.midia=null;m.tipo=null;cvDesenha("");
+}
+/* descobre mensagens que o amigo apagou enquanto a conversa está aberta */
+async function cvSync(){
+ if(!db||!user||!cv.u||$("conversa").hidden)return;
+ const u=cv.u,ids=cv.msgs.filter(m=>!m.apagada&&m.id).slice(-100).map(m=>m.id);
+ if(!ids.length)return;
+ const{data,error}=await db.rpc("mensagens_apagadas",{p_usuario:u,p_ids:ids});
+ if(error||u!==cv.u||!data||!data.length)return;
+ const set=new Set(data.map(r=>r.id));let mudou=false;
+ for(const m of cv.msgs)if(set.has(m.id)&&!m.apagada){m.apagada=true;m.texto=null;m.midia=null;m.tipo=null;mudou=true}
+ if(mudou)cvDesenha("");
 }
 function cvDesenha(modo){
  const box=$("cvlog"),h0=box.scrollHeight,t0=box.scrollTop,perto=h0-t0-box.clientHeight<60,want=[];let dia="";
@@ -2029,7 +2066,7 @@ function cvDesenha(modo){
   const dk=new Date(m.criada).toDateString();
   if(dk!==dia){dia=dk;want.push({k:"d"+dk,make:()=>{const d=document.createElement("div");d.className="dia";d.textContent=diaTxt(m.criada);return d}})}
   const est=m.minha?(m.id<=cv.lidaAte?"lido":"env"):"";
-  want.push({k:"m"+m.id,make:()=>cvMsgEl(m,est),upd:el=>setEst(el,est)});
+  want.push({k:"m"+m.id+(m.apagada?"x":""),make:()=>cvMsgEl(m,est),upd:el=>setEst(el,est)});
  }
  for(const q of cv.pend)want.push({k:"p"+q.k,make:()=>cvMsgEl(q,q.estado),upd:el=>{
   setEst(el,q.estado);
@@ -2240,7 +2277,7 @@ async function atualizaNL(){
  if(mudou&&!$("amigos").hidden)amigos(true);
  if(avisar&&$("game").hidden)toast("💬 Nova mensagem de "+avisar.apelido,()=>abrirConversa(avisar.usuario,avisar.apelido,()=>amigos()));
 }
-setInterval(()=>{if(db&&user&&!document.hidden&&!$("conversa").hidden)cvBuscar("novas")},3000);
+setInterval(()=>{if(db&&user&&!document.hidden&&!$("conversa").hidden){cvBuscar("novas");cvSync()}},3000);
 setInterval(atualizaNL,10000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualizaNL()});
 function abrirConta(){
