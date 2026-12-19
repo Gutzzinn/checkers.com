@@ -360,6 +360,45 @@ html[data-co="0"] .co{display:none}
 #rpsum .z{opacity:.4}
 #rpsum .dt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
 #rplog .mk{font-weight:800;margin-left:3px;font-size:12px}
+
+/* ===== mensagens: visual novo ===== */
+.msgs{gap:6px;padding:10px}
+.msgs .m{position:relative;max-width:82%;padding:7px 12px 6px;border:0;border-radius:16px 16px 16px 5px;background:color-mix(in srgb,var(--ink) 10%,var(--panel));color:var(--ink);box-shadow:0 1px 1px rgba(0,0,0,.16);line-height:1.38}
+.msgs .m.eu{border-radius:16px 16px 5px 16px;background:var(--acc);color:var(--on)}
+.msgs .m small{display:block;margin-top:2px;font-size:10.5px;opacity:.65;text-align:right;white-space:nowrap}
+.msgs .dia,.msgs .sys{align-self:center;margin:8px 0 4px;padding:2px 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);font-size:11.5px}
+.msgs .sys{background:none}
+.msgs .m.apg,.msgs .m.eu.apg{box-shadow:none}
+.msgs .m.mid{padding:3px}
+.msgs .m.mid>span{display:block;padding:5px 9px 1px}.msgs .m.mid>small{padding:0 8px 3px}
+.msgs .m.mida{padding:7px 12px 5px}.msgs .m.mida>small{padding:0}
+.msgs .mm{display:block;max-width:100%;border-radius:13px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.msgs img.mm{width:auto;height:auto;min-width:80px;max-width:min(240px,62vw);max-height:280px;object-fit:cover;cursor:zoom-in}
+.msgs img.mm:not([src]){width:200px;height:140px;animation:mpulse 1.2s ease-in-out infinite}
+@keyframes mpulse{50%{opacity:.45}}
+.msgs video.mm{width:min(260px,62vw);max-height:300px;background:#000}
+.msgs .mm.off{padding:10px 12px;font-size:13px;color:var(--mute);font-style:italic}
+.msgs .m.sotm>small{position:absolute;right:9px;bottom:8px;margin:0;padding:1px 7px;border-radius:9px;background:rgba(0,0,0,.55);color:#fff;opacity:1;font-size:10.5px}
+/* áudio: player próprio */
+.aud{display:flex;align-items:center;gap:10px;width:min(230px,60vw)}
+.aud button{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--acc);color:var(--on);cursor:pointer}
+.msgs .m.eu .aud button{background:var(--on);color:var(--acc)}
+.aud button svg{width:16px;height:16px;fill:currentColor}
+.aud input{flex:1;min-width:0;height:18px;margin:0;padding:0;background:transparent;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;--p:0%}
+.aud input:disabled{cursor:default;opacity:.6}
+.aud input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,currentColor var(--p),color-mix(in srgb,currentColor 28%,transparent) var(--p))}
+.aud input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border:0;border-radius:50%;background:currentColor}
+.aud input::-moz-range-track{height:4px;border-radius:2px;background:color-mix(in srgb,currentColor 28%,transparent)}
+.aud input::-moz-range-progress{height:4px;border-radius:2px;background:currentColor}
+.aud input::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:currentColor}
+.aud time{flex:none;min-width:32px;font-size:12px;font-variant-numeric:tabular-nums;text-align:right;opacity:.8}
+/* ações da mensagem: só aparecem ao passar o mouse (no toque ficam discretas) */
+.msgs .xg{margin:0;padding-left:6px;opacity:0;transition:opacity .15s}
+.msgs .xg.eu{margin:0;padding:0 6px 0 0}
+.msgs .m:hover .xg,.msgs .m:focus-within .xg{opacity:1}
+@media (hover:none){.msgs .xg{opacity:.7}}
+.msgs .xg .xb{opacity:1;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.msgf .tx{border-radius:999px;padding-left:1rem}.msgf .go{border-radius:999px}
 </style>
 <div class="ov" id="dn" hidden role="dialog" aria-modal="true" aria-labelledby="dnt"><div class="dnc"><h3 id="dnt">Denunciar</h3><p class="mut" id="dnsub"></p><div class="dncat" id="dncat" role="radiogroup" aria-label="Motivo da denúncia"></div><textarea id="dnd" maxlength="300" placeholder="Detalhes (opcional, até 300 caracteres)" aria-label="Detalhes da denúncia"></textarea><div class="dnb"><button class="ghost" id="dnx" type="button">Cancelar</button><button class="go" id="dnok" type="button" disabled>Enviar denúncia</button></div><p id="dnst" role="status"></p></div></div>
 <div class="ov" id="dl" hidden role="dialog" aria-modal="true" aria-labelledby="dlt"><div class="dnc"><h3 id="dlt">Apagar mensagem</h3><p class="mut" id="dlsub"></p><div class="dlb"><button class="ghost" id="dlmim" type="button">Apagar para mim</button><button class="ghost dng" id="dltod" type="button">Apagar para todos</button><button class="ghost" id="dlx" type="button">Cancelar</button></div><p class="nota" id="dlnota" hidden></p></div></div>
@@ -2254,7 +2293,7 @@ function cvMsgEl(m,est){
   el.classList.add("apg");const s=document.createElement("span");s.textContent="🚫 Mensagem apagada";
   const t=document.createElement("small");t.textContent=el.dataset.h;el.append(s,t);return el;
  }
- if(m.tipo){el.classList.add("mid");el.append(midiaEl(m))}
+ if(m.tipo){el.classList.add("mid");if(m.tipo==="audio")el.classList.add("mida");else if(!m.texto)el.classList.add("sotm");el.append(midiaEl(m))}
  if(m.texto){const s=document.createElement("span");s.textContent=m.texto;el.append(s)}
  const t=document.createElement("small");t.textContent=el.dataset.h+(est?" · "+EST[est]:"");el.append(t);
  if(m.id){/* ações: apagar (para mim / para todos) e, nas recebidas, denunciar */
@@ -2355,14 +2394,50 @@ async function cvUrl(p){
  if(error||!data)return null;
  urlCache.set(p,{u:data.signedUrl,exp:Date.now()+9000e3});return data.signedUrl;
 }
+function audioPlayer(){
+ /* player de áudio próprio: botão, barra de progresso e tempo (o <audio> nativo fica escondido) */
+ const w=document.createElement("div"),a=document.createElement("audio");w.className="aud";
+ a.preload="metadata";
+ const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+ const b=document.createElement("button");b.type="button";b.innerHTML=PLAY;b.setAttribute("aria-label","Reproduzir áudio");
+ const r=document.createElement("input");r.type="range";r.min=0;r.max=1000;r.value=0;r.disabled=true;r.setAttribute("aria-label","Posição do áudio");
+ const t=document.createElement("time");t.textContent="0:00";
+ const fmt=x=>{x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")};
+ const dur=()=>isFinite(a.duration)&&a.duration>0?a.duration:0;
+ const draw=()=>{const d=dur();r.value=d?Math.round(a.currentTime/d*1000):0;r.style.setProperty("--p",r.value/10+"%");t.textContent=fmt(a.paused&&!a.currentTime?d:a.currentTime)};
+ a.addEventListener("loadedmetadata",()=>{
+  if(a.duration===Infinity){/* gravações do navegador não trazem a duração: força o cálculo */
+   const fix=()=>{a.removeEventListener("timeupdate",fix);a.currentTime=0;draw()};
+   a.addEventListener("timeupdate",fix);a.currentTime=1e101;
+  }
+  r.disabled=false;draw();
+ });
+ a.addEventListener("durationchange",()=>{if(dur()){r.disabled=false;draw()}});
+ a.addEventListener("timeupdate",draw);
+ a.addEventListener("play",()=>{b.innerHTML=PAUSE;b.setAttribute("aria-label","Pausar áudio")});
+ const pausa=()=>{b.innerHTML=PLAY;b.setAttribute("aria-label","Reproduzir áudio");draw()};
+ a.addEventListener("pause",pausa);a.addEventListener("ended",()=>{a.currentTime=0;pausa()});
+ b.onclick=()=>{
+  if(!a.src)return;
+  if(a.paused){document.querySelectorAll(".aud audio").forEach(x=>{if(x!==a)x.pause()});a.play().catch(()=>{})}else a.pause();
+ };
+ r.oninput=()=>{const d=dur();if(d){a.currentTime=r.value/1000*d;draw()}};
+ w.append(b,r,t,a);
+ return{w,a};
+}
 function midiaEl(m){
- const tag=m.tipo==="imagem"?"img":m.tipo==="video"?"video":"audio",e=document.createElement(tag);e.className="mm";
- if(tag==="img"){e.alt="Imagem enviada";e.decoding="async";e.onclick=()=>{if(e.src)abrirLb(e.src)}}
- else{e.controls=true;e.preload="metadata";if(tag==="video")e.playsInline=true}
+ const tag=m.tipo==="imagem"?"img":m.tipo==="video"?"video":"audio";
+ let root,e;
+ if(tag==="audio"){const p=audioPlayer();root=p.w;e=p.a}
+ else{
+  e=root=document.createElement(tag);e.className="mm";
+  if(tag==="img"){e.alt="Imagem enviada";e.decoding="async";e.onclick=()=>{if(e.src)abrirLb(e.src)}}
+  else{e.controls=true;e.preload="metadata";e.playsInline=true}
+ }
  const poe=u=>{e.src=tag==="video"&&!u.startsWith("blob:")?u+"#t=0.001":u};
  if(m.local)poe(m.local);
- else cvUrl(m.midia).then(u=>{if(u)poe(u);else{const o=document.createElement("div");o.className="mm off";o.textContent="Arquivo indisponível";e.replaceWith(o)}});
- return e;
+ else cvUrl(m.midia).then(u=>{if(u)poe(u);else{const o=document.createElement("div");o.className="mm off";o.textContent="Arquivo indisponível";root.replaceWith(o)}});
+ return root;
 }
 function abrirLb(u){const l=$("lb");l.firstElementChild.src=u;l.hidden=false}
 $("lb").onclick=()=>{$("lb").hidden=true;$("lb").firstElementChild.removeAttribute("src")};
