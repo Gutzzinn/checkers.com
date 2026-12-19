@@ -421,6 +421,7 @@ html[data-co="0"] .co{display:none}
 .rbar span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
 .rbar button{border:0;background:transparent;color:var(--mute);font:inherit;font-size:16px;cursor:pointer;padding:2px 6px}
 #ntfst{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.amg .frm span.aov{flex:none;font-size:10px;font-weight:700;letter-spacing:.04em;color:#fff;background:var(--loss);border-radius:999px;padding:2px 7px;line-height:1.4;margin-left:4px}
 </style>
 <div class="ov" id="dn" hidden role="dialog" aria-modal="true" aria-labelledby="dnt"><div class="dnc"><h3 id="dnt">Denunciar</h3><p class="mut" id="dnsub"></p><div class="dncat" id="dncat" role="radiogroup" aria-label="Motivo da denúncia"></div><textarea id="dnd" maxlength="300" placeholder="Detalhes (opcional, até 300 caracteres)" aria-label="Detalhes da denúncia"></textarea><div class="dnb"><button class="ghost" id="dnx" type="button">Cancelar</button><button class="go" id="dnok" type="button" disabled>Enviar denúncia</button></div><p id="dnst" role="status"></p></div></div>
 <div class="ov" id="dl" hidden role="dialog" aria-modal="true" aria-labelledby="dlt"><div class="dnc"><h3 id="dlt">Apagar mensagem</h3><p class="mut" id="dlsub"></p><div class="dlb"><button class="ghost" id="dlmim" type="button">Apagar para mim</button><button class="ghost dng" id="dltod" type="button">Apagar para todos</button><button class="ghost" id="dlx" type="button">Cancelar</button></div><p class="nota" id="dlnota" hidden></p></div></div>
@@ -603,6 +604,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="row"><span>Som</span><button class="sw" id="snd" role="switch" aria-checked="true" aria-label="Som"><i></i></button></div>
 <div class="row"><span>Notificações de mensagens</span><button class="sw" id="ntf" role="switch" aria-checked="false" aria-label="Notificações de mensagens"><i></i></button></div>
 <p id="ntfst" aria-live="polite"></p>
+<div class="row"><span>Deixar amigos assistirem minhas partidas</span><button class="sw" id="assw" role="switch" aria-checked="true" aria-label="Deixar amigos assistirem minhas partidas"><i></i></button></div>
 <h3>Pacote de sons <small id="spn"></small></h3><div class="chips" id="spk"></div>
 <h3>Quais sons tocar</h3><div id="stp"></div>
 <button class="ghost reset" id="sreset">Restaurar sons</button>
@@ -771,9 +773,9 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <h1 id="rph1">Rever partida</h1>
 <p id="rpst" aria-live="polite"></p>
 <div class="card" id="rpc" hidden>
-<div class="pbar rpp" id="rpt" hidden><div class="av" id="rptv"><img id="rptf" alt="" hidden><div class="pc" id="rpta"></div></div><div class="pi"><div class="pn"><b id="rptn"></b><span class="pe" id="rpte"></span></div><div class="ps" id="rpts"></div></div><div class="pcap" id="rptc"></div></div>
+<div class="pbar rpp" id="rpt" hidden><div class="av" id="rptv"><img id="rptf" alt="" hidden><div class="pc" id="rpta"></div></div><div class="pi"><div class="pn"><b id="rptn"></b><span class="pe" id="rpte"></span></div><div class="ps" id="rpts"></div></div><div class="pcap" id="rptc"></div><div class="pclk" id="rptk" hidden></div></div>
 <div id="rboard" role="img" aria-label="Tabuleiro da partida"></div>
-<div class="pbar rpp" id="rpb" hidden><div class="av" id="rpbv"><img id="rpbf" alt="" hidden><div class="pc" id="rpba"></div></div><div class="pi"><div class="pn"><b id="rpbn"></b><span class="pe" id="rpbe"></span></div><div class="ps" id="rpbs"></div></div><div class="pcap" id="rpbc"></div></div>
+<div class="pbar rpp" id="rpb" hidden><div class="av" id="rpbv"><img id="rpbf" alt="" hidden><div class="pc" id="rpba"></div></div><div class="pi"><div class="pn"><b id="rpbn"></b><span class="pe" id="rpbe"></span></div><div class="ps" id="rpbs"></div></div><div class="pcap" id="rpbc"></div><div class="pclk" id="rpbk" hidden></div></div>
 <div id="rpev" hidden role="img" aria-label="Avaliação da posição"><i></i><b></b></div>
 <div id="rpcap" hidden aria-live="polite"></div>
 <div class="rpbar"><button class="ghost" id="rpini" type="button" aria-label="Início">⏮</button><button class="ghost" id="rpant" type="button" aria-label="Lance anterior">◀</button><span id="rpn"></span><button class="ghost" id="rpprx" type="button" aria-label="Próximo lance">▶</button><button class="ghost" id="rpfim" type="button" aria-label="Final">⏭</button></div>
@@ -1338,6 +1340,7 @@ function end(r,why){
  if(net)volLimpa();
  rate(r);
  over=true;result=r;rsub=why;
+ salaSync(false);
  msg=({win:"Vitória! ",loss:"Derrota. ",draw:"Empate. "})[r]+why;
  setTimeout(()=>sfx(r),300);
  setTimeout(()=>{if(over){showRes=true;render()}},800);
@@ -1516,6 +1519,7 @@ function barras(){
  barra("pb",baixo,meu,eu,cn(baixo),cw,minhaImg(),delta,undefined,user&&perfil?(perfil.pais||"UN"):"");
 }
 function render(){
+ specPush();
  const el=document.getElementById("board"),N=V.n;el.innerHTML="";
  el.className=(V.ortho?"mono ":"")+"n"+N;el.style.setProperty("--n",N);
  const dst=new Set(),src=new Set();
@@ -1533,7 +1537,7 @@ function render(){
  }
  document.getElementById("st").textContent=msg;
  barras();clkDraw();
- document.getElementById("info").textContent=V.tit+(ranked?"":" (amistosa)")+". "+(net?"Sala "+room:"Nível "+["","fácil","","médio","","difícil"][level])+", você de "+(me===1?"brancas":"pretas");
+ document.getElementById("info").textContent=V.tit+(ranked?"":" (amistosa)")+". "+(net?"Sala "+room:"Nível "+["","fácil","","médio","","difícil"][level])+", você de "+(me===1?"brancas":"pretas")+(net&&specs.size?" · 👁 "+specs.size+(specs.size===1?" pessoa assistindo":" pessoas assistindo"):"");
  if(local)document.getElementById("info").textContent=V.tit+": dois jogadores no mesmo aparelho";
  trava();
  {const db=$("drawb"),ok=!over&&hist.length>=3&&!busy;
@@ -1763,6 +1767,55 @@ function clkTick(){
 setInterval(clkTick,250);
 window.addEventListener("offline",()=>{euOff=Date.now()});
 function send(d){if(conn&&conn.open)conn.send(d)}
+/* ===== Assistir ao vivo (amigos) =====
+   Quem cria a sala (anfitrião) retransmite o estado da partida para até 10 espectadores, ligados direto por PeerJS.
+   O servidor só guarda o código da sala de quem está jogando (visível apenas para amigos) e confere a amizade. */
+const AKEY="damas-assistir-v1",MAXESP=10;
+const assistirOk=()=>{try{return localStorage.getItem(AKEY)!=="0"}catch(e){return true}};
+var specs=new Set(),specSig="",salaPub=false,salaT=0,sp=null;
+/* publica (ou retira) o código da minha sala no servidor; renova a cada 30 s */
+function salaSync(forca){
+ try{
+  if(typeof db==="undefined"||!db||!user)return;
+  const quer=net&&!local&&!over&&!!room&&!!tok&&assistirOk(),n=Date.now();
+  if(quer){
+   if(!forca&&salaPub&&n-salaT<30000)return;
+   salaPub=true;salaT=n;db.rpc("publicar_sala",{p_sala:room,p_mod:V.id}).then(()=>{});
+  }else if(salaPub){
+   salaPub=false;db.rpc("publicar_sala",{p_sala:null,p_mod:V.id}).then(()=>{});
+  }
+ }catch(e){}
+}
+setInterval(()=>salaSync(false),5000);
+function specInfo(){
+ const eu={nome:perfil?perfil.apelido:"Jogador",foto:minhaImg()||"",elo:ranked&&perfil?perfil.elo:null};
+ const ou={nome:oppNome||"Adversário",foto:oppFoto||oppAv||"",elo:ranked?oppElo:null};
+ return me===1?{b:eu,p:ou}:{b:ou,p:eu};
+}
+function specEstado(){
+ const fim=over?{venc:result==="draw"?"empate":(result==="win")===(me===1)?"brancas":"pretas"}:null;
+ return{paths:jog.map(x=>Array.from(x)),clk:clkAtual(),fim};
+}
+function specPush(){
+ if(!specs.size)return;
+ if(!net||local){specFecha();return}
+ const sig=jog.length+"|"+over+"|"+result;
+ if(sig===specSig)return;specSig=sig;
+ const m=Object.assign({t:"supd"},specEstado());
+ for(const c of specs){try{if(c.open)c.send(m)}catch(e){}}
+}
+function specAdd(c){
+ if(specs.size>=MAXESP){try{c.send({t:"sfull"})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},500);return}
+ specs.add(c);
+ const sai=()=>{if(specs.delete(c))render()};
+ c.on("close",sai);c.on("error",sai);
+ try{c.send(Object.assign({t:"sinfo",v:V.id,info:specInfo()},specEstado()))}catch(e){}
+ render();
+}
+function specFecha(){for(const c of specs){try{c.close()}catch(e){}}specs.clear();specSig=""}
+$("assw").onclick=()=>{try{localStorage.setItem(AKEY,assistirOk()?"0":"1")}catch(e){}assUI();if(!assistirOk())specFecha();salaSync(true)};
+function assUI(){$("assw").setAttribute("aria-checked",assistirOk())}
+assUI();
 
 /* ===== Voltar à partida: reconexão automática e retorno em até 20 s (SAIDA) ===== */
 const VKEY="damas-volta-v1",VTKEY="damas-volta-t";
@@ -1989,6 +2042,7 @@ function leave(){
  if(net)volLimpa();rcParar();tok="";restaurando=false;
  const p=peer;peer=null;conn=null;net=false;room="";matchId=oppUid=oppElo=null;oppNome="";oppFoto="";oppAv="";oppPais="";inbox=[];wantMe=wantOpp=false;
  if(p)setTimeout(()=>p.destroy(),200);
+ specFecha();salaSync(false);
  chatReset();chatUI();
  $("room").hidden=true;$("host").disabled=$("join").disabled=false;ovar();ost("");
 }
@@ -2019,11 +2073,12 @@ function receber(p,c){
  if(peer!==p){c.on("open",()=>{c.send({t:"full"});setTimeout(()=>c.close(),500)});return}
  if(net&&!over&&tok){/* partida em andamento: só aceita o adversário que volta, com a senha da partida */
   c.on("data",d=>{
-   if(conn===c)return;
+   if(conn===c||specs.has(c))return;
+   if(d&&d.t==="watch"&&peer===p&&isHost&&assistirOk()){specAdd(c);return}
    if(d&&d.t==="back"&&d.tok===tok&&peer===p&&net&&!over)voltou(c,d);
    else{try{c.send({t:"full"})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},500)}
   });
-  setTimeout(()=>{if(conn!==c){try{c.close()}catch(e){}}},8000);
+  setTimeout(()=>{if(conn!==c&&!specs.has(c)){try{c.close()}catch(e){}}},8000);
   return;
  }
  if(conn){c.on("open",()=>{c.send({t:"full"});setTimeout(()=>c.close(),500)});return}
@@ -2079,7 +2134,7 @@ function begin(color,id,uid,v,nome,foto,rkp){
  }
  net=true;me=color;inbox=[];wantMe=wantOpp=false;
  chatUI();
- show("game");start();volSalvar();
+ show("game");start();volSalvar();salaSync(true);
 }
 function receive(d){
  ultimoRx=Date.now();
@@ -2450,6 +2505,7 @@ $("torank").onclick=()=>{rkMod=V.id;ranking()};
 const IC={
  "Mensagem":["Enviar mensagem",'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>'],
  "Desafiar":["Desafiar para uma partida",'<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/>'],
+ "Assistir":["Assistir ao vivo",'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],
  "Remover":["Remover amigo",'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 11h6"/>',"neg"],
  "Adicionar":["Adicionar amigo",'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>'],
  "Aceitar":["Aceitar pedido",'<path d="M20 6 9 17l-5-5"/>',"pos"],
@@ -2472,7 +2528,7 @@ function linhaAm(j,acoes){
  const e=document.createElement("em");e.textContent=j.elo;
  b.append(miniAv(j.avatar,j.apelido));
  if(j.relacao==="amigo"&&typeof j.online==="boolean"){const d=document.createElement("span");d.className="dot"+(j.online?" on":"");d.title=j.online?"Online":"Offline";d.setAttribute("role","img");d.setAttribute("aria-label",j.online?"Online":"Offline");b.append(d)}
- b.append(t,e);b.onclick=()=>abrirPerfil(j.usuario,"amigos",V.id);
+ b.append(t,e);if(j.relacao==="amigo"&&aoVivo[j.usuario]){const l=document.createElement("span");l.className="aov";l.textContent="AO VIVO";b.append(l)}b.onclick=()=>abrirPerfil(j.usuario,"amigos",V.id);
  r.append(b);
  for(const [txt,fn,off,nb] of acoes){
   const a=document.createElement("button");a.type="button";a.className="chip";if(!icoBtn(a,txt))a.textContent=txt;a.disabled=!!off;
@@ -2482,7 +2538,10 @@ function linhaAm(j,acoes){
  }
  return r;
 }
+var aoVivo={};
+const verAc=j=>aoVivo[j.usuario]?[acAm.ver(j.usuario,j.apelido)]:[];
 const acAm={
+ ver:(u,ap)=>["Assistir",()=>{assistir(u,ap);return Promise.resolve({error:null})}],
  add:u=>["Adicionar",()=>db.rpc("pedir_amizade",{p_usuario:u})],
  ok:u=>["Aceitar",()=>db.rpc("responder_amizade",{p_usuario:u,p_aceitar:true})],
  no:u=>["Recusar",()=>db.rpc("responder_amizade",{p_usuario:u,p_aceitar:false})],
@@ -2492,7 +2551,7 @@ msg:(u,ap)=>["Mensagem",()=>{abrirConversa(u,ap,()=>amigos());return Promise.res
  del:u=>["Remover",()=>{if(!confirm("Desfazer esta amizade?"))return Promise.resolve({error:null});return db.rpc("remover_amizade",{p_usuario:u})}]
 };
 function acoesRel(j){
- return {nenhuma:[acAm.add(j.usuario)],recebido:[acAm.ok(j.usuario),acAm.no(j.usuario)],enviado:[["Enviado",null,1],acAm.can(j.usuario)],amigo:[["Amigo ✓",null,1],acAm.msg(j.usuario,j.apelido),acAm.des(j.usuario,j.apelido)],eu:[]}[j.relacao]||[];
+ return {nenhuma:[acAm.add(j.usuario)],recebido:[acAm.ok(j.usuario),acAm.no(j.usuario)],enviado:[["Enviado",null,1],acAm.can(j.usuario)],amigo:[["Amigo ✓",null,1],...verAc(j),acAm.msg(j.usuario,j.apelido),acAm.des(j.usuario,j.apelido)],eu:[]}[j.relacao]||[];
 }
 async function amigos(quieto){
  if(!quieto)show("amigos");
@@ -2503,10 +2562,11 @@ async function amigos(quieto){
  const{data,error}=await db.rpc("meus_amigos",{p_mod:V.id});
  if(error){st("Não foi possível carregar os amigos.");return}
  if(!quieto)st("");
+ try{const r=await db.rpc("amigos_ao_vivo");aoVivo={};if(r.data)r.data.forEach(x=>{aoVivo[x.usuario]=x.modalidade})}catch(e){aoVivo={}}
  const rec=data.filter(j=>j.relacao==="recebido"),res=data.filter(j=>j.relacao!=="recebido");
  $("apenl").textContent="";$("alist").textContent="";
  rec.forEach(j=>$("apenl").append(linhaAm(j,acoesRel(j))));
- res.forEach(j=>$("alist").append(linhaAm(j,j.relacao==="amigo"?[acAm.msg(j.usuario,j.apelido),acAm.des(j.usuario,j.apelido),acAm.del(j.usuario)]:[["Enviado",null,1],acAm.can(j.usuario)])));
+ res.forEach(j=>$("alist").append(linhaAm(j,j.relacao==="amigo"?[...verAc(j),acAm.msg(j.usuario,j.apelido),acAm.des(j.usuario,j.apelido),acAm.del(j.usuario)]:[["Enviado",null,1],acAm.can(j.usuario)])));
  if(!res.length){const p=document.createElement("p");p.className="sub";p.style.marginTop="8px";p.textContent="Você ainda não tem amigos. Busque um jogador acima ou toque num nome do ranking.";$("alist").append(p)}
  $("apen").hidden=!rec.length;$("alc").hidden=false;
  pedN=rec.length;rotAm();
@@ -3087,6 +3147,7 @@ function rpMonta(mod,str){
  return{bs,ult,paths,toks,n:toks.length,i:toks.length,flip:false,tm:null,an:null,showBest:false,nomes:["Brancas","Pretas"]};
 }
 function rpFecha(){
+ specParar();
  if(rp&&rp.tm)clearInterval(rp.tm);
  rpAnParar();
  rp=null;
@@ -3096,10 +3157,11 @@ function rpPaineis(){
  const inf=rp.info;
  for(const id of["rpt","rpb"])$(id).hidden=!inf;
  if(!inf)return;
+ const capL=cor=>{const c=(b,q)=>b.reduce((a,x)=>a+(Math.sign(x)===q?1:0),0);return c(rp.bs[0],-cor)-c(rp.bs[rp.i],-cor)};
  const lado=(id,k)=>{
   const cor=k==="b"?1:-1,i=inf[k],ganhou=inf.venc===(k==="b"?"brancas":"pretas"),emp=inf.venc==="empate";
-  barra(id,cor,i.nome||(k==="b"?"Brancas":"Pretas"),i.elo==null?null:i.elo,(cor===1?"Brancas":"Pretas")+(ganhou?" · Campeão":emp?" · Empate":""),0,i.foto||"",i.delta,true);
-  const el=$(id);el.classList.remove("on");el.classList.toggle("champ",ganhou);el.classList.toggle("vice",!ganhou&&!emp&&!!inf.venc);
+  barra(id,cor,i.nome||(k==="b"?"Brancas":"Pretas"),i.elo==null?null:i.elo,(cor===1?"Brancas":"Pretas")+(ganhou?" · Campeão":emp?" · Empate":""),rp.live?capL(cor):0,i.foto||"",i.delta,true);
+  const el=$(id);el.classList.remove("on");if(rp.live&&!rp.fim&&rp.i===rp.n)el.classList.toggle("on",(rp.n%2===0?1:-1)===cor);el.classList.toggle("champ",ganhou);el.classList.toggle("vice",!ganhou&&!emp&&!!inf.venc);
  };
  const topo=rp.flip?"b":"p";
  lado("rpt",topo);lado("rpb",topo==="b"?"p":"b");
@@ -3121,7 +3183,7 @@ function rpRender(){
   if(ra&&ra.cls!=="forcado"&&i===ult[1]){const g=document.createElement("span"),c=CLS[ra.cls];g.className="bdg";g.style.background=c[2];g.textContent=c[1];s.append(g)}
   el.append(s);
  }
- $("rpn").textContent=rp.i+" / "+rp.n;
+ $("rpn").textContent=rp.i+" / "+rp.n+(rp.live&&!rp.fim&&rp.i===rp.n?" · ao vivo":"");
  $("rpini").disabled=$("rpant").disabled=rp.i===0;
  $("rpprx").disabled=$("rpfim").disabled=rp.i===rp.n;
  $("rpplay").textContent=rp.tm?"⏸ Pausar":"▶ Reproduzir";
@@ -3228,7 +3290,7 @@ function rpAnUI(){
  const an=rp&&rp.an,pronto=!!(an&&an.done),rodando=!!(an&&an.run);
  for(const x of ["rpev","rpcap","rpgr","rpsum","rpbm"])$(x).toggleAttribute("hidden",!pronto);/* toggleAttribute: o SVG não tem a propriedade .hidden */
  $("rpprog").toggleAttribute("hidden",!rodando);
- $("rpan").toggleAttribute("hidden",pronto);
+ $("rpan").toggleAttribute("hidden",pronto||!!(rp&&rp.live&&!rp.fim));
  $("rpanb").textContent=rodando?"Cancelar análise":"Analisar partida";
  $("rpniv").disabled=rodando;
  if(!pronto)return;
@@ -3272,6 +3334,7 @@ async function abrirReplay(h,auto){
  rpVolta=["menu","historico","perfil","game"].find(x=>!$(x).hidden)||"menu";
  if(rpAnt===null)rpAnt=V.id;
  show("replay");
+ $("rph1").textContent="Rever partida";
  $("rpc").hidden=true;$("rplog").textContent="";
  const st=t=>$("rpst").textContent=t;
  st("Carregando…");
@@ -3303,13 +3366,113 @@ async function abrirReplay(h,auto){
  rpRender();
  if(auto)rpAnalisar();
 }
+/* ===== Assistir ao vivo: lado de quem assiste (usa a tela do replay) ===== */
+function rpMontaPaths(mod,paths){
+ setV(mod);
+ let b=inicial(),col=1;const bs=[b],ult=[],pp=[],toks=[];
+ for(const path of paths){
+  if(!pathOk(path))return null;
+  const m=legal(b,col).find(x=>x.path.length===path.length&&x.path.every((q,k)=>q===path[k]));
+  if(!m)return null;
+  toks.push(m.path.map(nm).join(m.caps.length?"x":"-"));
+  b=apply(b,m);bs.push(b);ult.push([m.path[0],m.path[m.path.length-1]]);pp.push(m.path);col=-col;
+ }
+ return{bs,ult,paths:pp,toks,n:toks.length,i:toks.length,flip:false,tm:null,an:null,showBest:false,nomes:["Brancas","Pretas"]};
+}
+function specParar(){
+ const s=sp;sp=null;
+ if(!s)return;
+ clearTimeout(s.tm);
+ try{if(s.conn)s.conn.close()}catch(e){}
+ try{if(s.peer)s.peer.destroy()}catch(e){}
+}
+async function assistir(u,ap){
+ if(!db||!user)return;
+ if(net||emPartida()){toast("Termine a sua partida antes de assistir.");return}
+ if(!window.Peer){toast("Não foi possível carregar o modo online. Recarregue a página.");return}
+ const{data,error}=await db.rpc("assistir",{p_usuario:u});
+ const x=data&&data[0];
+ if(error||!x||!/^[A-Z0-9]{5}$/.test(x.sala||"")||!VARS[x.modalidade]){toast(ap+" não está numa partida agora.");amigos(true);return}
+ specParar();
+ rpVolta="amigos";if(rpAnt===null)rpAnt=V.id;
+ show("replay");
+ $("rph1").textContent="Assistir ao vivo";
+ $("rpc").hidden=true;$("rplog").textContent="";
+ $("rpst").textContent="Conectando à partida de "+ap+"…";
+ const s=sp={nome:ap,sala:x.sala,mod:x.modalidade,tent:0,info:null,peer:null,conn:null,tm:null};
+ const p=new Peer();s.peer=p;
+ p.on("open",()=>specLiga(s));
+ p.on("error",e=>{
+  if(sp!==s)return;
+  if(e.type==="peer-unavailable")specFalha(s,"Essa partida não está mais disponível.");
+  else specCaiu(s);
+ });
+ p.on("disconnected",()=>{if(sp===s&&!p.destroyed){try{p.reconnect()}catch(e){}}});
+}
+function specLiga(s){
+ if(sp!==s||!s.peer||s.peer.destroyed||!s.peer.open)return;
+ const c=s.peer.connect(PRE+s.sala,{reliable:true});s.conn=c;
+ c.on("open",()=>{if(sp===s&&s.conn===c)c.send({t:"watch"})});
+ c.on("data",d=>{if(sp===s&&s.conn===c)specRecebe(s,d)});
+ c.on("close",()=>{if(sp===s&&s.conn===c)specCaiu(s)});
+}
+function specCaiu(s){
+ if(sp!==s)return;
+ if(rp&&rp.live&&rp.fim){$("rpst").textContent="Partida encerrada.";return}
+ if(s.tent++<6){
+  $("rpst").textContent="Conexão perdida. Reconectando…";
+  clearTimeout(s.tm);s.tm=setTimeout(()=>{if(sp===s){if(s.peer&&s.peer.open)specLiga(s);else specCaiu(s)}},2000);
+ }else specFalha(s,"A transmissão terminou ou a conexão caiu.");
+}
+function specFalha(s,t){if(sp!==s)return;$("rpst").textContent=t;if(rp&&rp.live)rp.clk=null}
+function specRecebe(s,d){
+ if(!d||typeof d!=="object")return;
+ if(d.t==="full"||d.t==="sfull"){specFalha(s,d.t==="sfull"?"Essa partida já tem espectadores demais.":"Essa partida não aceita espectadores agora.");return}
+ if(d.t!=="sinfo"&&d.t!=="supd")return;
+ if(!Array.isArray(d.paths)||d.paths.length>3000)return;
+ s.tent=0;
+ if(d.t==="sinfo"){
+  if(VARS[d.v])s.mod=d.v;
+  const lim=x=>({nome:limpaTxt(x&&x.nome,20)||"Jogador",foto:okImg(x&&x.foto)?x.foto:"",elo:Number.isInteger(x&&x.elo)&&x.elo>=0&&x.elo<10000?x.elo:null});
+  s.info={b:lim(d.info&&d.info.b),p:lim(d.info&&d.info.p)};
+ }
+ if(!s.info)return;
+ const antes=rp&&rp.live?rp:null;
+ if(antes&&antes.an&&antes.an.run)rpAnParar();
+ const m=rpMontaPaths(s.mod,d.paths);
+ if(!m){specFalha(s,"Não foi possível acompanhar esta partida.");return}
+ const fim=d.fim&&["brancas","pretas","empate"].includes(d.fim.venc)?d.fim.venc:null;
+ const nn=v=>typeof v==="number"&&isFinite(v)?Math.max(0,Math.min(CLK0,v)):null;
+ const c1=d.clk&&nn(d.clk["1"]),c2=d.clk&&nn(d.clk["-1"]);
+ m.live=true;m.fim=fim;m.clk=c1!=null&&c2!=null?{"1":c1,"-1":c2}:null;m.clkT=Date.now();
+ m.flip=antes?antes.flip:false;m.tm=antes?antes.tm:null;
+ m.i=!antes||antes.i>=antes.n||m.n<antes.n?m.n:antes.i;/* quem está acompanhando o ao vivo segue os novos lances; quem voltou no tempo fica onde está */
+ m.info={b:s.info.b,p:s.info.p,venc:fim};
+ if(!antes||antes.n!==m.n)$("rplog").textContent="";
+ rp=m;
+ $("rpst").textContent=(fim?"Partida encerrada":"🔴 Ao vivo")+" · "+V.tit+" · Brancas: "+s.info.b.nome+" · Pretas: "+s.info.p.nome;
+ $("rpc").hidden=false;
+ rpRender();specClkDraw();
+}
+function specClkDraw(){
+ if(!rp||!rp.live)return;
+ for(const[id,cor]of[["rptk",rp.flip?1:-1],["rpbk",rp.flip?-1:1]]){
+  const e=$(id);if(!e)continue;
+  if(!rp.clk||rp.i!==rp.n){e.hidden=true;continue}
+  let v=rp.clk[cor];
+  if(!rp.fim&&(rp.n%2===0?1:-1)===cor)v-=Date.now()-rp.clkT;
+  const t=fmtClk(v);e.hidden=false;if(e.textContent!==t)e.textContent=t;
+  e.classList.toggle("low",v<=30000);
+ }
+}
+setInterval(()=>{if(rp&&rp.live&&!$("replay").hidden)specClkDraw()},250);
 $("rpini").onclick=()=>rpPara(0);
 $("rpant").onclick=()=>rpPara(rp?rp.i-1:0);
 $("rpprx").onclick=()=>rpPara(rp?rp.i+1:0);
 $("rpfim").onclick=()=>rpPara(rp?rp.n:0);
 $("rpplay").onclick=rpAuto;
-$("rpgira").onclick=()=>{if(rp){rp.flip=!rp.flip;rpRender()}};
-$("rpback").onclick=()=>show(rpVolta||"menu");
+$("rpgira").onclick=()=>{if(rp){rp.flip=!rp.flip;rpRender();specClkDraw()}};
+$("rpback").onclick=()=>{const v=rpVolta||"menu";show(v);if(v==="amigos")amigos(true)};
 document.addEventListener("keydown",e=>{
  if($("replay").hidden||!rp||e.target.closest&&e.target.closest("input,textarea"))return;
  if(e.key==="ArrowLeft"){e.preventDefault();rpPara(rp.i-1)}
