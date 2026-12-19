@@ -220,6 +220,7 @@ details p{margin:8px 0 0}
 .amg .chip.ib.neg:hover:not(:disabled){color:var(--loss);border-color:var(--loss)}
 .amg .chip.ib.pos{color:var(--win);border-color:var(--win)}.amg .chip.ib.pos:hover:not(:disabled){background:color-mix(in srgb,var(--win) 14%,transparent)}
 .amg .chip.ib .nb{position:absolute;top:-6px;right:-6px;margin:0;min-width:18px;padding:0 5px;line-height:18px;box-shadow:0 0 0 2px var(--panel)}
+.dig{margin:4px 2px 0;min-height:1.3em;font-size:12.5px;font-style:italic;color:var(--mute)}.dig[hidden]{display:none}.dig i{font-style:normal;display:inline-block;animation:digp 1.2s infinite}.dig i:nth-child(2){animation-delay:.2s}.dig i:nth-child(3){animation-delay:.4s}@keyframes digp{0%,60%,100%{opacity:.25}30%{opacity:1}}
 .msgs{display:flex;flex-direction:column;gap:4px;height:150px;overflow-y:auto;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:14px;overscroll-behavior:contain}
 .msgs .m{max-width:85%;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);align-self:flex-start;overflow-wrap:anywhere;line-height:1.35;white-space:pre-wrap}
 .msgs .m.eu{align-self:flex-end;background:var(--acc);color:var(--on);border-color:var(--acc)}
@@ -731,6 +732,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="card">
 <button class="ghost" id="cvmais" type="button" hidden>Mensagens anteriores</button>
 <div class="msgs" id="cvlog" role="log" aria-label="Mensagens"></div>
+<p class="dig" id="cvdig" aria-live="polite" hidden></p>
 <div class="msgt"><button class="chip" id="cvemo" type="button" aria-label="Emojis" aria-expanded="false">😊</button><button class="chip" id="cvarq" type="button" aria-label="Enviar imagem, vídeo ou áudio" title="Imagem, vídeo ou áudio">📎</button><button class="chip" id="cvmic" type="button" aria-label="Gravar áudio" title="Gravar áudio">🎤</button><button class="chip" id="cvmicx" type="button" aria-label="Cancelar gravação" hidden>✕</button><input type="file" id="cvfile" accept="image/*,video/*,audio/*" multiple hidden></div>
 <div class="emo" id="cvemop" hidden></div>
 <div class="msgf"><input class="tx" id="cvin" maxlength="500" autocomplete="off" placeholder="Mensagem" aria-label="Mensagem"><button class="go" id="cvenv" type="button">Enviar</button></div>
@@ -804,6 +806,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="chat" id="chat" hidden>
 <div class="chh"><b>Chat da partida</b><div class="bt"><button class="chip" id="chemo" type="button" aria-label="Emojis" aria-expanded="false">😊</button><button class="chip" id="chmute" type="button" aria-pressed="false">Silenciar</button></div></div>
 <div class="msgs" id="chlog" role="log" aria-label="Mensagens da partida"></div>
+<p class="dig" id="chdig" aria-live="polite" hidden></p>
 <div class="emo" id="chemop" hidden></div>
 <div class="chq" id="chq"></div>
 <div class="msgf"><input class="tx" id="chin" maxlength="200" autocomplete="off" placeholder="Mensagem" aria-label="Mensagem para o adversário"><button class="go" id="chenv" type="button">Enviar</button></div>
@@ -1908,8 +1911,12 @@ function toast(txt,fn){
  b.onclick=()=>{b.hidden=true;clearTimeout(tstTm);if(fn)fn()};
  clearTimeout(tstTm);tstTm=setTimeout(()=>{b.hidden=true},6000);
 }
+let digTx=0,digTm=null;
+function digMostra(el,nome){el.replaceChildren(document.createTextNode(nome+" está digitando"),...[1,2,3].map(()=>{const i=document.createElement("i");i.textContent=".";return i}));el.hidden=false}
+function chatDigHide(){clearTimeout(digTm);digTm=null;$("chdig").hidden=true}
+function chatDig(){if(!net||local||chMudo)return;digMostra($("chdig"),"O adversário");clearTimeout(digTm);digTm=setTimeout(chatDigHide,4000)}
 function chatUI(){$("chat").hidden=!(net&&!local)}
-function chatReset(){chMudo=false;chEls.clear();$("chlog").textContent="";$("chin").value="";$("chmute").setAttribute("aria-pressed","false");$("chmute").textContent="Silenciar";$("tst").hidden=true}
+function chatReset(){chatDigHide();chMudo=false;chEls.clear();$("chlog").textContent="";$("chin").value="";$("chmute").setAttribute("aria-pressed","false");$("chmute").textContent="Silenciar";$("tst").hidden=true}
 function chatSys(t){const d=document.createElement("div");d.className="sys";d.textContent=t;pushMsg($("chlog"),d,true)}
 function chatEnviar(txt){
  const x=limpaTxt(txt,200);if(!x)return false;
@@ -1921,6 +1928,7 @@ function chatEnviar(txt){
 function chatReceber(d){
  if(!net||local||chMudo)return;
  const x=limpaTxt(d&&d.x,200);if(!x)return;
+ chatDigHide();
  const n=Date.now();if(n-chRx<300)return;chRx=n;
  pushMsg($("chlog"),msgEl(x,false,hhmm()));
  if(Number.isInteger(d.n)&&d.n>0)send({t:"chatok",n:d.n});/* confirma que a mensagem foi vista */
@@ -1929,6 +1937,7 @@ function chatReceber(d){
 }
 function chatOk(d){const el=chEls.get(d.n);if(el){setEst(el,"lido");chEls.delete(d.n)}}
 $("chenv").onclick=()=>{if(chatEnviar($("chin").value))$("chin").value="";$("chin").focus()};
+$("chin").addEventListener("input",()=>{const n=Date.now();if(!$("chin").value.trim()||!net||!conn||!conn.open||n-digTx<2000)return;digTx=n;send({t:"typing"})});
 $("chin").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();if(chatEnviar($("chin").value))$("chin").value=""}};
 $("chmute").onclick=()=>{chMudo=!chMudo;$("chmute").setAttribute("aria-pressed",chMudo);$("chmute").textContent=chMudo?"Ativar":"Silenciar";chatSys(chMudo?"Você silenciou o chat do adversário.":"Chat do adversário ativado.")};
 ["Boa jogada!","Boa partida!","Boa sorte!","Obrigado!"].forEach(t=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=t;b.onclick=()=>chatEnviar(t);$("chq").append(b)});
@@ -2043,6 +2052,7 @@ function receive(d){
  else if(d.t==="drawy"){if(drawOut&&!over){drawOut=false;end("draw","Empate por acordo.");render()}}
  else if(d.t==="drawn"){if(drawOut){drawOut=false;drawBlock=pm+5;msg="O adversário recusou o empate.";render()}}
  else if(d.t==="sync")sincroniza(d);
+ else if(d.t==="typing")chatDig();
  else if(d.t==="chat")chatReceber(d);
  else if(d.t==="chatok")chatOk(d);
  else if(d.t==="again"){wantOpp=true;if(!tryAgain()){msg="O adversário quer revanche.";showRes=false;render()}}
@@ -2821,12 +2831,30 @@ function abrirConversa(u,ap,volta){
  for(const[k,c]of urlCache)if(c.exp===Infinity){URL.revokeObjectURL(c.u);urlCache.delete(k)}
  cvEls.clear();$("cvemop").hidden=true;
  Object.assign(cv,{u,ap,volta,pend:[],lidaAte:0,errCarga:false,ult:0,prim:0,ids:new Set(),msgs:[],busy:false});
- $("cvnome").textContent=ap;$("cvuser").textContent="@"+u;$("cvlog").textContent="";$("cvmais").hidden=true;$("cvin").value="";$("cvst").textContent="Carregando…";
+ $("cvdig").hidden=true;$("cvnome").textContent=ap;$("cvuser").textContent="@"+u;$("cvlog").textContent="";$("cvmais").hidden=true;$("cvin").value="";$("cvst").textContent="Carregando…";
  show("conversa");
  if(matchMedia("(pointer:fine)").matches)$("cvin").focus();
  cvBuscar("ini");
 }
 $("cvenv").onclick=cvEnviar;
+let cvDigT=0,cvDigBusy=false;
+$("cvin").addEventListener("input",()=>{
+ const n=Date.now();
+ if(!db||!user||!cv.u||!$("cvin").value.trim()||n-cvDigT<3000)return;
+ cvDigT=n;db.rpc("digitando",{p_usuario:cv.u}).then(()=>{});
+});
+async function cvDigPoll(){
+ const el=$("cvdig");
+ if(!db||!user||!cv.u||$("conversa").hidden||document.hidden){el.hidden=true;return}
+ if(cvDigBusy)return;
+ cvDigBusy=true;const u=cv.u;
+ const{data,error}=await db.rpc("esta_digitando",{p_usuario:u});
+ cvDigBusy=false;
+ if(u!==cv.u||$("conversa").hidden)return;
+ if(!error&&data===true){if(el.hidden){digMostra(el,cv.ap||"O amigo");const l=$("cvlog");if(l.scrollHeight-l.scrollTop-l.clientHeight<80)l.scrollTop=l.scrollHeight}}
+ else el.hidden=true;
+}
+setInterval(cvDigPoll,1500);
 $("cvin").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();cvEnviar()}};
 $("cvmais").onclick=()=>cvBuscar("ant");
 $("cvback").onclick=()=>{const v=cv.volta;if(gr)gr.cancel();cv.u="";if(v)v();else amigos()};
