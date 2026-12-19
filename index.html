@@ -227,6 +227,16 @@ details p{margin:8px 0 0}
 .msgs .xb{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:6px;padding:2px 7px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--mute);font:inherit;font-size:12px;line-height:1.4;cursor:pointer;opacity:.55;white-space:nowrap}
 .msgs .xb:hover,.msgs .xb:focus-visible,.msgs .xb.sim{opacity:1}.msgs .xb.sim{color:var(--loss);border-color:var(--loss)}
 .msgs .m.apg,.msgs .m.eu.apg{background:transparent;color:var(--mute);border:1px dashed var(--line);font-style:italic}
+/* denúncias */
+.msgs .xb.fb{right:auto;left:100%;margin:0 0 0 6px}.msgs .xb.fb:disabled{cursor:default;opacity:.8;color:var(--win)}
+#dn{z-index:60}#dn[hidden]{display:none}
+.dnc{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--loss);border-radius:22px;padding:22px 22px 18px;box-shadow:var(--bsh);max-height:92vh;overflow-y:auto;animation:pop .25s ease-out}
+.dnc h3{margin:0 0 4px;font-family:var(--fh);font-size:22px}.dnc .mut{margin:0 0 12px;color:var(--mute);font-size:14px}
+.dncat{display:grid;gap:6px}.dncat label{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--bg);font-size:15px}
+.dncat label:has(input:checked){border-color:var(--loss)}.dncat input{accent-color:var(--loss);width:18px;height:18px;flex:none;margin:0}
+#dnd{width:100%;box-sizing:border-box;margin-top:10px;min-height:64px;resize:vertical;padding:.6rem .75rem;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+.dnb{display:flex;gap:8px;margin-top:12px}.dnb .go,.dnb .ghost{margin:0;flex:1;width:auto}.dnb .go:disabled{opacity:.5;cursor:default}
+#dnst{min-height:1.2em;margin:8px 0 0;font-size:13px;color:var(--mute);text-align:center}
 #lb{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.88);cursor:zoom-out}#lb[hidden]{display:none}#lb img{max-width:96vw;max-height:92vh;object-fit:contain;border-radius:8px}
 
 .cfgc{max-width:440px!important;max-height:calc(100dvh - 32px);min-height:min(640px,calc(100dvh - 32px));overflow:auto}
@@ -306,6 +316,7 @@ html[data-co="0"] .co{display:none}
 #rpsum .dt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
 #rplog .mk{font-weight:800;margin-left:3px;font-size:12px}
 </style>
+<div class="ov" id="dn" hidden role="dialog" aria-modal="true" aria-labelledby="dnt"><div class="dnc"><h3 id="dnt">Denunciar</h3><p class="mut" id="dnsub"></p><div class="dncat" id="dncat" role="radiogroup" aria-label="Motivo da denúncia"></div><textarea id="dnd" maxlength="300" placeholder="Detalhes (opcional, até 300 caracteres)" aria-label="Detalhes da denúncia"></textarea><div class="dnb"><button class="ghost" id="dnx" type="button">Cancelar</button><button class="go" id="dnok" type="button" disabled>Enviar denúncia</button></div><p id="dnst" role="status"></p></div></div>
 <div id="lb" hidden role="dialog" aria-label="Imagem ampliada"><img alt=""></div>
 <script>
 const TKEY="damas-tema-v1",TBG0="#f6f3ee",TAC0="#1f6f4a";
@@ -670,7 +681,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div id="board" role="grid" aria-label="Tabuleiro de damas"></div>
 <div class="pbar" id="pb"><div class="av" id="pbv"><img id="pbf" alt="" hidden><div class="pc" id="pba"></div></div><div class="pi"><div class="pn"><b id="pbn"></b><span class="pe" id="pbe"></span></div><div class="ps" id="pbs"></div></div><div class="pcap" id="pbc"></div><div class="pclk" id="pbk" hidden>5:00</div></div>
 </div>
-<div class="ov" id="res" hidden role="dialog" aria-modal="true" aria-labelledby="rt"><div class="rc"><div class="ic" id="ic"></div><div class="rt" id="rt"></div><p id="rs"></p><button class="go" id="rnew">Nova partida</button><button class="ghost" id="rmain">Menu principal</button><button class="ghost" id="rpgn">Copiar PGN</button><button class="ghost" id="ranal">Analisar partida</button><button class="ghost" id="rview">Ver tabuleiro</button></div></div>
+<div class="ov" id="res" hidden role="dialog" aria-modal="true" aria-labelledby="rt"><div class="rc"><div class="ic" id="ic"></div><div class="rt" id="rt"></div><p id="rs"></p><button class="go" id="rnew">Nova partida</button><button class="ghost" id="rmain">Menu principal</button><button class="ghost" id="rpgn">Copiar PGN</button><button class="ghost" id="ranal">Analisar partida</button><button class="ghost danger" id="rrep" hidden>⚑ Denunciar adversário</button><button class="ghost" id="rview">Ver tabuleiro</button></div></div>
 <aside>
 <h2 id="gt">Partida contra o computador</h2>
 <p id="st" aria-live="polite"></p>
@@ -684,6 +695,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 </div>
 <div class="dq" id="drawq" hidden><b id="drawt">O adversário propõe empate.</b><div class="duo"><button class="go" id="dacc">Aceitar</button><button class="ghost" id="drec">Recusar</button></div></div>
 <button class="ghost" id="drawb" hidden>Propor empate</button>
+<button class="ghost danger" id="repbtn" hidden>⚑ Denunciar adversário</button>
 <button class="ghost" id="quit">Abortar partida</button>
 <button class="go" id="new" hidden>Nova partida</button>
 <button class="ghost" id="tomain" hidden>Menu principal</button>
@@ -1331,6 +1343,7 @@ function render(){
   db.hidden=!ok||drawIn;db.disabled=drawOut||pm<drawBlock;
   db.textContent=drawOut?"Empate proposto… aguardando":pm<drawBlock?"Empate recusado":"Propor empate";
   $("drawq").hidden=!(drawIn&&!over)}
+ atualizaRep();
  const q=document.getElementById("quit");q.hidden=over;document.getElementById("new").hidden=!over;document.getElementById("tomain").hidden=!over;
  const g=document.getElementById("game");if(over)g.dataset.r=result;else delete g.dataset.r;
  const T={win:["♛","Vitória!"],loss:["✕","Derrota"],draw:["=","Empate"]}[result]||["",""];
@@ -2040,6 +2053,13 @@ function cvMsgEl(m,est){
   };
   el.append(b);
  }
+ if(!m.minha&&m.id){/* denunciar mensagem recebida */
+  el.classList.add("dl");
+  const b=document.createElement("button");b.type="button";b.className="xb fb";b.title="Denunciar mensagem";b.setAttribute("aria-label","Denunciar mensagem");
+  if(denunciados.has("mensagem"+m.id)){b.textContent="✓ Denunciada";b.disabled=true}else b.textContent="⚑";
+  b.onclick=()=>abrirDenuncia({tipo:"mensagem",id:m.id,nome:cv.ap||cv.u,btn:b});
+  el.append(b);
+ }
  return el;
 }
 async function cvApagar(m){
@@ -2241,6 +2261,44 @@ function emojiInit(btn,panel,input){
 }
 emojiInit($("cvemo"),$("cvemop"),$("cvin"));
 emojiInit($("chemo"),$("chemop"),$("chin"));
+/* ----- denúncias ----- */
+const CATS={
+ mensagem:[["spam","Spam ou propaganda"],["assedio","Ofensa, assédio ou bullying"],["improprio","Conteúdo sexual ou impróprio"],["golpe","Golpe, link suspeito ou phishing"],["ameaca","Ameaça ou violência"],["outro","Outro motivo"]],
+ jogo:[["cheat","Trapaça (programa, engine ou ajuda externa)"],["combinado","Resultado combinado ou manipulação de Elo"],["ofensa","Ofensas no chat da partida"],["outro","Outro motivo"]]};
+var denunciados=new Set(),dnA=null,dnBusy=false;
+function atualizaRep(){
+ const v=!!valeOnline(),ja=v&&!!denunciados&&denunciados.has("jogo"+matchId);
+ for(const id of["repbtn","rrep"]){const b=$(id);if(!b)continue;b.hidden=!v;b.disabled=ja;b.textContent=ja?"✓ Adversário denunciado":"⚑ Denunciar adversário"}
+}
+function abrirDenuncia(a){
+ dnA=a;const box=$("dncat"),jogo=a.tipo==="jogo";
+ $("dnt").textContent=jogo?"Denunciar adversário":"Denunciar mensagem";
+ $("dnsub").textContent=(jogo?"Por que você quer denunciar ":"Por que você quer denunciar esta mensagem de ")+(a.nome||"este jogador")+"?";
+ box.textContent="";
+ CATS[a.tipo].forEach(([v,t])=>{
+  const l=document.createElement("label"),i=document.createElement("input"),sp=document.createElement("span");
+  i.type="radio";i.name="dncat";i.value=v;i.onchange=()=>{$("dnok").disabled=false};sp.textContent=t;l.append(i,sp);box.append(l);
+ });
+ $("dnd").value="";$("dnst").textContent="";$("dnok").disabled=true;dnBusy=false;
+ $("dn").hidden=false;box.querySelector("input").focus();
+}
+function fechaDenuncia(){$("dn").hidden=true;dnA=null}
+$("dnx").onclick=fechaDenuncia;
+$("dn").addEventListener("click",e=>{if(e.target===$("dn"))fechaDenuncia()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dn").hidden)fechaDenuncia()});
+$("dnok").onclick=async()=>{
+ const c=document.querySelector('input[name="dncat"]:checked');
+ if(!c||!dnA||dnBusy||!db||!user)return;
+ dnBusy=true;$("dnok").disabled=true;$("dnst").textContent="Enviando…";
+ const a=dnA,det=limpaTxt($("dnd").value,300)||null;
+ const r=a.tipo==="jogo"?await db.rpc("denunciar_partida",{p_id:a.id,p_cat:c.value,p_detalhe:det}):await db.rpc("denunciar_mensagem",{p_id:a.id,p_cat:c.value,p_detalhe:det});
+ dnBusy=false;
+ if(r.error){$("dnst").textContent=r.error.message;$("dnok").disabled=false;return}
+ denunciados.add(a.tipo+a.id);
+ if(a.btn){a.btn.textContent="✓ Denunciada";a.btn.disabled=true}
+ fechaDenuncia();atualizaRep();toast("✓ Denúncia enviada. Obrigado!");
+};
+$("repbtn").onclick=$("rrep").onclick=()=>{if(valeOnline())abrirDenuncia({tipo:"jogo",id:matchId,nome:oppNome})};
 function cvReenviar(q){if(q.estado==="erro"){cvDesenha("fim");cvMandar(q)}}
 function abrirConversa(u,ap,volta){
  if(!db||!user)return;
