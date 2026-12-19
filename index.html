@@ -1494,10 +1494,12 @@ setInterval(clkTick,250);
 window.addEventListener("offline",()=>{euOff=Date.now()});
 function send(d){if(conn&&conn.open)conn.send(d)}
 /* ===== Chat da partida: vai direto pela conexão entre os dois jogadores (não passa pelo servidor e não fica salvo) ===== */
-let chMudo=false,chRx=0,chTx=0,tstTm=null;
+let chMudo=false,chRx=0,chTx=0,tstTm=null,chSeq=0,chEls=new Map();
 const limpaTxt=(s,max)=>String(s==null?"":s).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g," ").replace(/\s+/g," ").trim().slice(0,max);
 const hhmm=t=>{const d=t?new Date(t):new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
-function msgEl(txt,eu,hora){const m=document.createElement("div");m.className="m"+(eu?" eu":"");const s=document.createElement("span");s.textContent=txt;const t=document.createElement("small");t.textContent=hora;m.append(s,t);return m}
+const EST={pend:"Enviando…",env:"✓ Enviada",lido:"✓✓ Lida",erro:"Não enviada · toque para tentar de novo"};
+function msgEl(txt,eu,hora,est){const m=document.createElement("div");m.className="m"+(eu?" eu":"");m.dataset.h=hora;const s=document.createElement("span");s.textContent=txt;const t=document.createElement("small");t.textContent=hora+(est?" · "+EST[est]:"");m.append(s,t);return m}
+function setEst(m,est){const t=m.querySelector("small");if(t)t.textContent=m.dataset.h+(est?" · "+EST[est]:"")}
 function pushMsg(box,el,forcar){
  const perto=box.scrollHeight-box.scrollTop-box.clientHeight<60;
  box.append(el);while(box.children.length>150)box.firstChild.remove();
@@ -1509,22 +1511,25 @@ function toast(txt,fn){
  clearTimeout(tstTm);tstTm=setTimeout(()=>{b.hidden=true},6000);
 }
 function chatUI(){$("chat").hidden=!(net&&!local)}
-function chatReset(){chMudo=false;$("chlog").textContent="";$("chin").value="";$("chmute").setAttribute("aria-pressed","false");$("chmute").textContent="Silenciar";$("tst").hidden=true}
+function chatReset(){chMudo=false;chEls.clear();$("chlog").textContent="";$("chin").value="";$("chmute").setAttribute("aria-pressed","false");$("chmute").textContent="Silenciar";$("tst").hidden=true}
 function chatSys(t){const d=document.createElement("div");d.className="sys";d.textContent=t;pushMsg($("chlog"),d,true)}
 function chatEnviar(txt){
  const x=limpaTxt(txt,200);if(!x)return false;
  if(!net||!conn||!conn.open){chatSys("Sem conexão com o adversário.");return false}
  const n=Date.now();if(n-chTx<500)return false;chTx=n;
- send({t:"chat",x});pushMsg($("chlog"),msgEl(x,true,hhmm()),true);return true;
+ const k=++chSeq,el=msgEl(x,true,hhmm(),"env");chEls.set(k,el);
+ send({t:"chat",x,n:k});pushMsg($("chlog"),el,true);return true;
 }
 function chatReceber(d){
  if(!net||local||chMudo)return;
  const x=limpaTxt(d&&d.x,200);if(!x)return;
  const n=Date.now();if(n-chRx<300)return;chRx=n;
  pushMsg($("chlog"),msgEl(x,false,hhmm()));
+ if(Number.isInteger(d.n)&&d.n>0)send({t:"chatok",n:d.n});/* confirma que a mensagem foi vista */
  const r=$("chat").getBoundingClientRect();
  if(r.bottom<0||r.top>innerHeight)toast("💬 Nova mensagem do adversário",()=>{if(!$("res").hidden)$("rview").click();$("chat").scrollIntoView({block:"center",behavior:"smooth"})});
 }
+function chatOk(d){const el=chEls.get(d.n);if(el){setEst(el,"lido");chEls.delete(d.n)}}
 $("chenv").onclick=()=>{if(chatEnviar($("chin").value))$("chin").value="";$("chin").focus()};
 $("chin").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();if(chatEnviar($("chin").value))$("chin").value=""}};
 $("chmute").onclick=()=>{chMudo=!chMudo;$("chmute").setAttribute("aria-pressed",chMudo);$("chmute").textContent=chMudo?"Ativar":"Silenciar";chatSys(chMudo?"Você silenciou o chat do adversário.":"Chat do adversário ativado.")};
@@ -1618,6 +1623,7 @@ function receive(d){
  else if(d.t==="drawy"){if(drawOut&&!over){drawOut=false;end("draw","Empate por acordo.");render()}}
  else if(d.t==="drawn"){if(drawOut){drawOut=false;drawBlock=pm+5;msg="O adversário recusou o empate.";render()}}
  else if(d.t==="chat")chatReceber(d);
+ else if(d.t==="chatok")chatOk(d);
  else if(d.t==="again"){wantOpp=true;if(!tryAgain()){msg="O adversário quer revanche.";showRes=false;render()}}
 }
 function pull(){
@@ -1984,7 +1990,7 @@ async function contaPedidos(){
 }
 
 /* ===== Chat entre amigos: fica salvo no servidor; com a conversa aberta, busca novas mensagens a cada 3 s ===== */
-const cv={u:"",ap:"",ult:0,prim:0,ids:new Set(),msgs:[],busy:false,volta:null};
+const cv={u:"",ap:"",ult:0,prim:0,pend:[],lidaAte:0,ids:new Set(),msgs:[],busy:false,volta:null};
 let nlMap={},pedN=0,nlTot=0,nlInit=false;
 function rotAm(){const n=user?pedN+nlTot:0;$("toamigos").textContent=n?"Amigos ("+n+")":"Amigos"}
 function diaTxt(t){const d=new Date(t),h=new Date(),i=new Date(h-864e5),k=x=>x.toDateString();return k(d)===k(h)?"Hoje":k(d)===k(i)?"Ontem":d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"})}
@@ -1994,9 +2000,14 @@ function cvDesenha(modo){
  for(const m of cv.msgs){
   const dk=new Date(m.criada).toDateString();
   if(dk!==dia){dia=dk;const d=document.createElement("div");d.className="dia";d.textContent=diaTxt(m.criada);box.append(d)}
-  box.append(msgEl(m.texto,m.minha,hhmm(m.criada)));
+  box.append(msgEl(m.texto,m.minha,hhmm(m.criada),m.minha?(m.id<=cv.lidaAte?"lido":"env"):""));
  }
- if(!cv.msgs.length){const d=document.createElement("div");d.className="sys";d.textContent="Nenhuma mensagem ainda. Diga oi!";box.append(d)}
+ for(const q of cv.pend){
+  const el=msgEl(q.texto,true,hhmm(q.criada),q.estado);
+  if(q.estado==="erro"){el.style.cursor="pointer";el.tabIndex=0;el.setAttribute("role","button");el.onclick=()=>cvReenviar(q)}
+  box.append(el);
+ }
+ if(!cv.msgs.length&&!cv.pend.length){const d=document.createElement("div");d.className="sys";d.textContent="Nenhuma mensagem ainda. Diga oi!";box.append(d)}
  if(modo==="fim"||perto)box.scrollTop=box.scrollHeight;
  else if(modo==="ant")box.scrollTop=t0+(box.scrollHeight-h0);
  else box.scrollTop=t0;
@@ -2021,22 +2032,36 @@ async function cvBuscar(modo){
  if(lote.length)cv.ult=Math.max(cv.ult,...lote.map(m=>m.id));
  if(modo!=="novas"||novas.length)cvDesenha(modo==="ini"?"fim":modo==="ant"?"ant":"");
  if(modo==="ini"||novas.some(m=>!m.minha))atualizaNL();
+ cvLidas();
 }
-async function cvEnviar(){
+async function cvLidas(){
+ if(!cv.msgs.some(m=>m.minha&&m.id>cv.lidaAte))return;
+ const u=cv.u,{data,error}=await db.rpc("lida_ate",{p_usuario:u});
+ if(error||u!==cv.u||$("conversa").hidden)return;
+ const n=+data||0;
+ if(n>cv.lidaAte){cv.lidaAte=n;cvDesenha("")}
+}
+function cvEnviar(){
  const inp=$("cvin"),t=limpaTxt(inp.value,500);
  if(!t||!db||!user||!cv.u)return;
- $("cvenv").disabled=true;
- const{data,error}=await db.rpc("enviar_mensagem",{p_usuario:cv.u,p_texto:t});
- $("cvenv").disabled=false;
- if(error){$("cvst").textContent=error.message;return}
- $("cvst").textContent="";inp.value="";
- const x=data&&data[0];
- if(x&&!cv.ids.has(x.id)){cv.ids.add(x.id);cv.msgs.push({id:x.id,minha:true,texto:t,criada:x.criada});cv.msgs.sort((a,b)=>a.id-b.id);cvDesenha("fim")}
- inp.focus();cvBuscar("novas");
+ inp.value="";
+ const q={texto:t,estado:"pend",criada:new Date().toISOString(),u:cv.u};
+ cv.pend.push(q);cvDesenha("fim");cvMandar(q);inp.focus();
 }
+async function cvMandar(q){
+ q.estado="pend";
+ const{data,error}=await db.rpc("enviar_mensagem",{p_usuario:q.u,p_texto:q.texto});
+ if(!cv.pend.includes(q))return;/* trocou de conversa */
+ if(error){q.estado="erro";$("cvst").textContent=error.message;cvDesenha("fim");return}
+ $("cvst").textContent="";cv.pend=cv.pend.filter(x=>x!==q);
+ const x=data&&data[0];
+ if(x&&!cv.ids.has(x.id)){cv.ids.add(x.id);cv.msgs.push({id:x.id,minha:true,texto:q.texto,criada:x.criada});cv.msgs.sort((a,b)=>a.id-b.id)}
+ cvDesenha("fim");cvBuscar("novas");
+}
+function cvReenviar(q){if(q.estado==="erro"){cvDesenha("fim");cvMandar(q)}}
 function abrirConversa(u,ap,volta){
  if(!db||!user)return;
- Object.assign(cv,{u,ap,volta,ult:0,prim:0,ids:new Set(),msgs:[],busy:false});
+ Object.assign(cv,{u,ap,volta,pend:[],lidaAte:0,errCarga:false,ult:0,prim:0,ids:new Set(),msgs:[],busy:false});
  $("cvnome").textContent=ap;$("cvuser").textContent="@"+u;$("cvlog").textContent="";$("cvmais").hidden=true;$("cvin").value="";$("cvst").textContent="Carregando…";
  show("conversa");
  if(matchMedia("(pointer:fine)").matches)$("cvin").focus();
