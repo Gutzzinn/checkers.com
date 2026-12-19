@@ -562,6 +562,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <p class="sub" id="ahint"></p>
 <form id="aform" novalidate>
 <label class="fl" id="lap" hidden>Nome de usuário<input class="tx" id="ap" maxlength="16" placeholder="ex.: mestre_das_damas" autocomplete="username" autocapitalize="none" spellcheck="false"><small>3 a 16 letras sem acento, números ou _. É o seu @ no ranking e não muda depois.</small></label>
+<label class="fl" id="lapais" hidden>País<span class="paisw"><img class="flg" id="apaisflg" alt="" hidden><select class="msel" id="apais" aria-label="País"></select></span><small>Aparece como uma bandeirinha ao lado do seu nome. Você pode mudar ou remover depois.</small></label>
 <label class="fl">E-mail<input class="tx" id="em" type="email" placeholder="voce@email.com" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
 <label class="fl">Senha<span class="pwr"><input class="tx" id="pw" type="password" maxlength="72" placeholder="Sua senha" autocomplete="current-password"><button type="button" id="pwver" aria-label="Mostrar senha" title="Mostrar senha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span><small id="pwdica" hidden>Mínimo de 8 caracteres. Evite senhas comuns como 12345678.</small></label>
 <p class="amsg" id="amsg" role="status" aria-live="polite" hidden></p>
@@ -1397,9 +1398,14 @@ function paisImg(el,c){/* mostra a bandeira em <img class="flg">; some se não h
  el.alt=el.title=paisNome(c);el.hidden=false;
 }
 function paisInit(){
- const sel=$("pais");if(!sel||sel.options.length)return;
- const o0=document.createElement("option");o0.value="";o0.textContent="Não mostrar";sel.appendChild(o0);
- PAISES.map(c=>({c,n:paisNome(c)})).sort((a,b)=>a.c==="BR"?-1:b.c==="BR"?1:a.n.localeCompare(b.n,"pt-BR")).forEach(x=>{const o=document.createElement("option");o.value=x.c;o.textContent=x.n;sel.appendChild(o)});
+ ["pais","apais"].forEach(id=>{
+  const sel=$(id);if(!sel||sel.options.length)return;
+  const o0=document.createElement("option");o0.value="";o0.textContent="Não mostrar";sel.appendChild(o0);
+  PAISES.map(c=>({c,n:paisNome(c)})).sort((a,b)=>a.c==="BR"?-1:b.c==="BR"?1:a.n.localeCompare(b.n,"pt-BR")).forEach(x=>{const o=document.createElement("option");o.value=x.c;o.textContent=x.n;sel.appendChild(o)});
+ });
+}
+function paisPadrao(){/* sugere o país pelo idioma do navegador (pt-BR → BR); a pessoa pode trocar */
+ try{const l=(navigator.languages&&navigator.languages[0])||navigator.language||"",r=(l.split("-")[1]||"").toUpperCase();return PAISES.includes(r)?r:""}catch(e){return""}
 }
 function paisSync(){
  const sel=$("pais");if(!sel)return;paisInit();
@@ -1770,8 +1776,16 @@ function begin(color,id,uid,v,nome,foto,rkp){
  const rk=ranked;/* partidas valendo Elo contam em cada modalidade; amistosas não */
  matchId=rk?(id||null):null;oppUid=rk?(uid||null):null;oppElo=null;oppPais="";oppNome=String(nome||"").slice(0,20);oppFoto=okFoto(foto)?foto:"";
  if(db&&user&&oppUid&&matchId){
-  db.rpc("iniciar_partida",{p_id:matchId,p_adv:oppUid,p_mod:V.id}).then(()=>{});
-  db.rpc("ver_jogador",{p_id:oppUid,p_mod:V.id}).then(({data})=>{if(data&&data[0]&&matchId===id){oppElo=data[0].elo;if(data[0].apelido)oppNome=data[0].apelido;oppAv=avUrl(data[0].avatar);oppPais=/^[A-Z]{2}$/.test(data[0].pais||"")?data[0].pais:"";render()}});
+  /* nome, foto, Elo e país só valem depois que o servidor confirma que os dois jogadores se declararam adversários um do outro;
+     até lá (ou se o adversário disser ser quem não é) aparece só "Adversário", sem usar o que veio pela conexão */
+  oppNome="Adversário";oppFoto="";oppAv="";
+  const confere=n=>db.rpc("ver_adversario",{p_id:id}).then(({data})=>{
+   if(matchId!==id)return;
+   const x=data&&data[0];
+   if(x){oppElo=x.elo;if(x.apelido)oppNome=x.apelido;oppAv=avUrl(x.avatar);oppPais=/^[A-Z]{2}$/.test(x.pais||"")?x.pais:"";render();return}
+   if(n<15)setTimeout(()=>confere(n+1),1500);
+  });
+  db.rpc("iniciar_partida",{p_id:matchId,p_adv:oppUid,p_mod:V.id}).then(()=>confere(1));
  }
  net=true;me=color;inbox=[];wantMe=wantOpp=false;
  chatUI();
@@ -1870,6 +1884,11 @@ const SEM="Contas e ranking ainda não foram configurados.";
 let user=null;
 function cst(t){$("cst").textContent=t}
 let cpN=0;
+let orfasOk=false;
+async function limparOrfas(){/* remove do Storage os arquivos seus (com mais de 1 h) que nunca viraram mensagem */
+ if(orfasOk||!db||!user)return;orfasOk=true;
+ try{const{data}=await db.rpc("midias_orfas");if(Array.isArray(data)&&data.length)await db.storage.from("chat-midia").remove(data)}catch(e){}
+}
 async function carregarPerfil(){
  if(!db||!user){perfil=null;histSrv=null;geralTot=null;showElo();conta();fotoUI();setBadge($("toamigos"),0);return}
  const n=++cpN,{data}=await db.rpc("meu_perfil",{p_mod:V.id});
@@ -1877,7 +1896,7 @@ async function carregarPerfil(){
  perfil=data&&data[0]||null;showElo();conta();fotoUI();carregarGeral();
  if(!$("menu").hidden)histMenu();
  if(perfil&&perfil.avatar)baixarAvatar(perfil.avatar);
- contaPedidos();
+ contaPedidos();limparOrfas();
 }
 const SVKEY="damas-foto-sv";
 async function baixarAvatar(av){
@@ -1948,7 +1967,7 @@ let amodo="entrar";
 function amodoSet(m){
  amodo=m;const c=m==="criar";
  document.querySelectorAll("#atabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
- $("lap").hidden=!c;$("pwdica").hidden=!c;$("esqueci").hidden=c;
+ $("lap").hidden=!c;$("lapais").hidden=!c;$("pwdica").hidden=!c;$("esqueci").hidden=c;
  $("entrar").textContent=c?"Criar minha conta":"Entrar";
  $("pw").autocomplete=c?"new-password":"current-password";$("pw").placeholder=c?"Crie uma senha":"Sua senha";
  $("atroca").textContent=c?"Entrar":"Criar conta";$("atroca0").textContent=c?"Já tem conta?":"Ainda não tem conta?";
@@ -1970,8 +1989,13 @@ async function acessar(nova){
  if(nova){const f=senhaFraca(password,email,usuario);if(f){say(f);return}}
  if(nova&&!/^[A-Za-z0-9_]{3,16}$/.test(usuario)){say("O nome de usuário precisa ter de 3 a 16 letras sem acento, números ou _.");return}
  say("Aguarde…");
+ if(nova){
+  const{data:nd}=await db.rpc("nome_disponivel",{p_usuario:usuario});
+  if(nd==="reservado"){say("Esse nome de usuário é reservado. Escolha outro.");return}
+  if(nd==="usado"){say("Esse nome de usuário já está em uso. Escolha outro.");return}
+ }
  const{data,error}=nova
-  ?await db.auth.signUp({email,password,options:{data:{usuario},emailRedirectTo:location.origin+location.pathname}})
+  ?await db.auth.signUp({email,password,options:{data:{usuario,pais:$("apais").value||null},emailRedirectTo:location.origin+location.pathname}})
   :await db.auth.signInWithPassword({email,password});
 if(error){
   if(error.code==="weak_password"){say(FRACA);return}
@@ -1983,7 +2007,7 @@ if(error){
    if(c==="signup_disabled"||c==="email_provider_disabled"){say("Cadastros por e-mail estão desativados no Supabase.");return}
    if(c==="over_email_send_rate_limit"){say(MUITAS);return}
    if(c==="email_address_not_authorized"||/sending (confirmation|email)|not authorized/i.test(m)){say("O Supabase não conseguiu enviar o e-mail de confirmação. O envio padrão só atende a equipe do projeto; configure um SMTP próprio. ("+(c||error.status)+")");return}
-   if(/database error|unexpected_failure/i.test(m+c)){say("O banco recusou o cadastro. Esse nome de usuário já pode estar em uso, ou o SQL do banco não foi executado por completo. ("+(c||error.status)+")");return}
+   if(/database error|unexpected_failure/i.test(m+c)){say("O banco recusou o cadastro. Esse nome de usuário já pode estar em uso ou ser reservado, ou o SQL do banco não foi executado por completo. ("+(c||error.status)+")");return}
    say("Não foi possível cadastrar. ("+(c||error.status||"?")+": "+m+")");return;
   }
   if(/confirm/i.test(error.message||"")){mostraOk(email);return}
@@ -2385,7 +2409,7 @@ async function cvMandar(q){
   const path=user.id+"/"+uuid()+"."+q.arq.ext;
   const{error:e1}=await db.storage.from(BK).upload(path,q.arq.blob,{contentType:q.arq.mime,upsert:false});
   if(!cv.pend.includes(q))return;/* trocou de conversa */
-  if(e1){q.estado="erro";$("cvst").textContent="Não foi possível enviar o arquivo: "+e1.message;cvDesenha("fim");return}
+  if(e1){q.estado="erro";$("cvst").textContent=/row-level security|violates|policy/i.test(e1.message||"")?"Limite de envios ou de armazenamento atingido. Apague mensagens com arquivos antigos ou espere um pouco.":"Não foi possível enviar o arquivo: "+e1.message;cvDesenha("fim");return}
   q.path=path;
  }
  const{data,error}=await db.rpc("enviar_mensagem",{p_usuario:q.u,p_texto:q.texto||null,p_midia:q.path||null,p_tipo:q.path?q.tipo:null});
@@ -3002,6 +3026,8 @@ $("aokre").onclick=async()=>{
  let t=30;clearInterval(reT);b.textContent="Reenviar e-mail ("+t+")";
  reT=setInterval(()=>{t--;if(t<=0){clearInterval(reT);b.disabled=false;b.textContent="Reenviar e-mail"}else b.textContent="Reenviar e-mail ("+t+")"},1000);
 };
+paisInit();$("apais").value=paisPadrao();paisImg($("apaisflg"),$("apais").value);
+$("apais").onchange=()=>paisImg($("apaisflg"),$("apais").value);
 amodoSet("entrar");
 $("sair").onclick=async()=>{await db.auth.signOut()};
 $("apagarconta").onclick=async()=>{
