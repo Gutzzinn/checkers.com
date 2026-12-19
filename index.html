@@ -626,6 +626,10 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="lb" id="pfhl"></div>
 <div class="pfg"><div><b id="pfhv"></b><span>Vitórias suas</span></div><div><b id="pfhe"></b><span>Empates</span></div><div><b id="pfhd"></b><span>Derrotas suas</span></div></div>
 </div>
+<div id="pfg2" hidden>
+<div class="lb" id="pfgl"></div>
+<div class="pfg"><div><b id="pfgv"></b><span>Vitórias suas</span></div><div><b id="pfge"></b><span>Empates</span></div><div><b id="pfgd"></b><span>Derrotas suas</span></div></div>
+</div>
 <p class="sub" id="pftx"></p>
 <div id="pfhist" hidden><div class="lb" id="pfhlb">Suas últimas partidas</div><div class="hl" id="pfhl2"></div><button class="ghost" id="pfhall" style="margin-top:10px">Ver histórico completo</button></div>
 </div>
@@ -1848,16 +1852,19 @@ async function abrirPerfil(u,de,mod){
 }
 /* confronto direto: seu histórico (V/E/D) contra o jogador do perfil, na modalidade escolhida */
 async function pfConfronto(p){
- const box=$("pfh");box.hidden=true;
+ const box=$("pfh"),box2=$("pfg2");box.hidden=box2.hidden=true;
  if(!db||!user||p.eu)return;
  const mod=pfMod,alvo=p.usuario;
- const{data,error}=await db.rpc("confronto_direto",{p_usuario:alvo,p_mod:mod});
- if(error||mod!==pfMod||alvo!==pfUser&&alvo.toLowerCase()!==String(pfUser).toLowerCase())return;
- const r=data&&data[0];if(!r)return;
- const v=+r.v||0,e=+r.e||0,d=+r.d||0,t=v+e+d;
- $("pfhl").textContent=t?"Você contra "+p.apelido+" · "+t+(t===1?" partida":" partidas"):"Você contra "+p.apelido;
- $("pfhv").textContent=v;$("pfhe").textContent=e;$("pfhd").textContent=d;
- box.hidden=false;
+ const[a,b]=await Promise.all([db.rpc("confronto_direto",{p_usuario:alvo,p_mod:mod}),db.rpc("confronto_direto",{p_usuario:alvo,p_mod:null})]);
+ if(mod!==pfMod||alvo!==pfUser&&alvo.toLowerCase()!==String(pfUser).toLowerCase())return;
+ const pre=(r,el,txt,ids)=>{
+  const x=r.data&&r.data[0];if(r.error||!x)return;
+  const v=+x.v||0,e=+x.e||0,d=+x.d||0,t=v+e+d;
+  $(txt).textContent=(txt==="pfhl"?"Você contra "+p.apelido+" em "+VARS[mod].nome.toLowerCase():"Embate geral · todas as modalidades")+" · "+t+(t===1?" partida":" partidas");
+  $(ids[0]).textContent=v;$(ids[1]).textContent=e;$(ids[2]).textContent=d;el.hidden=false;
+ };
+ pre(a,box,"pfhl",["pfhv","pfhe","pfhd"]);
+ pre(b,box2,"pfgl",["pfgv","pfge","pfgd"]);
 }
 async function pfAmigo(p){
  const b=$("pfamigo");b.hidden=true;$("pfdes").hidden=true;$("pfmsg").hidden=true;
