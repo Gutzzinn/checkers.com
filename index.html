@@ -187,6 +187,21 @@ details p{margin:8px 0 0}
 .rk{width:100%;border-collapse:collapse;text-align:center}.rk td,.rk th{padding:.5rem .3rem;border-bottom:1px solid var(--line)}.rk th{color:var(--mute);font-weight:600}
 .rk td:nth-child(2),.rk th:nth-child(2){text-align:left}.rk tr.eu{font-weight:700;color:var(--actx)}.rk tbody tr{cursor:pointer}.rk tbody tr:hover{background:var(--bg)}.rk .lk{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 .amg>div{display:flex;align-items:center;gap:8px;margin-top:6px}.amg .frm{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}.amg .frm:hover{background:var(--bg)}.amg .frm span{flex:1;min-width:0;overflow-wrap:anywhere}.amg .frm em{font-style:normal;color:var(--mute)}.amg .chip{flex:none;min-height:34px;padding:6px 12px;font-size:13px}.amg img,.amg i{width:28px;height:28px;flex:none;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.amg i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}#amigos{max-width:480px;margin:18px auto 0}#amigos h1{font-family:var(--fh);font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}#amigos>p{color:var(--mute);margin:0 0 26px}#amigos .card{margin-bottom:12px}#pfamigo{margin-bottom:10px}
+/* chat (partida e amigos) */
+.amg>div{flex-wrap:wrap}.amg .frm{flex:1 1 170px}
+.msgs{display:flex;flex-direction:column;gap:4px;height:150px;overflow-y:auto;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:14px;overscroll-behavior:contain}
+.msgs .m{max-width:85%;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);align-self:flex-start;overflow-wrap:anywhere;line-height:1.35;white-space:pre-wrap}
+.msgs .m.eu{align-self:flex-end;background:var(--acc);color:var(--on);border-color:var(--acc)}
+.msgs .m small{display:block;margin-top:1px;font-size:11px;opacity:.7;text-align:right}
+.msgs .dia,.msgs .sys{align-self:center;margin:4px 0;color:var(--mute);font-size:12px;text-align:center}
+.msgf{display:flex;gap:8px;margin-top:8px}.msgf .tx{flex:1;min-width:0;padding:.6rem .75rem}.msgf .go{width:auto;min-height:0;margin:0;padding:8px 16px;font-size:15px}
+.chat{margin:0 0 10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.chat .msgs{background:var(--panel)}
+.chh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.chh .chip,.chq .chip{min-height:30px;padding:4px 10px;font-size:13px}
+.chq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nb{display:inline-block;min-width:18px;margin-left:6px;padding:0 6px;border-radius:9px;background:var(--loss);color:#fff;font-size:12px;font-weight:700;line-height:18px;text-align:center}
+#conversa{max-width:480px;margin:18px auto 0}#conversa h1{font-family:var(--fh);font-size:34px;line-height:1.05;letter-spacing:-.03em;margin:0 0 4px;overflow-wrap:anywhere}
+#conversa .us{color:var(--mute);margin:0 0 14px}#conversa .msgs{height:min(55vh,420px)}#cvst{min-height:1.5em;margin:0 0 8px;color:var(--mute)}
+#tst{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;max-width:min(440px,calc(100vw - 24px));padding:10px 18px;border:1px solid var(--actx);border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;font-weight:600;box-shadow:var(--sh);cursor:pointer}
 #bres:empty{display:none}.bres button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}.bres button:hover{background:var(--bg)}.bres button span{flex:1;min-width:0;overflow-wrap:anywhere}.bres button em{font-style:normal;color:var(--mute)}
 .bres img,.bres i{width:28px;height:28px;flex:none;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.bres i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}
 .pf .av{width:84px;height:84px;border-radius:18px}.pf .av img{border-radius:17px}.pf .av b{font:700 34px var(--fh);color:var(--mute)}.pf .nm{font:700 22px/1.2 var(--fh);overflow-wrap:anywhere}.pf .us{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
@@ -562,6 +577,17 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="card" id="alc"><div class="lb">Seus amigos</div><div class="amg" id="alist"></div></div>
 <button class="ghost" id="amback">Voltar</button>
 </section>
+<section id="conversa" hidden>
+<h1 id="cvnome"></h1>
+<p class="us" id="cvuser"></p>
+<p id="cvst" aria-live="polite"></p>
+<div class="card">
+<button class="ghost" id="cvmais" type="button" hidden>Mensagens anteriores</button>
+<div class="msgs" id="cvlog" role="log" aria-label="Mensagens"></div>
+<div class="msgf"><input class="tx" id="cvin" maxlength="500" autocomplete="off" placeholder="Mensagem" aria-label="Mensagem"><button class="go" id="cvenv" type="button">Enviar</button></div>
+</div>
+<button class="ghost" id="cvback" type="button" style="margin-top:12px">Voltar</button>
+</section>
 <section id="historico" hidden>
 <h1 id="hh1">Histórico</h1>
 <p id="hst">Partidas online confirmadas ficam na sua conta; as demais, neste aparelho.</p>
@@ -604,6 +630,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div id="pfhist" hidden><div class="lb" id="pfhlb">Suas últimas partidas</div><div class="hl" id="pfhl2"></div><button class="ghost" id="pfhall" style="margin-top:10px">Ver histórico completo</button></div>
 </div>
 <button class="go" id="pfdes" hidden></button>
+<button class="go out" id="pfmsg" hidden></button>
 <button class="go" id="pfamigo" hidden></button>
 <button class="ghost" id="pfback">Voltar</button>
 </section>
@@ -619,6 +646,12 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <h2 id="gt">Partida contra o computador</h2>
 <p id="st" aria-live="polite"></p>
 <div class="info" id="info"></div>
+<div class="chat" id="chat" hidden>
+<div class="chh"><b>Chat da partida</b><button class="chip" id="chmute" type="button" aria-pressed="false">Silenciar</button></div>
+<div class="msgs" id="chlog" role="log" aria-label="Mensagens da partida"></div>
+<div class="chq" id="chq"></div>
+<div class="msgf"><input class="tx" id="chin" maxlength="200" autocomplete="off" placeholder="Mensagem" aria-label="Mensagem para o adversário"><button class="go" id="chenv" type="button">Enviar</button></div>
+</div>
 <div class="dq" id="drawq" hidden><b id="drawt">O adversário propõe empate.</b><div class="duo"><button class="go" id="dacc">Aceitar</button><button class="ghost" id="drec">Recusar</button></div></div>
 <button class="ghost" id="drawb" hidden>Propor empate</button>
 <button class="ghost" id="quit">Abortar partida</button>
@@ -629,6 +662,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 </aside>
 </main>
 </div>
+<div role="status" aria-live="polite"><button id="tst" type="button" hidden></button></div>
 <script>
 (function(){
  const $=id=>document.getElementById(id);
@@ -1300,7 +1334,7 @@ $("fesc").onclick=()=>$("finp").click();
 $("finp").onchange=e=>{lerFoto(e.target.files[0]);e.target.value=""};
 $("frem").onclick=async()=>{setFoto("");if(typeof removerAvatar==="function"&&user&&perfil&&perfil.avatar)await removerAvatar()};
 fotoUI();
-function show(id){if(id!=="replay")rpFecha();for(const x of ["menu","setup","online","rank","historico","perfil","amigos","replay","game"])$(x).hidden=x!==id;$("hmenu").hidden=id==="menu";hm=false;$("hmenu").textContent="← Menu";trava();if(id==="menu")histMenu();window.scrollTo(0,0)}
+function show(id){if(id!=="replay")rpFecha();for(const x of ["menu","setup","online","rank","historico","perfil","amigos","conversa","replay","game"])$(x).hidden=x!==id;$("hmenu").hidden=id==="menu";hm=false;$("hmenu").textContent="← Menu";trava();if(id==="menu")histMenu();window.scrollTo(0,0)}
 function mrender(){
  document.querySelectorAll("#mlv button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.l===level));
  document.querySelectorAll("#mcl button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c===mc));
@@ -1455,10 +1489,47 @@ function clkTick(){
 setInterval(clkTick,250);
 window.addEventListener("offline",()=>{euOff=Date.now()});
 function send(d){if(conn&&conn.open)conn.send(d)}
+/* ===== Chat da partida: vai direto pela conexão entre os dois jogadores (não passa pelo servidor e não fica salvo) ===== */
+let chMudo=false,chRx=0,chTx=0,tstTm=null;
+const limpaTxt=(s,max)=>String(s==null?"":s).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g," ").replace(/\s+/g," ").trim().slice(0,max);
+const hhmm=t=>{const d=t?new Date(t):new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+function msgEl(txt,eu,hora){const m=document.createElement("div");m.className="m"+(eu?" eu":"");const s=document.createElement("span");s.textContent=txt;const t=document.createElement("small");t.textContent=hora;m.append(s,t);return m}
+function pushMsg(box,el,forcar){
+ const perto=box.scrollHeight-box.scrollTop-box.clientHeight<60;
+ box.append(el);while(box.children.length>150)box.firstChild.remove();
+ if(forcar||perto)box.scrollTop=box.scrollHeight;
+}
+function toast(txt,fn){
+ const b=$("tst");b.textContent=txt;b.hidden=false;
+ b.onclick=()=>{b.hidden=true;clearTimeout(tstTm);if(fn)fn()};
+ clearTimeout(tstTm);tstTm=setTimeout(()=>{b.hidden=true},6000);
+}
+function chatUI(){$("chat").hidden=!(net&&!local)}
+function chatReset(){chMudo=false;$("chlog").textContent="";$("chin").value="";$("chmute").setAttribute("aria-pressed","false");$("chmute").textContent="Silenciar";$("tst").hidden=true}
+function chatSys(t){const d=document.createElement("div");d.className="sys";d.textContent=t;pushMsg($("chlog"),d,true)}
+function chatEnviar(txt){
+ const x=limpaTxt(txt,200);if(!x)return false;
+ if(!net||!conn||!conn.open){chatSys("Sem conexão com o adversário.");return false}
+ const n=Date.now();if(n-chTx<500)return false;chTx=n;
+ send({t:"chat",x});pushMsg($("chlog"),msgEl(x,true,hhmm()),true);return true;
+}
+function chatReceber(d){
+ if(!net||local||chMudo)return;
+ const x=limpaTxt(d&&d.x,200);if(!x)return;
+ const n=Date.now();if(n-chRx<300)return;chRx=n;
+ pushMsg($("chlog"),msgEl(x,false,hhmm()));
+ const r=$("chat").getBoundingClientRect();
+ if(r.bottom<0||r.top>innerHeight)toast("💬 Nova mensagem do adversário",()=>{if(!$("res").hidden)$("rview").click();$("chat").scrollIntoView({block:"center",behavior:"smooth"})});
+}
+$("chenv").onclick=()=>{if(chatEnviar($("chin").value))$("chin").value="";$("chin").focus()};
+$("chin").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();if(chatEnviar($("chin").value))$("chin").value=""}};
+$("chmute").onclick=()=>{chMudo=!chMudo;$("chmute").setAttribute("aria-pressed",chMudo);$("chmute").textContent=chMudo?"Ativar":"Silenciar";chatSys(chMudo?"Você silenciou o chat do adversário.":"Chat do adversário ativado.")};
+["Boa jogada!","Boa partida!","Boa sorte!","Obrigado!"].forEach(t=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=t;b.onclick=()=>chatEnviar(t);$("chq").append(b)});
 function leave(){
  desCancelaSrv();parar();local=false;drawOut=drawIn=false;
  const p=peer;peer=null;conn=null;net=false;room="";matchId=oppUid=oppElo=null;oppNome="";oppFoto="";oppAv="";inbox=[];wantMe=wantOpp=false;
  if(p)setTimeout(()=>p.destroy(),200);
+ chatReset();chatUI();
  $("room").hidden=true;$("host").disabled=$("join").disabled=false;ovar();ost("");
 }
 function newPeer(id){
@@ -1527,6 +1598,7 @@ function begin(color,id,uid,v,nome,foto){
   db.rpc("ver_jogador",{p_id:oppUid,p_mod:V.id}).then(({data})=>{if(data&&data[0]&&matchId===id){oppElo=data[0].elo;if(data[0].apelido)oppNome=data[0].apelido;oppAv=avUrl(data[0].avatar);render()}});
  }
  net=true;me=color;inbox=[];wantMe=wantOpp=false;
+ chatUI();
  show("game");start();
 }
 function receive(d){
@@ -1541,6 +1613,7 @@ function receive(d){
  else if(d.t==="drawo"){if(net&&!over&&!drawIn&&hist.length>=3){drawIn=true;msg="O adversário propõe empate.";render()}}
  else if(d.t==="drawy"){if(drawOut&&!over){drawOut=false;end("draw","Empate por acordo.");render()}}
  else if(d.t==="drawn"){if(drawOut){drawOut=false;drawBlock=pm+5;msg="O adversário recusou o empate.";render()}}
+ else if(d.t==="chat")chatReceber(d);
  else if(d.t==="again"){wantOpp=true;if(!tryAgain()){msg="O adversário quer revanche.";showRes=false;render()}}
 }
 function pull(){
@@ -1787,14 +1860,16 @@ async function pfConfronto(p){
  box.hidden=false;
 }
 async function pfAmigo(p){
- const b=$("pfamigo");b.hidden=true;$("pfdes").hidden=true;
+ const b=$("pfamigo");b.hidden=true;$("pfdes").hidden=true;$("pfmsg").hidden=true;
  if(!db||!user||p.eu)return;
  const{data}=await db.rpc("relacao_com",{p_usuario:p.usuario});
  if(pfUser!==p.usuario&&pfUser.toLowerCase()!==p.usuario.toLowerCase())return;
  const rel=data||"nenhuma",u=p.usuario;
  const A={nenhuma:["Adicionar amigo",()=>db.rpc("pedir_amizade",{p_usuario:u})],enviado:["Pedido enviado · cancelar",()=>db.rpc("remover_amizade",{p_usuario:u})],recebido:["Aceitar pedido de amizade",()=>db.rpc("responder_amizade",{p_usuario:u,p_aceitar:true})],amigo:["Amigos ✓ · desfazer",()=>db.rpc("remover_amizade",{p_usuario:u})]}[rel];
  if(!A)return;
- if(rel==="amigo"){const bd=$("pfdes"),m=pfMod;bd.textContent="Desafiar para uma partida de "+VARS[m].nome.toLowerCase();bd.hidden=false;bd.onclick=()=>desafiar(p.usuario,p.apelido,m)}
+ if(rel==="amigo"){const bd=$("pfdes"),m=pfMod;bd.textContent="Desafiar para uma partida de "+VARS[m].nome.toLowerCase();bd.hidden=false;bd.onclick=()=>desafiar(p.usuario,p.apelido,m);
+  const bm=$("pfmsg"),q=nlMap[p.usuario]?nlMap[p.usuario].q:0;bm.textContent="Enviar mensagem"+(q?" ("+q+")":"");bm.hidden=false;
+  bm.onclick=()=>abrirConversa(p.usuario,p.apelido,()=>abrirPerfil(p.usuario,pfDe,pfMod))}
  b.textContent=A[0];b.className=rel==="nenhuma"||rel==="recebido"?"go":"ghost";b.hidden=false;b.disabled=false;
  b.onclick=async()=>{
   if(rel==="amigo"&&!confirm("Desfazer a amizade com "+p.apelido+"?"))return;
@@ -1842,9 +1917,10 @@ function linhaAm(j,acoes){
  if(j.relacao==="amigo"&&typeof j.online==="boolean"){const d=document.createElement("span");d.className="dot"+(j.online?" on":"");d.title=j.online?"Online":"Offline";d.setAttribute("role","img");d.setAttribute("aria-label",j.online?"Online":"Offline");b.append(d)}
  b.append(t,e);b.onclick=()=>abrirPerfil(j.usuario,"amigos",V.id);
  r.append(b);
- for(const [txt,fn,off] of acoes){
+ for(const [txt,fn,off,nb] of acoes){
   const a=document.createElement("button");a.type="button";a.className="chip";a.textContent=txt;a.disabled=!!off;
   if(fn)a.onclick=async()=>{a.disabled=true;const{error}=await fn();if(error)$("amst").textContent=error.message;else $("amst").textContent="";await amigos(true);buscarAm()};
+  if(nb){const c=document.createElement("span");c.className="nb";c.textContent=nb>99?"99+":nb;c.setAttribute("aria-label",nb+" não lidas");a.append(c)}
   r.append(a);
  }
  return r;
@@ -1854,11 +1930,12 @@ const acAm={
  ok:u=>["Aceitar",()=>db.rpc("responder_amizade",{p_usuario:u,p_aceitar:true})],
  no:u=>["Recusar",()=>db.rpc("responder_amizade",{p_usuario:u,p_aceitar:false})],
  can:u=>["Cancelar",()=>db.rpc("remover_amizade",{p_usuario:u})],
+msg:(u,ap)=>["Mensagem",()=>{abrirConversa(u,ap,()=>amigos());return Promise.resolve({error:null})},0,nlMap[u]?nlMap[u].q:0],
  des:(u,ap)=>["Desafiar",()=>{desafiar(u,ap);return Promise.resolve({error:null})}],
  del:u=>["Remover",()=>{if(!confirm("Desfazer esta amizade?"))return Promise.resolve({error:null});return db.rpc("remover_amizade",{p_usuario:u})}]
 };
 function acoesRel(j){
- return {nenhuma:[acAm.add(j.usuario)],recebido:[acAm.ok(j.usuario),acAm.no(j.usuario)],enviado:[["Enviado",null,1],acAm.can(j.usuario)],amigo:[["Amigo ✓",null,1],acAm.des(j.usuario,j.apelido)],eu:[]}[j.relacao]||[];
+ return {nenhuma:[acAm.add(j.usuario)],recebido:[acAm.ok(j.usuario),acAm.no(j.usuario)],enviado:[["Enviado",null,1],acAm.can(j.usuario)],amigo:[["Amigo ✓",null,1],acAm.msg(j.usuario,j.apelido),acAm.des(j.usuario,j.apelido)],eu:[]}[j.relacao]||[];
 }
 async function amigos(quieto){
  if(!quieto)show("amigos");
@@ -1872,10 +1949,10 @@ async function amigos(quieto){
  const rec=data.filter(j=>j.relacao==="recebido"),res=data.filter(j=>j.relacao!=="recebido");
  $("apenl").textContent="";$("alist").textContent="";
  rec.forEach(j=>$("apenl").append(linhaAm(j,acoesRel(j))));
- res.forEach(j=>$("alist").append(linhaAm(j,j.relacao==="amigo"?[acAm.des(j.usuario,j.apelido),acAm.del(j.usuario)]:[["Enviado",null,1],acAm.can(j.usuario)])));
+ res.forEach(j=>$("alist").append(linhaAm(j,j.relacao==="amigo"?[acAm.msg(j.usuario,j.apelido),acAm.des(j.usuario,j.apelido),acAm.del(j.usuario)]:[["Enviado",null,1],acAm.can(j.usuario)])));
  if(!res.length){const p=document.createElement("p");p.className="sub";p.style.marginTop="8px";p.textContent="Você ainda não tem amigos. Busque um jogador acima ou toque num nome do ranking.";$("alist").append(p)}
  $("apen").hidden=!rec.length;$("alc").hidden=false;
- const n=rec.length;$("toamigos").textContent=n?"Amigos ("+n+")":"Amigos";
+ pedN=rec.length;rotAm();
 }
 let at=null,an=0;
 async function buscarAm(){
@@ -1894,11 +1971,97 @@ $("aq").oninput=()=>{clearTimeout(at);at=setTimeout(buscarAm,350)};
 $("toamigos").onclick=()=>{$("aq").value="";$("ares").textContent="";amigos()};
 $("amback").onclick=()=>show("menu");
 async function contaPedidos(){
- if(!db||!user){$("toamigos").textContent="Amigos";return}
+ if(!db||!user){pedN=0;rotAm();return}
  const{data}=await db.rpc("meus_amigos",{p_mod:V.id});
- const n=data?data.filter(j=>j.relacao==="recebido").length:0;
- $("toamigos").textContent=n?"Amigos ("+n+")":"Amigos";
+ pedN=data?data.filter(j=>j.relacao==="recebido").length:0;rotAm();
 }
+
+/* ===== Chat entre amigos: fica salvo no servidor; com a conversa aberta, busca novas mensagens a cada 3 s ===== */
+const cv={u:"",ap:"",ult:0,prim:0,ids:new Set(),msgs:[],busy:false,volta:null};
+let nlMap={},pedN=0,nlTot=0,nlInit=false;
+function rotAm(){const n=user?pedN+nlTot:0;$("toamigos").textContent=n?"Amigos ("+n+")":"Amigos"}
+function diaTxt(t){const d=new Date(t),h=new Date(),i=new Date(h-864e5),k=x=>x.toDateString();return k(d)===k(h)?"Hoje":k(d)===k(i)?"Ontem":d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"})}
+function cvDesenha(modo){
+ const box=$("cvlog"),h0=box.scrollHeight,t0=box.scrollTop,perto=h0-t0-box.clientHeight<60;
+ box.textContent="";let dia="";
+ for(const m of cv.msgs){
+  const dk=new Date(m.criada).toDateString();
+  if(dk!==dia){dia=dk;const d=document.createElement("div");d.className="dia";d.textContent=diaTxt(m.criada);box.append(d)}
+  box.append(msgEl(m.texto,m.minha,hhmm(m.criada)));
+ }
+ if(!cv.msgs.length){const d=document.createElement("div");d.className="sys";d.textContent="Nenhuma mensagem ainda. Diga oi!";box.append(d)}
+ if(modo==="fim"||perto)box.scrollTop=box.scrollHeight;
+ else if(modo==="ant")box.scrollTop=t0+(box.scrollHeight-h0);
+ else box.scrollTop=t0;
+}
+/* modo: "ini" (últimas 50), "novas" (depois da última recebida) ou "ant" (antes da mais antiga) */
+async function cvBuscar(modo){
+ if(!db||!user||!cv.u||cv.busy)return;
+ cv.busy=true;const u=cv.u,args={p_usuario:u,p_limit:modo==="novas"?100:50};
+ if(modo==="novas")args.p_depois=cv.ult;
+ if(modo==="ant")args.p_antes=cv.prim;
+ const{data,error}=await db.rpc("ler_conversa",args);
+ cv.busy=false;
+ if(u!==cv.u||$("conversa").hidden)return;
+ if(error){$("cvst").textContent="Não foi possível carregar as mensagens.";cv.errCarga=true;return}
+ if(cv.errCarga||$("cvst").textContent==="Carregando…"){$("cvst").textContent="";cv.errCarga=false}
+ const lote=data||[],novas=lote.filter(m=>!cv.ids.has(m.id));
+ novas.forEach(m=>cv.ids.add(m.id));
+ if(modo==="ant")cv.msgs=novas.concat(cv.msgs);else cv.msgs=cv.msgs.concat(novas);
+ cv.msgs.sort((a,b)=>a.id-b.id);
+ if(modo!=="novas")$("cvmais").hidden=lote.length<50;
+ if(cv.msgs.length)cv.prim=cv.msgs[0].id;
+ if(lote.length)cv.ult=Math.max(cv.ult,...lote.map(m=>m.id));
+ if(modo!=="novas"||novas.length)cvDesenha(modo==="ini"?"fim":modo==="ant"?"ant":"");
+ if(modo==="ini"||novas.some(m=>!m.minha))atualizaNL();
+}
+async function cvEnviar(){
+ const inp=$("cvin"),t=limpaTxt(inp.value,500);
+ if(!t||!db||!user||!cv.u)return;
+ $("cvenv").disabled=true;
+ const{data,error}=await db.rpc("enviar_mensagem",{p_usuario:cv.u,p_texto:t});
+ $("cvenv").disabled=false;
+ if(error){$("cvst").textContent=error.message;return}
+ $("cvst").textContent="";inp.value="";
+ const x=data&&data[0];
+ if(x&&!cv.ids.has(x.id)){cv.ids.add(x.id);cv.msgs.push({id:x.id,minha:true,texto:t,criada:x.criada});cv.msgs.sort((a,b)=>a.id-b.id);cvDesenha("fim")}
+ inp.focus();cvBuscar("novas");
+}
+function abrirConversa(u,ap,volta){
+ if(!db||!user)return;
+ Object.assign(cv,{u,ap,volta,ult:0,prim:0,ids:new Set(),msgs:[],busy:false});
+ $("cvnome").textContent=ap;$("cvuser").textContent="@"+u;$("cvlog").textContent="";$("cvmais").hidden=true;$("cvin").value="";$("cvst").textContent="Carregando…";
+ show("conversa");
+ if(matchMedia("(pointer:fine)").matches)$("cvin").focus();
+ cvBuscar("ini");
+}
+$("cvenv").onclick=cvEnviar;
+$("cvin").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();cvEnviar()}};
+$("cvmais").onclick=()=>cvBuscar("ant");
+$("cvback").onclick=()=>{const v=cv.volta;cv.u="";if(v)v();else amigos()};
+/* mensagens não lidas: número no botão Amigos, na lista e um aviso quando chega mensagem nova */
+async function atualizaNL(){
+ if(!db)return;
+ if(!user){nlMap={};nlTot=0;nlInit=false;rotAm();return}
+ if(document.hidden)return;
+ const{data,error}=await db.rpc("mensagens_nao_lidas");
+ if(error||!user)return;
+ const aberta=!$("conversa").hidden?cv.u:"",m={};let tot=0,mudou=false,avisar=null;
+ for(const r of data||[]){
+  if(r.usuario===aberta)continue;/* essa conversa já está sendo lida */
+  m[r.usuario]={ap:r.apelido,q:r.qtd};tot+=r.qtd;
+  const antes=nlMap[r.usuario]?nlMap[r.usuario].q:0;
+  if(r.qtd!==antes)mudou=true;
+  if(nlInit&&r.qtd>antes)avisar=r;
+ }
+ if(Object.keys(nlMap).length!==Object.keys(m).length)mudou=true;
+ nlMap=m;nlTot=tot;nlInit=true;rotAm();
+ if(mudou&&!$("amigos").hidden)amigos(true);
+ if(avisar&&$("game").hidden)toast("💬 Nova mensagem de "+avisar.apelido,()=>abrirConversa(avisar.usuario,avisar.apelido,()=>amigos()));
+}
+setInterval(()=>{if(db&&user&&!document.hidden&&!$("conversa").hidden)cvBuscar("novas")},3000);
+setInterval(atualizaNL,10000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualizaNL()});
 function abrirConta(){
  conta();$("cfg").hidden=false;
  const b=document.querySelector('#ctabs button[data-t="conta"]');if(b)b.click();
@@ -2372,13 +2535,14 @@ if(db)db.auth.onAuthStateChange((ev,sessao)=>{
  if(ev==="SIGNED_OUT")recup=false;
  conta();
  setTimeout(async()=>{
-  if(!user){perfil=null;showElo();conta();fotoUI();return}
+  if(!user){perfil=null;showElo();conta();fotoUI();atualizaNL();if(!$("conversa").hidden){cv.u="";show("menu")}return}
   await db.rpc("fechar_pendentes");
   loadElo();
   if(elo.pendOn&&elo.pendOn.id!==matchId){const id=elo.pendOn.id;elo.pendOn=null;saveElo();await relatar(id,"loss")}
   await carregarPerfil();
   pingOn();
   checarDesafios();
+  atualizaNL();
  },0);
 });
 async function pingOn(){if(db&&user&&!document.hidden)db.rpc("ping_online").then(()=>{})}
