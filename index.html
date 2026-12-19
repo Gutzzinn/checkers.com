@@ -173,6 +173,7 @@ details p{margin:8px 0 0}
 .tx{font:inherit;padding:.75rem;border:1.5px solid var(--line2);border-radius:10px;background:var(--bg);color:inherit;width:100%;box-sizing:border-box}
 .inp:focus,.tx:focus{outline:0;border-color:var(--actx);box-shadow:0 0 0 3px color-mix(in srgb,var(--actx) 28%,transparent)}
 #fora[hidden],#dentro[hidden]{display:none}
+#dsf{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;width:min(440px,calc(100vw - 24px));box-sizing:border-box;background:var(--panel);border:1px solid var(--actx);border-radius:16px;padding:14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px}#dsf[hidden]{display:none}#dsf .dsft{font-weight:600}#dsf .dsfb{display:flex;gap:8px}#dsf .dsfb button{flex:1;margin:0}
 .rk{width:100%;border-collapse:collapse;text-align:center}.rk td,.rk th{padding:.5rem .3rem;border-bottom:1px solid var(--line)}.rk th{color:var(--mute);font-weight:600}
 .rk td:nth-child(2),.rk th:nth-child(2){text-align:left}.rk tr.eu{font-weight:700;color:var(--actx)}.rk tbody tr{cursor:pointer}.rk tbody tr:hover{background:var(--bg)}.rk .lk{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 .amg>div{display:flex;align-items:center;gap:8px;margin-top:6px}.amg .frm{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}.amg .frm:hover{background:var(--bg)}.amg .frm span{flex:1;min-width:0;overflow-wrap:anywhere}.amg .frm em{font-style:normal;color:var(--mute)}.amg .chip{flex:none;min-height:34px;padding:6px 12px;font-size:13px}.amg img,.amg i{width:28px;height:28px;flex:none;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.amg i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}#amigos{max-width:480px;margin:18px auto 0}#amigos h1{font-family:var(--fh);font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}#amigos>p{color:var(--mute);margin:0 0 26px}#amigos .card{margin-bottom:12px}#pfamigo{margin-bottom:10px}
@@ -382,6 +383,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <path d="M18.5 28a19 19 0 0 1 17-12" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>
 <g transform="translate(24 22.5)" fill="url(#lr)" class="crown" stroke-width=".9" stroke-linejoin="round"><path d="M3.5 18.5 2.5 8l5.5 4.5L12 5l4 7.5L21.5 8l-1 10.5z"/><rect x="3.5" y="19.8" width="17" height="2.6" rx="1"/><circle cx="2.5" cy="7.5" r="1.5"/><circle cx="12" cy="4.5" r="1.5"/><circle cx="21.5" cy="7.5" r="1.5"/></g>
 </svg><div class="logo">checkers<span>.com</span></div></div><div class="hr"><p id="hsub">Damas brasileiras online</p><button class="ghost hm" id="hmenu" hidden>← Menu</button><button class="gear" id="gear" aria-label="Configurações"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></header>
+<div id="dsf" hidden role="alertdialog" aria-live="assertive" aria-label="Desafio recebido"><div class="dsft" id="dsft"></div><div class="dsfb"><button class="go" id="dsfok" type="button">Aceitar</button><button class="ghost" id="dsfno" type="button">Recusar</button></div></div>
 <div class="ov" id="cfg" hidden role="dialog" aria-modal="true" aria-labelledby="ct"><div class="rc cfgc"><div class="rt" id="ct">Configurações</div>
 <div class="seg tabs" id="ctabs"><button data-t="cores" aria-pressed="true">Estilo</button><button data-t="tab" aria-pressed="false">Tabuleiro</button><button data-t="som" aria-pressed="false">Som</button><button data-t="jogo" aria-pressed="false">Jogo</button><button data-t="conta" aria-pressed="false">Conta</button></div>
 <div id="tp-cores">
@@ -543,6 +545,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <p class="sub" id="pftx"></p>
 <div id="pfhist" hidden><div class="lb" id="pfhlb">Suas últimas partidas</div><div class="hl" id="pfhl2"></div><button class="ghost" id="pfhall" style="margin-top:10px">Ver histórico completo</button></div>
 </div>
+<button class="go" id="pfdes" hidden></button>
 <button class="go" id="pfamigo" hidden></button>
 <button class="ghost" id="pfback">Voltar</button>
 </section>
@@ -1243,6 +1246,9 @@ $("hmenu").onclick=()=>{
 /* ===== Online (PeerJS): quem cria a sala é o anfitrião; cada lado valida os lances recebidos ===== */
 const PRE="damasbr-sala-";
 let peer=null,conn=null,net=false,room="",isHost=false,oc=0,inbox=[],wantMe=false,wantOpp=false;
+let desafiando=false,tmDes=null,tmDesFim=null;
+function desLimpa(){clearInterval(tmDes);clearTimeout(tmDesFim);tmDes=tmDesFim=null}
+function desCancelaSrv(){const f=desafiando;desafiando=false;desLimpa();if(f&&typeof db!=="undefined"&&db&&user)db.rpc("cancelar_desafio").then(()=>{})}
 const opp=()=>net?"O adversário":"O computador";
 function ost(t){$("ost").textContent=t}
 function ovar(){
@@ -1271,7 +1277,7 @@ function iniciaVar(){
 }
 function send(d){if(conn&&conn.open)conn.send(d)}
 function leave(){
- parar();local=false;drawOut=drawIn=false;
+ desCancelaSrv();parar();local=false;drawOut=drawIn=false;
  const p=peer;peer=null;conn=null;net=false;room="";matchId=oppUid=oppElo=null;oppNome="";oppFoto="";oppAv="";inbox=[];wantMe=wantOpp=false;
  if(p)setTimeout(()=>p.destroy(),200);
  $("room").hidden=true;$("host").disabled=$("join").disabled=false;ovar();ost("");
@@ -1331,6 +1337,7 @@ function wire(c){
 }
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:r&3|8).toString(16)});
 function begin(color,id,uid,v,nome,foto){
+ desafiando=false;desLimpa();
  clearInterval(tmBusca);clearTimeout(tmPareado);buscando=false;viaFila=false;local=false;$("cancelar").hidden=true;
  if(isHost){id=uuid();send({t:"start",color:-color,id,uid:user?user.id:null,v:V.id,nome:perfil?perfil.apelido:null,foto:minhaFoto||null})}
  else{const ant=V.id;setVar(VARS[v]?v:"br",false);if(db&&user&&V.id!==ant)carregarPerfil().then(()=>{if(net)render()})}
@@ -1408,7 +1415,7 @@ $("toonline").onclick=()=>{orender();show("online")};
 $("oback").onclick=()=>{leave();show("menu")};
 $("host").onclick=host;
 $("buscar").onclick=iniciarBusca;
-$("cancelar").onclick=()=>{viaFila=false;leave();ost("Busca cancelada.")};
+$("cancelar").onclick=()=>{const d=desafiando;viaFila=false;leave();ost(d?"Desafio cancelado.":"Busca cancelada.")};
 $("join").onclick=join;
 $("jcode").onkeydown=e=>{if(e.key==="Enter")join()};
 $("copy").onclick=()=>{
@@ -1598,13 +1605,14 @@ async function pfConfronto(p){
  box.hidden=false;
 }
 async function pfAmigo(p){
- const b=$("pfamigo");b.hidden=true;
+ const b=$("pfamigo");b.hidden=true;$("pfdes").hidden=true;
  if(!db||!user||p.eu)return;
  const{data}=await db.rpc("relacao_com",{p_usuario:p.usuario});
  if(pfUser!==p.usuario&&pfUser.toLowerCase()!==p.usuario.toLowerCase())return;
  const rel=data||"nenhuma",u=p.usuario;
  const A={nenhuma:["Adicionar amigo",()=>db.rpc("pedir_amizade",{p_usuario:u})],enviado:["Pedido enviado · cancelar",()=>db.rpc("remover_amizade",{p_usuario:u})],recebido:["Aceitar pedido de amizade",()=>db.rpc("responder_amizade",{p_usuario:u,p_aceitar:true})],amigo:["Amigos ✓ · desfazer",()=>db.rpc("remover_amizade",{p_usuario:u})]}[rel];
  if(!A)return;
+ if(rel==="amigo"){const bd=$("pfdes"),m=pfMod;bd.textContent="Desafiar para uma partida de "+VARS[m].nome.toLowerCase();bd.hidden=false;bd.onclick=()=>desafiar(p.usuario,p.apelido,m)}
  b.textContent=A[0];b.className=rel==="nenhuma"||rel==="recebido"?"go":"ghost";b.hidden=false;b.disabled=false;
  b.onclick=async()=>{
   if(rel==="amigo"&&!confirm("Desfazer a amizade com "+p.apelido+"?"))return;
@@ -1662,10 +1670,11 @@ const acAm={
  ok:u=>["Aceitar",()=>db.rpc("responder_amizade",{p_usuario:u,p_aceitar:true})],
  no:u=>["Recusar",()=>db.rpc("responder_amizade",{p_usuario:u,p_aceitar:false})],
  can:u=>["Cancelar",()=>db.rpc("remover_amizade",{p_usuario:u})],
+ des:(u,ap)=>["Desafiar",()=>{desafiar(u,ap);return Promise.resolve({error:null})}],
  del:u=>["Remover",()=>{if(!confirm("Desfazer esta amizade?"))return Promise.resolve({error:null});return db.rpc("remover_amizade",{p_usuario:u})}]
 };
 function acoesRel(j){
- return {nenhuma:[acAm.add(j.usuario)],recebido:[acAm.ok(j.usuario),acAm.no(j.usuario)],enviado:[["Enviado",null,1],acAm.can(j.usuario)],amigo:[["Amigo ✓",null,1]],eu:[]}[j.relacao]||[];
+ return {nenhuma:[acAm.add(j.usuario)],recebido:[acAm.ok(j.usuario),acAm.no(j.usuario)],enviado:[["Enviado",null,1],acAm.can(j.usuario)],amigo:[["Amigo ✓",null,1],acAm.des(j.usuario,j.apelido)],eu:[]}[j.relacao]||[];
 }
 async function amigos(quieto){
  if(!quieto)show("amigos");
@@ -1679,7 +1688,7 @@ async function amigos(quieto){
  const rec=data.filter(j=>j.relacao==="recebido"),res=data.filter(j=>j.relacao!=="recebido");
  $("apenl").textContent="";$("alist").textContent="";
  rec.forEach(j=>$("apenl").append(linhaAm(j,acoesRel(j))));
- res.forEach(j=>$("alist").append(linhaAm(j,j.relacao==="amigo"?[acAm.del(j.usuario)]:[["Enviado",null,1],acAm.can(j.usuario)])));
+ res.forEach(j=>$("alist").append(linhaAm(j,j.relacao==="amigo"?[acAm.des(j.usuario,j.apelido),acAm.del(j.usuario)]:[["Enviado",null,1],acAm.can(j.usuario)])));
  if(!res.length){const p=document.createElement("p");p.className="sub";p.style.marginTop="8px";p.textContent="Você ainda não tem amigos. Busque um jogador acima ou toque num nome do ranking.";$("alist").append(p)}
  $("apen").hidden=!rec.length;$("alc").hidden=false;
  const n=rec.length;$("toamigos").textContent=n?"Amigos ("+n+")":"Amigos";
@@ -1711,6 +1720,63 @@ function abrirConta(){
  const b=document.querySelector('#ctabs button[data-t="conta"]');if(b)b.click();
 }
 $("toconta").onclick=abrirConta;
+/* ===== Desafiar amigos: o servidor guarda o convite; o amigo vê o aviso e aceita ===== */
+async function desafiar(u,ap,mod){
+ if(!db||!user)return;
+ leave();
+ if(mod&&VARS[mod]&&mod!==V.id)setVar(mod,false);
+ const abc="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ room=Array.from({length:5},()=>abc[Math.random()*abc.length|0]).join("");
+ isHost=true;oc=0;orender();
+ const p=newPeer(PRE+room);if(!p)return;
+ show("online");ost("Criando a sala do desafio…");
+ p.on("open",async()=>{
+  if(peer!==p)return;
+  const{error}=await db.rpc("desafiar_amigo",{p_usuario:u,p_codigo:room,p_mod:V.id});
+  if(peer!==p)return;
+  if(error){leave();ost(error.message);return}
+  desafiando=true;$("cancelar").hidden=false;
+  ost("Desafio enviado para "+ap+" ("+V.nome+"). Aguardando a resposta…");
+  tmDes=setInterval(async()=>{
+   if(!desafiando||net)return;
+   const{data}=await db.rpc("estado_desafio");
+   if(!desafiando||net)return;
+   if(data==="recusado"){desafiando=false;leave();ost(ap+" recusou o desafio.")}
+  },4000);
+  tmDesFim=setTimeout(()=>{if(desafiando&&!net){leave();ost(ap+" não respondeu ao desafio.")}},120000);
+ });
+ p.on("connection",c=>receber(p,c));
+}
+let dsfAtual=null;
+async function checarDesafios(){
+ if(!db||!user){$("dsf").hidden=true;dsfAtual=null;return}
+ if(document.hidden)return;
+ if(net||peer||!$("game").hidden){$("dsf").hidden=true;dsfAtual=null;return}
+ const{data,error}=await db.rpc("meus_desafios");
+ if(error||net||peer)return;
+ const d=data&&data[0];
+ if(!d){$("dsf").hidden=true;dsfAtual=null;return}
+ if(dsfAtual&&dsfAtual.usuario===d.usuario&&dsfAtual.modalidade===d.modalidade&&!$("dsf").hidden)return;
+ dsfAtual=d;
+ $("dsft").textContent=d.apelido+" (@"+d.usuario+") desafiou você para "+(VARS[d.modalidade]?VARS[d.modalidade].nome:d.modalidade)+".";
+ $("dsfok").disabled=$("dsfno").disabled=false;
+ $("dsf").hidden=false;
+}
+$("dsfok").onclick=async()=>{
+ const d=dsfAtual;if(!d||!db||!user)return;
+ $("dsfok").disabled=$("dsfno").disabled=true;
+ const{data,error}=await db.rpc("responder_desafio",{p_usuario:d.usuario,p_aceitar:true});
+ $("dsf").hidden=true;dsfAtual=null;
+ const x=data&&data[0];
+ show("online");
+ if(error||!x){ost(error?error.message:"O desafio expirou.");return}
+ if(VARS[x.modalidade])setVar(x.modalidade,false);
+ conectar(x.codigo);
+};
+$("dsfno").onclick=async()=>{
+ const d=dsfAtual;$("dsf").hidden=true;dsfAtual=null;
+ if(d&&db&&user)await db.rpc("responder_desafio",{p_usuario:d.usuario,p_aceitar:false});
+};
 /* ===== Histórico de partidas (salvo neste aparelho) ===== */
 const HKEY="damas-hist-v1",HMAX=300;
 function histLer(){try{const a=JSON.parse(localStorage.getItem(HKEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
@@ -1900,8 +1966,10 @@ if(db)db.auth.onAuthStateChange((ev,sessao)=>{
   loadElo();
   if(elo.pendOn&&elo.pendOn.id!==matchId){const id=elo.pendOn.id;elo.pendOn=null;saveElo();await relatar(id,"loss")}
   await carregarPerfil();
+  checarDesafios();
  },0);
 });
+if(db){setInterval(checarDesafios,6000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checarDesafios()})}
 mrender();
 const inv=location.hash.match(/^#sala=([A-Za-z0-9]{5})$/);
 if(inv){$("jcode").value=inv[1].toUpperCase();orender();show("online");ost("Toque em “Entrar na sala” para jogar.")}
