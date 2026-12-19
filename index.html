@@ -88,6 +88,7 @@ html[data-lm="0"] .sq.last::before{display:none}
 .pcap{display:flex;align-items:center;flex:none;min-width:0}
 .pcap em{font-style:normal;font-size:13px;font-weight:600;color:var(--mute);margin-left:8px;font-variant-numeric:tabular-nums}
 .pcap:empty{display:none}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--mute);opacity:.45}.dot.on{background:var(--win);opacity:1;box-shadow:0 0 0 3px rgba(79,191,127,.22)}
 .pclk{flex:none;margin-left:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:800;font-size:20px;line-height:1;letter-spacing:.02em;padding:8px 11px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--mute);font-variant-numeric:tabular-nums}
 .pclk[hidden]{display:none}
 .pbar.on .pclk{color:var(--ink);border-color:var(--actx)}
@@ -1837,7 +1838,9 @@ function linhaAm(j,acoes){
  b.type="button";b.className="frm";
  const t=document.createElement("span");t.textContent=j.apelido+" (@"+j.usuario+")";
  const e=document.createElement("em");e.textContent=j.elo;
- b.append(miniAv(j.avatar,j.apelido),t,e);b.onclick=()=>abrirPerfil(j.usuario,"amigos",V.id);
+ b.append(miniAv(j.avatar,j.apelido));
+ if(j.relacao==="amigo"&&typeof j.online==="boolean"){const d=document.createElement("span");d.className="dot"+(j.online?" on":"");d.title=j.online?"Online":"Offline";d.setAttribute("role","img");d.setAttribute("aria-label",j.online?"Online":"Offline");b.append(d)}
+ b.append(t,e);b.onclick=()=>abrirPerfil(j.usuario,"amigos",V.id);
  r.append(b);
  for(const [txt,fn,off] of acoes){
   const a=document.createElement("button");a.type="button";a.className="chip";a.textContent=txt;a.disabled=!!off;
@@ -2374,10 +2377,12 @@ if(db)db.auth.onAuthStateChange((ev,sessao)=>{
   loadElo();
   if(elo.pendOn&&elo.pendOn.id!==matchId){const id=elo.pendOn.id;elo.pendOn=null;saveElo();await relatar(id,"loss")}
   await carregarPerfil();
+  pingOn();
   checarDesafios();
  },0);
 });
-if(db){setInterval(checarDesafios,6000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checarDesafios()})}
+async function pingOn(){if(db&&user&&!document.hidden)db.rpc("ping_online").then(()=>{})}
+if(db){setInterval(checarDesafios,6000);setInterval(pingOn,45000);setInterval(()=>{if(user&&!document.hidden&&!$("amigos").hidden)amigos(true)},30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){checarDesafios();pingOn()}})}
 mrender();
 const inv=location.hash.match(/^#sala=([A-Za-z0-9]{5})$/);
 if(inv){$("jcode").value=inv[1].toUpperCase();orender();show("online");ost("Toque em “Entrar na sala” para jogar.")}
