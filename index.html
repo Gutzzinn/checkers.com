@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://vjmdqkblkwvuinlacjul.supabase.co; connect-src 'self' https://vjmdqkblkwvuinlacjul.supabase.co https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://vjmdqkblkwvuinlacjul.supabase.co; connect-src 'self' https://vjmdqkblkwvuinlacjul.supabase.co https://0.peerjs.com wss://0.peerjs.com; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>checkers.com – damas online</title>
 <meta name="claude:search" content="Site de damas online com nove modalidades: brasileiras, internacionais (10x10), inglesas, russas, italianas, turcas, canadenses (12x12), espanholas e pool. A pessoa joga contra o computador em três níveis de dificuldade, em dois no mesmo aparelho ou online. Parecido com chess.com, mas para damas.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -235,6 +235,35 @@ html[data-co="0"] .co{display:none}
 .bsw{width:46px;height:46px;border-radius:10px;border:0;padding:0;cursor:pointer;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:inset 0 0 0 4px var(--f),0 0 0 1px rgba(128,128,128,.5);transition:transform .1s}
 .bsw:hover{transform:scale(1.08)}
 .bsw[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+
+/* ===== Análise de lances ===== */
+#rpev{position:relative;height:22px;margin:10px auto 0;width:min(100%,var(--bmax,780px));border-radius:6px;overflow:hidden;background:#2b2926;border:1px solid var(--line2)}
+#rpev i{position:absolute;inset:0 auto 0 0;background:#f1efe9;transition:width .35s ease}
+#rpev b{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 8px;font:700 12px/1 var(--fb);font-variant-numeric:tabular-nums}
+#rpev b.l{left:0;color:#2b2926}#rpev b.r{right:0;color:#f1efe9}
+#rpcap{margin:10px auto 0;width:min(100%,var(--bmax,780px));padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);min-height:62px}
+#rpcap .h{display:flex;align-items:center;gap:8px;font-size:16px}
+#rpcap .s{margin-top:4px;color:var(--mute);font-size:14px}
+.bdgi,.bdg{display:inline-grid;place-items:center;color:#fff;font:800 12px/1 var(--fb);text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.bdgi{min-width:26px;height:26px;padding:0 5px;border-radius:13px;flex:none;font-size:13px}
+.bdg{position:absolute;top:-5%;right:-5%;min-width:36%;height:36%;max-width:50%;border-radius:50%;font-size:clamp(8px,1.9vw,13px);z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none}
+#rboard .sq.bmf::after{content:"";position:absolute;inset:6%;border:3px dashed #81b64c;border-radius:50%;pointer-events:none;z-index:2}
+#rboard .sq.bmt::after{content:"";position:absolute;top:50%;left:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#81b64c;box-shadow:0 0 0 3px rgba(129,182,76,.45);pointer-events:none;z-index:2}
+#rpan{margin-top:14px}#rpan .rpbar{margin-top:8px}
+#rpniv{flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit}
+#rpan .go{margin:0;flex:1.6}
+#rpprog{margin-top:10px}#rpprb{height:8px;border-radius:4px;background:var(--line);overflow:hidden}#rpprb i{display:block;height:100%;width:0;background:var(--actx);transition:width .15s}
+#rpprog span{display:block;margin-top:4px;color:var(--mute);font-size:13px;text-align:center}
+#rpgr{display:block;width:100%;height:84px;margin-top:14px;border-radius:10px;cursor:pointer;background:#302e2b;touch-action:manipulation}
+#rpsum{margin-top:14px;border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+#rpsum .g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);align-items:center}
+#rpsum .g>div{padding:7px 10px;font-size:14px;font-variant-numeric:tabular-nums;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rpsum .g>div:nth-child(3n+2),#rpsum .g>div:nth-child(3n){text-align:center}
+#rpsum .hd>div{font-weight:600;background:var(--panel)}
+#rpsum .ac>div{font:800 22px/1.2 var(--fh);padding:10px}#rpsum .ac>div:first-child{font:600 14px var(--fb);color:var(--mute)}
+#rpsum .z{opacity:.4}
+#rpsum .dt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+#rplog .mk{font-weight:800;margin-left:3px;font-size:12px}
 </style>
 <script>
 const TKEY="damas-tema-v1",TBG0="#f6f3ee",TAC0="#1f6f4a";
@@ -538,8 +567,16 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <p id="rpst" aria-live="polite"></p>
 <div class="card" id="rpc" hidden>
 <div id="rboard" role="img" aria-label="Tabuleiro da partida"></div>
+<div id="rpev" hidden role="img" aria-label="Avaliação da posição"><i></i><b></b></div>
+<div id="rpcap" hidden aria-live="polite"></div>
 <div class="rpbar"><button class="ghost" id="rpini" type="button" aria-label="Início">⏮</button><button class="ghost" id="rpant" type="button" aria-label="Lance anterior">◀</button><span id="rpn"></span><button class="ghost" id="rpprx" type="button" aria-label="Próximo lance">▶</button><button class="ghost" id="rpfim" type="button" aria-label="Final">⏭</button></div>
-<div class="rpbar"><button class="ghost" id="rpplay" type="button">▶ Reproduzir</button><button class="ghost" id="rpgira" type="button">Girar tabuleiro</button></div>
+<div class="rpbar"><button class="ghost" id="rpplay" type="button">▶ Reproduzir</button><button class="ghost" id="rpgira" type="button">Girar tabuleiro</button><button class="ghost" id="rpbm" type="button" hidden>Mostrar melhor lance</button></div>
+<div id="rpan">
+<div class="rpbar"><select id="rpniv" aria-label="Profundidade da análise"><option value="r">Rápida</option><option value="n" selected>Normal</option><option value="p">Profunda</option></select><button class="go" id="rpanb" type="button">Analisar partida</button></div>
+<div id="rpprog" hidden><div id="rpprb"><i></i></div><span aria-live="polite"></span></div>
+</div>
+<svg id="rpgr" viewBox="0 0 300 64" preserveAspectRatio="none" role="img" aria-label="Gráfico de vantagem durante a partida" hidden></svg>
+<div id="rpsum" hidden></div>
 <div id="rplog"></div>
 </div>
 <button class="ghost" id="rpback" style="margin-top:12px">Voltar</button>
@@ -571,7 +608,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div id="board" role="grid" aria-label="Tabuleiro de damas"></div>
 <div class="pbar" id="pb"><div class="av" id="pbv"><img id="pbf" alt="" hidden><div class="pc" id="pba"></div></div><div class="pi"><div class="pn"><b id="pbn"></b><span class="pe" id="pbe"></span></div><div class="ps" id="pbs"></div></div><div class="pcap" id="pbc"></div></div>
 </div>
-<div class="ov" id="res" hidden role="dialog" aria-modal="true" aria-labelledby="rt"><div class="rc"><div class="ic" id="ic"></div><div class="rt" id="rt"></div><p id="rs"></p><button class="go" id="rnew">Nova partida</button><button class="ghost" id="rmain">Menu principal</button><button class="ghost" id="rpgn">Copiar PGN</button><button class="ghost" id="rview">Ver tabuleiro</button></div></div>
+<div class="ov" id="res" hidden role="dialog" aria-modal="true" aria-labelledby="rt"><div class="rc"><div class="ic" id="ic"></div><div class="rt" id="rt"></div><p id="rs"></p><button class="go" id="rnew">Nova partida</button><button class="ghost" id="rmain">Menu principal</button><button class="ghost" id="rpgn">Copiar PGN</button><button class="ghost" id="ranal">Analisar partida</button><button class="ghost" id="rview">Ver tabuleiro</button></div></div>
 <aside>
 <h2 id="gt">Partida contra o computador</h2>
 <p id="st" aria-live="polite"></p>
@@ -715,7 +752,7 @@ document.getElementById("rpgn").onclick=e=>copiarPGN(e.currentTarget);
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script>
+<script id="motor">
 /* ===== Motor de regras: cada modalidade é uma tabela de parâmetros =====
  n: lado do tabuleiro · top: fileiras iniciais das pretas [de,até) · ortho: anda em linha reta (turcas)
  fly: dama voadora · back: pedra captura para trás · maj: lei da maioria
@@ -846,6 +883,75 @@ function mm(b,col,d,al,be){
  if(col===1){let v=-1e9;for(const m of ms){v=Math.max(v,mm(apply(b,m),-1,d-1,al,be));al=Math.max(al,v);if(al>=be)break}return v}
  let v=1e9;for(const m of ms){v=Math.min(v,mm(apply(b,m),1,d-1,al,be));be=Math.min(be,v);if(al>=be)break}return v;
 }
+</script>
+<script type="text/plain" id="analise-w">
+/* ===== Analisador de lances (roda dentro do Web Worker, depois do motor de regras) =====
+ Para cada posição: pontua TODOS os lances legais com busca minimax e compara o lance jogado com o melhor.
+ A diferença é medida em "chance de vitória" (0–100), como no chess.com, e vira a classificação. */
+const ESC=150; /* pontos do motor que valem ~1 pedra de vantagem (≈ 100) → curva da chance de vitória */
+const wp=s=>100/(1+Math.exp(-Math.max(-1500,Math.min(1500,s))/ESC));
+const matd=(b,col)=>{const K=V.fly?2.5:2;let s=0;for(const p of b){if(!p)continue;const v=Math.abs(p)===2?K:1;s+=Math.sign(p)===col?v:-v}return s};
+const mesmo=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+/* o lance abre mão de material que não volta nos 3 próximos lances? (sacrifício) */
+function sacrificio(b,col,m){
+ const base=matd(b,col),b1=apply(b,m),o1=legal(b1,-col);
+ if(!o1.length)return false;
+ let pior=1e9;
+ for(const o of o1){
+  const b2=apply(b1,o),m2=legal(b2,col);
+  let v;
+  if(!m2.length)v=matd(b2,col);
+  else{v=-1e9;for(const x of m2)v=Math.max(v,matd(apply(b2,x),col))}
+  pior=Math.min(pior,v);
+ }
+ return pior<=base-1;
+}
+function classe(r){
+ if(r.forcado)return"forcado";
+ const L=r.perda;
+ if(L>20)return"gafe";
+ if(L>10)return"erro";
+ if(L>5)return"imprec";
+ if(L>2)return"bom";
+ if(L>.3)return"excelente";
+ return"melhor";
+}
+function analisa(d){
+ setV(d.mod);
+ const{bs,paths}=d,n=paths.length,prof=d.depth,res=[],evalW=[];
+ for(let i=0;i<n;i++){
+  const b=bs[i],col=i%2===0?1:-1,ms=legal(b,col);
+  const jog=ms.findIndex(m=>mesmo(m.path,paths[i]));
+  const r={i,col,forcado:ms.length===1};
+  if(jog<0){res.push(null);evalW.push(0);postMessage({t:"p",i,n,r:null});continue}
+  const sc=ms.map(m=>col*mm(apply(b,m),-col,prof-1,-1e9,1e9));
+  let bi=0;for(let k=1;k<sc.length;k++)if(sc[k]>sc[bi])bi=k;
+  if(sc[jog]>=sc[bi])bi=jog; /* empate com o melhor: vale o lance jogado */
+  r.melhor=ms[bi].path;r.bcap=ms[bi].caps.length>0;r.perdaPts=sc[bi]-sc[jog];
+  r.wb=wp(sc[bi]);r.wj=wp(sc[jog]);r.perda=Math.max(0,r.wb-r.wj);
+  r.eb=sc[bi];r.ej=sc[jog];
+  r.alt=ms.length;
+  r.cls=classe(r);
+  /* melhores alternativas (para mostrar "melhor era…") ordenadas */
+  if(r.cls==="melhor"||r.cls==="excelente"){
+   const jogavel=r.perda<=2;
+   /* único lance bom: o segundo melhor perde bastante chance de vitória */
+   let s2=-1e9;for(let k=0;k<sc.length;k++)if(k!==jog&&sc[k]>s2)s2=sc[k];
+   const gap=ms.length>1?r.wj-wp(s2):0;
+   if(jogavel&&r.wj>=40&&r.wb<92&&sacrificio(b,col,ms[jog]))r.cls="brilhante";
+   else if(r.cls==="melhor"&&gap>=15&&r.wb<95&&r.wb>8)r.cls="otimo";
+  }
+  r.wAntes=r.wb;r.wDepois=r.wj;
+  evalW.push(col*sc[bi]);
+  res.push(r);
+  postMessage({t:"p",i,n,r});
+ }
+ /* posição final */
+ const bf=bs[n],cf=n%2===0?1:-1,mf=legal(bf,cf);
+ evalW.push(mf.length?mm(bf,cf,prof-1,-1e9,1e9):(cf===1?-1e5:1e5));
+ postMessage({t:"fim",evalW,res});
+}
+onmessage=e=>analisa(e.data);
 </script>
 <script>
 let B,turn,reps={},pm=0,arm=false,result="",rsub="",showRes=false,sound=som.on,me=1,level=3,part=[],moves=[],hist=[],over=false,busy=false,quiet=0,last=[],cw=0,cb=0,msg="";
@@ -1234,6 +1340,11 @@ $("drec").onclick=()=>{if(!drawIn)return;drawIn=false;send({t:"drawn"});msg="Voc
 $("rnew").onclick=()=>{if(net)rematch();else if(local)iniciarLocal();else{mrender();show("setup")}};
 $("rmain").onclick=()=>{leave();show("menu")};
 $("rview").onclick=()=>{showRes=false;render()};
+$("ranal").onclick=()=>{
+ const l=hist.flat().filter(Boolean).join(" ");if(!l)return;
+ showRes=false;render();
+ abrirReplay({t:Date.now(),v:V.id,modo:local?"local":net?"online":"cpu",cor:me,adv:local?"Dois jogadores":net?(oppNome||"Adversário"):"Computador",l},true);
+};
 $("snd").onclick=()=>{sound=!sound;som.on=sound;salvaSom();$("snd").setAttribute("aria-checked",sound)};
 $("gear").onclick=()=>{$("cfg").hidden=false};
 $("cclose").onclick=()=>{$("cfg").hidden=true};
@@ -1797,47 +1908,177 @@ const rpSq=sq=>{const m=/^([a-z])(\d{1,2})$/.exec(sq);if(!m)return -1;const c=m[
 function rpMonta(mod,str){
  setV(mod);
  const toks=str.split(/\s+/).filter(Boolean);
- let b=inicial(),col=1;const bs=[b],ult=[];
+ let b=inicial(),col=1;const bs=[b],ult=[],paths=[];
  for(const t of toks){
   const path=t.split(/[-x]/).map(rpSq);
   if(path.length<2||path.some(x=>x<0))return null;
   const m=legal(b,col).find(x=>x.path.length===path.length&&x.path.every((q,k)=>q===path[k]));
   if(!m)return null;
-  b=apply(b,m);bs.push(b);ult.push([m.path[0],m.path[m.path.length-1]]);col=-col;
+  b=apply(b,m);bs.push(b);ult.push([m.path[0],m.path[m.path.length-1]]);paths.push(m.path);col=-col;
  }
- return{bs,ult,toks,n:toks.length,i:toks.length,flip:false,tm:null};
+ return{bs,ult,paths,toks,n:toks.length,i:toks.length,flip:false,tm:null,an:null,showBest:false,nomes:["Brancas","Pretas"]};
 }
 function rpFecha(){
  if(rp&&rp.tm)clearInterval(rp.tm);
+ rpAnParar();
  rp=null;
  if(rpAnt!==null){setV(rpAnt);rpAnt=null}
 }
 function rpRender(){
  if(!rp)return;
  const el=$("rboard"),N=V.n,B=rp.bs[rp.i],ult=rp.i?rp.ult[rp.i-1]:[];
+ const an=rp.an&&rp.an.done?rp.an:null,ra=an&&rp.i?an.res[rp.i-1]:null;
+ const mb=ra&&rp.showBest&&ra.melhor&&ra.perda>.3?[ra.melhor[0],ra.melhor[ra.melhor.length-1]]:null;
  el.innerHTML="";el.className=(V.ortho?"mono ":"")+"n"+N;el.style.setProperty("--n",N);
  for(let q=0;q<N*N;q++){
   const i=rp.flip?N*N-1-q:q,r=i/N|0,c=i%N,d=usa(r,c)?1:0,s=document.createElement("div");
-  s.className="sq"+(d?" d":"")+(ult.includes(i)?" last":"");
+  s.className="sq"+(d?" d":"")+(ult.includes(i)?" last":"")+(mb&&i===mb[0]?" bmf":"")+(mb&&i===mb[1]?" bmt":"");
   if(q%N===0){const x=document.createElement("span");x.className="co r";x.textContent=N-r;s.append(x)}
   if((q/N|0)===N-1){const x=document.createElement("span");x.className="co f";x.textContent=String.fromCharCode(97+c);s.append(x)}
   const p=B[i];
   if(p){const x=document.createElement("div");x.className="pc "+(p>0?"w":"b")+(Math.abs(p)===2?" k":"");s.append(x)}
+  if(ra&&ra.cls!=="forcado"&&i===ult[1]){const g=document.createElement("span"),c=CLS[ra.cls];g.className="bdg";g.style.background=c[2];g.textContent=c[1];s.append(g)}
   el.append(s);
  }
  $("rpn").textContent=rp.i+" / "+rp.n;
  $("rpini").disabled=$("rpant").disabled=rp.i===0;
  $("rpprx").disabled=$("rpfim").disabled=rp.i===rp.n;
  $("rpplay").textContent=rp.tm?"⏸ Pausar":"▶ Reproduzir";
+ rpAnUI();
  const lg=$("rplog");
  if(!lg.children.length){
   rp.toks.forEach((t,k)=>{
    if(k%2===0){const n=document.createElement("span");n.className="num";n.textContent=(k/2+1)+".";lg.append(n)}
-   const b=document.createElement("button");b.type="button";b.textContent=t;b.dataset.k=k+1;b.onclick=()=>{rpPara(k+1)};lg.append(b);
+   const b=document.createElement("button");b.type="button";b.textContent=t;b.dataset.k=k+1;b.onclick=()=>{rpPara(k+1)};
+   const rk=rp.an&&rp.an.done&&rp.an.res[k];
+   if(rk&&MARCA.includes(rk.cls)){const m=document.createElement("span"),c=CLS[rk.cls];m.className="mk";m.style.color=c[2];m.textContent=c[1];m.title=c[0];b.append(m)}
+   lg.append(b);
   });
  }
  lg.querySelectorAll("button").forEach(b=>{const on=+b.dataset.k===rp.i;if(on){b.setAttribute("aria-current","true");b.scrollIntoView({block:"nearest"})}else b.removeAttribute("aria-current")});
 }
+/* ===== Análise de lances (classificação estilo chess.com) =====
+ O motor de regras do jogo roda num Web Worker: ele pontua todos os lances de cada posição e compara com o lance jogado. */
+const CLS={
+ brilhante:["Brilhante","!!","#1baca6"],otimo:["Ótimo","!","#5c8bb0"],melhor:["Melhor","★","#81b64c"],
+ excelente:["Excelente","👍","#96bc4b"],bom:["Bom","✓","#95b776"],imprec:["Imprecisão","?!","#f7c631"],
+ erro:["Erro","?","#ffa459"],gafe:["Gafe","??","#ca3431"],forcado:["Forçado","→","#8b8987"]
+};
+const MARCA=["brilhante","otimo","imprec","erro","gafe"];
+const CLS_TXT={
+ brilhante:"Um sacrifício que compensa: você abre mão de material para ganhar vantagem.",
+ otimo:"O único lance que segura a posição — os outros pioram bastante.",
+ melhor:"É o melhor lance da posição.",
+ excelente:"Quase tão bom quanto o melhor lance.",
+ bom:"Um lance razoável, mas havia algo melhor.",
+ imprec:"Uma imprecisão: você deixou escapar um pouco de vantagem.",
+ erro:"Um erro: a posição piorou bastante.",
+ gafe:"Uma gafe: este lance joga a posição fora.",
+ forcado:"Era o único lance possível."
+};
+const anCache=new Map();let rpW=null;
+const rpWp=s=>100/(1+Math.exp(-Math.max(-1500,Math.min(1500,s))/150));
+function rpAnParar(){if(rpW){rpW.terminate();rpW=null}if(rp&&rp.an&&rp.an.run){rp.an.run=false;if(!rp.an.done)rp.an=null}}
+function rpAnalisar(){
+ if(!rp)return;
+ if(rp.an&&rp.an.run){rpAnParar();rpAnUI();return}
+ if(rp.an&&rp.an.done)return;
+ if(!rp.n){return}
+ const base=V.ortho?5:V.n>=12?5:V.n>=10?6:8;
+ const depth=Math.max(3,base+({r:-2,n:0,p:1})[$("rpniv").value]);
+ const key=V.id+"|"+rp.toks.join(" ")+"|"+depth;
+ if(anCache.has(key)){rp.an=anCache.get(key);rpAnFim();return}
+ let w;
+ try{
+  const src=$("motor").textContent+"\n"+$("analise-w").textContent,url=URL.createObjectURL(new Blob([src],{type:"text/javascript"}));
+  w=new Worker(url);URL.revokeObjectURL(url);
+ }catch(e){$("rpst").textContent="Este navegador não conseguiu iniciar a análise.";return}
+ rpW=w;
+ const alvo=rp,an=rp.an={res:Array(rp.n).fill(null),evalW:[],done:false,run:true,depth,key};
+ w.onmessage=e=>{
+  if(rp!==alvo||rpW!==w)return;
+  const m=e.data;
+  if(m.t==="p"){
+   an.res[m.i]=m.r;
+   const f=$("rpprog");f.hidden=false;f.querySelector("i").style.width=((m.i+1)/m.n*100)+"%";
+   f.querySelector("span").textContent="Analisando lance "+(m.i+1)+" de "+m.n+"…";
+  }else if(m.t==="fim"){
+   an.res=m.res;an.evalW=m.evalW;an.done=true;an.run=false;
+   w.terminate();rpW=null;anCache.set(key,an);if(anCache.size>12)anCache.delete(anCache.keys().next().value);
+   rpAnFim();
+  }
+ };
+ w.onerror=()=>{if(rp!==alvo)return;rpAnParar();$("rpst").textContent="A análise falhou. Tente de novo.";rpAnUI()};
+ w.postMessage({mod:V.id,bs:rp.bs,paths:rp.paths,depth});
+ rpAnUI();
+}
+function rpAnFim(){
+ const lg=$("rplog");lg.textContent="";/* refaz a lista de lances, agora com os símbolos */
+ rpGraf();rpSumario();
+ rp.i=Math.min(rp.i,rp.n);rpRender();
+}
+function rpStats(an){
+ const s=[{c:{},a:0,n:0},{c:{},a:0,n:0}];
+ an.res.forEach((r,i)=>{
+  if(!r)return;const o=s[i%2];o.c[r.cls]=(o.c[r.cls]||0)+1;
+  if(r.cls!=="forcado"){o.a+=Math.max(0,Math.min(100,103.1668*Math.exp(-.04354*r.perda)-3.1669));o.n++}
+ });
+ return s.map(o=>({c:o.c,acc:o.n?o.a/o.n:null}));
+}
+function rpSumario(){
+ const box=$("rpsum"),st=rpStats(rp.an);box.textContent="";
+ const lin=(cls,a,b,c)=>{const g=document.createElement("div");g.className="g "+cls;for(const t of [a,b,c]){const d=document.createElement("div");if(t instanceof Node)d.append(t);else d.textContent=t;g.append(d)}box.append(g);return g};
+ lin("hd","",rp.nomes[0],rp.nomes[1]);
+ lin("ac","Precisão",st[0].acc==null?"—":st[0].acc.toFixed(1)+"%",st[1].acc==null?"—":st[1].acc.toFixed(1)+"%");
+ for(const k of ["brilhante","otimo","melhor","excelente","bom","imprec","erro","gafe"]){
+  const n0=st[0].c[k]||0,n1=st[1].c[k]||0,c=CLS[k];
+  const l=document.createElement("span"),dt=document.createElement("i");dt.className="dt";dt.style.background=c[2];l.append(dt,c[0]);
+  const g=lin(n0+n1?"":"z",l,String(n0),String(n1));
+ }
+}
+function rpGraf(){
+ const an=rp.an,n=rp.n,g=$("rpgr");if(!an||!n){return}
+ let pts="";for(let i=0;i<=n;i++){const y=64*(1-rpWp(an.evalW[i]||0)/100);pts+=" L"+(i/n*300).toFixed(1)+","+y.toFixed(1)}
+ g.innerHTML='<path d="M0,64'+pts+' L300,64 Z" fill="#ecebe6"/><line x1="0" x2="300" y1="32" y2="32" stroke="#888" stroke-width=".6" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><line id="rpmk" y1="0" y2="64" stroke="#ff8a1f" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+ g.onclick=e=>{const r=g.getBoundingClientRect();rpPara(Math.round((e.clientX-r.left)/r.width*rp.n))};
+}
+function rpFmt(path,r){return path.map(nm).join(r?"x":"-")}
+function rpAnUI(){
+ const an=rp&&rp.an,pronto=!!(an&&an.done),rodando=!!(an&&an.run);
+ for(const x of ["rpev","rpcap","rpgr","rpsum","rpbm"])$(x).toggleAttribute("hidden",!pronto);/* toggleAttribute: o SVG não tem a propriedade .hidden */
+ $("rpprog").toggleAttribute("hidden",!rodando);
+ $("rpan").toggleAttribute("hidden",pronto);
+ $("rpanb").textContent=rodando?"Cancelar análise":"Analisar partida";
+ $("rpniv").disabled=rodando;
+ if(!pronto)return;
+ const s=an.evalW[rp.i]||0,w=rpWp(s),big=Math.abs(s)>=9e4;
+ const ev=$("rpev"),b=ev.querySelector("b");
+ ev.querySelector("i").style.width=w+"%";
+ b.textContent=big?(s>0?"1-0":"0-1"):(s>0?"+":"")+(s/100).toFixed(1);
+ b.className=w>=50?"l":"r";
+ ev.setAttribute("aria-label","Avaliação: "+b.textContent);
+ const mk=$("rpmk");if(mk){const x=rp.n?rp.i/rp.n*300:0;mk.setAttribute("x1",x);mk.setAttribute("x2",x)}
+ const cap=$("rpcap");cap.textContent="";
+ const h=document.createElement("div"),sb=document.createElement("div");h.className="h";sb.className="s";
+ if(!rp.i){h.textContent="Posição inicial";sb.textContent="Avance os lances para ver a classificação de cada um."}
+ else{
+  const k=rp.i-1,r=an.res[k];
+  if(r){
+   const c=CLS[r.cls],bd=document.createElement("span");bd.className="bdgi";bd.style.background=c[2];bd.textContent=c[1];
+   const t=document.createElement("b");t.textContent=(Math.floor(k/2)+1)+(k%2?"… ":". ")+rp.toks[k];
+   const q=document.createElement("span");q.textContent="é "+({brilhante:"um lance brilhante",otimo:"um ótimo lance",melhor:"o melhor lance",excelente:"excelente",bom:"um bom lance",imprec:"uma imprecisão",erro:"um erro",gafe:"uma gafe",forcado:"forçado"})[r.cls];
+   h.append(bd,t,q);
+   let tx=CLS_TXT[r.cls];
+   if(r.melhor&&r.perda>.3&&r.cls!=="brilhante"&&r.cls!=="otimo")tx+=" Melhor era "+rpFmt(r.melhor,r.bcap)+(r.perda>=1?" (−"+Math.round(r.perda)+"% de chance de vitória).":".");
+   sb.textContent=tx;
+  }else{h.textContent=rp.toks[k];sb.textContent="Não foi possível classificar este lance."}
+ }
+ cap.append(h,sb);
+ $("rpbm").textContent=rp.showBest?"Ocultar melhor lance":"Mostrar melhor lance";
+}
+$("rpanb").onclick=rpAnalisar;
+$("rpbm").onclick=()=>{if(rp){rp.showBest=!rp.showBest;rpRender()}};
+
 function rpPara(k){if(!rp)return;rp.i=Math.max(0,Math.min(rp.n,k));rpRender()}
 function rpAuto(){
  if(!rp)return;
@@ -1846,8 +2087,8 @@ function rpAuto(){
  rp.tm=setInterval(()=>{if(!rp||rp.i>=rp.n){if(rp){clearInterval(rp.tm);rp.tm=null;rpRender()}return}rp.i++;rpRender()},900);
  rpRender();
 }
-async function abrirReplay(h){
- rpVolta=["menu","historico","perfil"].find(x=>!$(x).hidden)||"menu";
+async function abrirReplay(h,auto){
+ rpVolta=["menu","historico","perfil","game"].find(x=>!$(x).hidden)||"menu";
  if(rpAnt===null)rpAnt=V.id;
  show("replay");
  $("rpc").hidden=true;$("rplog").textContent="";
@@ -1865,11 +2106,12 @@ async function abrirReplay(h){
  if(!l){st("Os lances desta partida não foram salvos (ela foi jogada antes deste recurso).");return}
  const m=rpMonta(VARS[mod]?mod:"br",l);
  if(!m){st("Não foi possível reproduzir os lances desta partida.");return}
- rp=m;
+ rp=m;rp.nomes=[br||"Brancas",pr||"Pretas"];
  const dt=new Date(h.t),dia=h.t?dt.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"})+" "+dt.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"";
  st(V.tit+(dia?" · "+dia:"")+(br&&pr?" · Brancas: "+br+" · Pretas: "+pr:""));
  $("rpc").hidden=false;
  rpRender();
+ if(auto)rpAnalisar();
 }
 $("rpini").onclick=()=>rpPara(0);
 $("rpant").onclick=()=>rpPara(rp?rp.i-1:0);
