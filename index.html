@@ -229,6 +229,14 @@ details p{margin:8px 0 0}
 .msgs .m.apg,.msgs .m.eu.apg{background:transparent;color:var(--mute);border:1px dashed var(--line);font-style:italic}
 /* denúncias */
 .msgs .xb.fb{right:auto;left:100%;margin:0 0 0 6px}.msgs .xb.fb:disabled{cursor:default;opacity:.8;color:var(--win)}
+/* ações da mensagem: apagar (para mim / para todos) e denunciar */
+.msgs .xg{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;display:flex;gap:4px}
+.msgs .xg.eu{left:auto;right:100%;margin:0 6px 0 0}
+.msgs .xg .xb{position:static;transform:none;margin:0}
+#dl{z-index:61}#dl[hidden]{display:none}#dl .dnc{border-top-color:var(--line);max-width:380px}
+.dlb{display:grid;gap:8px;margin-top:12px}.dlb .go,.dlb .ghost{margin:0;width:100%}.dlb .go[hidden]{display:none}
+.dlb .dng{color:var(--loss);border-color:var(--loss)}
+#dl .nota{margin:10px 0 0;font-size:13px;color:var(--mute)}#dl .nota[hidden]{display:none}
 #dn{z-index:60}#dn[hidden]{display:none}
 .dnc{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--loss);border-radius:22px;padding:22px 22px 18px;box-shadow:var(--bsh);max-height:92vh;overflow-y:auto;animation:pop .25s ease-out}
 .dnc h3{margin:0 0 4px;font-family:var(--fh);font-size:22px}.dnc .mut{margin:0 0 12px;color:var(--mute);font-size:14px}
@@ -317,6 +325,7 @@ html[data-co="0"] .co{display:none}
 #rplog .mk{font-weight:800;margin-left:3px;font-size:12px}
 </style>
 <div class="ov" id="dn" hidden role="dialog" aria-modal="true" aria-labelledby="dnt"><div class="dnc"><h3 id="dnt">Denunciar</h3><p class="mut" id="dnsub"></p><div class="dncat" id="dncat" role="radiogroup" aria-label="Motivo da denúncia"></div><textarea id="dnd" maxlength="300" placeholder="Detalhes (opcional, até 300 caracteres)" aria-label="Detalhes da denúncia"></textarea><div class="dnb"><button class="ghost" id="dnx" type="button">Cancelar</button><button class="go" id="dnok" type="button" disabled>Enviar denúncia</button></div><p id="dnst" role="status"></p></div></div>
+<div class="ov" id="dl" hidden role="dialog" aria-modal="true" aria-labelledby="dlt"><div class="dnc"><h3 id="dlt">Apagar mensagem</h3><p class="mut" id="dlsub"></p><div class="dlb"><button class="ghost" id="dlmim" type="button">Apagar para mim</button><button class="ghost dng" id="dltod" type="button">Apagar para todos</button><button class="ghost" id="dlx" type="button">Cancelar</button></div><p class="nota" id="dlnota" hidden></p></div></div>
 <div id="lb" hidden role="dialog" aria-label="Imagem ampliada"><img alt=""></div>
 <script>
 const TKEY="damas-tema-v1",TBG0="#f6f3ee",TAC0="#1f6f4a";
@@ -2043,22 +2052,18 @@ function cvMsgEl(m,est){
  if(m.tipo){el.classList.add("mid");el.append(midiaEl(m))}
  if(m.texto){const s=document.createElement("span");s.textContent=m.texto;el.append(s)}
  const t=document.createElement("small");t.textContent=el.dataset.h+(est?" · "+EST[est]:"");el.append(t);
- if(m.minha&&m.id){/* apagar: dois toques (o primeiro pede confirmação) */
+ if(m.id){/* ações: apagar (para mim / para todos) e, nas recebidas, denunciar */
   el.classList.add("dl");
-  const b=document.createElement("button");b.type="button";b.className="xb";b.textContent="🗑";b.title="Apagar mensagem";b.setAttribute("aria-label","Apagar mensagem");
-  let tm=0;
-  b.onclick=()=>{
-   if(!b.dataset.c){b.dataset.c="1";b.textContent="Apagar?";b.classList.add("sim");tm=setTimeout(()=>{delete b.dataset.c;b.textContent="🗑";b.classList.remove("sim")},4000)}
-   else{clearTimeout(tm);b.disabled=true;cvApagar(m)}
-  };
-  el.append(b);
- }
- if(!m.minha&&m.id){/* denunciar mensagem recebida */
-  el.classList.add("dl");
-  const b=document.createElement("button");b.type="button";b.className="xb fb";b.title="Denunciar mensagem";b.setAttribute("aria-label","Denunciar mensagem");
-  if(denunciados.has("mensagem"+m.id)){b.textContent="✓ Denunciada";b.disabled=true}else b.textContent="⚑";
-  b.onclick=()=>abrirDenuncia({tipo:"mensagem",id:m.id,nome:cv.ap||cv.u,btn:b});
-  el.append(b);
+  const g=document.createElement("span");g.className="xg"+(m.minha?" eu":"");
+  if(!m.minha){
+   const f=document.createElement("button");f.type="button";f.className="xb fb";f.title="Denunciar mensagem";f.setAttribute("aria-label","Denunciar mensagem");
+   if(denunciados.has("mensagem"+m.id)){f.textContent="✓ Denunciada";f.disabled=true}else f.textContent="⚑";
+   f.onclick=()=>abrirDenuncia({tipo:"mensagem",id:m.id,nome:cv.ap||cv.u,btn:f});
+   g.append(f);
+  }
+  const x=document.createElement("button");x.type="button";x.className="xb";x.textContent="🗑";x.title="Apagar mensagem";x.setAttribute("aria-label","Apagar mensagem");
+  x.onclick=()=>abrirApagar(m);
+  g.append(x);el.append(g);
  }
  return el;
 }
@@ -2066,8 +2071,37 @@ async function cvApagar(m){
  const u=cv.u,{data,error}=await db.rpc("apagar_mensagem",{p_id:m.id});
  if(u!==cv.u)return;
  if(error){$("cvst").textContent=error.message;cvDesenha("");return}
+ $("cvst").textContent="";
  if(data){const c=urlCache.get(data);if(c&&c.exp===Infinity)URL.revokeObjectURL(c.u);urlCache.delete(data);db.storage.from(BK).remove([data]).catch(()=>{})}
  m.apagada=true;m.texto=null;m.midia=null;m.tipo=null;cvDesenha("");
+}
+/* apagar para todos: só o autor, e não depois de APAGA_H horas desde que o amigo leu (o servidor confere também; troque '2 hours' no SQL se mudar) */
+const APAGA_H=2;
+let apM=null,apBusy=false;
+function apagaTodosOk(m){return !!m.minha&&(!m.lida_em||Date.now()-new Date(m.lida_em).getTime()<APAGA_H*36e5)}
+function abrirApagar(m){
+ apM=m;apBusy=false;
+ const todos=apagaTodosOk(m),nota=$("dlnota");
+ $("dlsub").textContent=m.minha
+  ?"“Para mim” esconde a mensagem só aqui; "+(cv.ap||cv.u)+" continua vendo."+(todos?" “Para todos” remove dos dois lados e deixa o aviso “Mensagem apagada”.":"")
+  :"A mensagem some só para você; "+(cv.ap||cv.u)+" não é avisado(a).";
+ $("dltod").hidden=!m.minha||!todos;
+ nota.hidden=!(m.minha&&(todos&&m.lida_em||!todos));
+ nota.textContent=!todos?"Passaram mais de "+APAGA_H+" horas desde que foi lida: só dá para apagar para você.":"Dá para apagar para todos até "+APAGA_H+" horas depois de lida.";
+ $("dl").hidden=false;
+}
+function fechaApagar(){$("dl").hidden=true;apM=null}
+$("dlx").onclick=fechaApagar;
+$("dl").onclick=e=>{if(e.target===$("dl"))fechaApagar()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dl").hidden)fechaApagar()});
+$("dlmim").onclick=()=>{if(!apM||apBusy)return;apBusy=true;const m=apM;fechaApagar();cvApagarMim(m)};
+$("dltod").onclick=()=>{if(!apM||apBusy)return;apBusy=true;const m=apM;fechaApagar();cvApagar(m)};
+async function cvApagarMim(m){
+ const u=cv.u,{error}=await db.rpc("apagar_para_mim",{p_id:m.id});
+ if(u!==cv.u)return;
+ if(error){$("cvst").textContent=error.message;return}
+ cv.msgs=cv.msgs.filter(x=>x!==m);/* continua em cv.ids: não volta ao buscar novas */
+ cvDesenha("");
 }
 /* descobre mensagens que o amigo apagou enquanto a conversa está aberta */
 async function cvSync(){
@@ -2155,7 +2189,7 @@ async function cvLidas(){
  const u=cv.u,{data,error}=await db.rpc("lida_ate",{p_usuario:u});
  if(error||u!==cv.u||$("conversa").hidden)return;
  const n=+data||0;
- if(n>cv.lidaAte){cv.lidaAte=n;cvDesenha("")}
+ if(n>cv.lidaAte){cv.lidaAte=n;const ag=new Date().toISOString();for(const m of cv.msgs)if(m.minha&&m.id<=n&&!m.lida_em)m.lida_em=ag;cvDesenha("")}
 }
 function cvEnviar(){
  const inp=$("cvin"),t=limpaTxt(inp.value,500);
