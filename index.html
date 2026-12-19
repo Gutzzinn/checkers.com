@@ -187,6 +187,10 @@ details p{margin:8px 0 0}
 .rk{width:100%;border-collapse:collapse;text-align:center}.rk td,.rk th{padding:.5rem .3rem;border-bottom:1px solid var(--line)}.rk th{color:var(--mute);font-weight:600}
 .rk td:nth-child(2),.rk th:nth-child(2){text-align:left}.rk tr.eu{font-weight:700;color:var(--actx)}.rk tbody tr{cursor:pointer}.rk tbody tr:hover{background:var(--bg)}.rk .lk{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 .amg>div{display:flex;align-items:center;gap:8px;margin-top:6px}.amg .frm{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}.amg .frm:hover{background:var(--bg)}.amg .frm span{flex:1;min-width:0;overflow-wrap:anywhere}.amg .frm em{font-style:normal;color:var(--mute)}.amg .chip{flex:none;min-height:34px;padding:6px 12px;font-size:13px}.amg img,.amg i{width:28px;height:28px;flex:none;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.amg i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}#amigos{max-width:480px;margin:18px auto 0}#amigos h1{font-family:var(--fh);font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}#amigos>p{color:var(--mute);margin:0 0 26px}#amigos .card{margin-bottom:12px}#pfamigo{margin-bottom:10px}
+/* painéis de jogador na revisão da partida */
+.pbar.champ{border-color:var(--win);background:color-mix(in srgb,var(--win) 9%,var(--panel));box-shadow:0 0 0 2px var(--win),0 6px 18px color-mix(in srgb,var(--win) 28%,transparent)}
+.pbar.champ .pn b::after{content:" 🏆"}.pbar.champ .ps{color:var(--win);font-weight:700}.pbar.vice{opacity:.82}
+.rpp{margin:0}
 /* chat (partida e amigos) */
 .amg>div{flex-wrap:wrap}.amg .frm{flex:1 1 170px}
 .msgs{display:flex;flex-direction:column;gap:4px;height:150px;overflow-y:auto;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:14px;overscroll-behavior:contain}
@@ -598,7 +602,9 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <h1 id="rph1">Rever partida</h1>
 <p id="rpst" aria-live="polite"></p>
 <div class="card" id="rpc" hidden>
+<div class="pbar rpp" id="rpt" hidden><div class="av" id="rptv"><img id="rptf" alt="" hidden><div class="pc" id="rpta"></div></div><div class="pi"><div class="pn"><b id="rptn"></b><span class="pe" id="rpte"></span></div><div class="ps" id="rpts"></div></div><div class="pcap" id="rptc"></div></div>
 <div id="rboard" role="img" aria-label="Tabuleiro da partida"></div>
+<div class="pbar rpp" id="rpb" hidden><div class="av" id="rpbv"><img id="rpbf" alt="" hidden><div class="pc" id="rpba"></div></div><div class="pi"><div class="pn"><b id="rpbn"></b><span class="pe" id="rpbe"></span></div><div class="ps" id="rpbs"></div></div><div class="pcap" id="rpbc"></div></div>
 <div id="rpev" hidden role="img" aria-label="Avaliação da posição"><i></i><b></b></div>
 <div id="rpcap" hidden aria-live="polite"></div>
 <div class="rpbar"><button class="ghost" id="rpini" type="button" aria-label="Início">⏮</button><button class="ghost" id="rpant" type="button" aria-label="Lance anterior">◀</button><span id="rpn"></span><button class="ghost" id="rpprx" type="button" aria-label="Próximo lance">▶</button><button class="ghost" id="rpfim" type="button" aria-label="Final">⏭</button></div>
@@ -1250,11 +1256,11 @@ function lerFoto(file){
  };
  fr.readAsDataURL(file);
 }
-function barra(p,cor,nome,elo,sub,caps,foto,dl){
+function barra(p,cor,nome,elo,sub,caps,foto,dl,fd){
  $(p+"a").className="pc "+(cor===1?"w":"b");
  const im=$(p+"f"),ok=okImg(foto);im.hidden=!ok;if(ok&&im.getAttribute("src")!==foto)im.src=foto;$(p+"v").classList.toggle("ph",ok);
  $(p+"n").textContent=nome;const pe=$(p+"e");pe.textContent=elo==null?"":elo;
- if(elo!=null&&over&&typeof dl==="number"){const d=document.createElement("span");d.className="dl "+(dl>0?"up":dl<0?"dn":"zz");d.textContent=dl>0?"+"+dl:dl<0?"−"+(-dl):"±0";pe.append(d)}
+ if((elo!=null||fd)&&(over||fd)&&typeof dl==="number"){const d=document.createElement("span");d.className="dl "+(dl>0?"up":dl<0?"dn":"zz");d.textContent=dl>0?"+"+dl:dl<0?"−"+(-dl):"±0";pe.append(d)}
  $(p+"s").textContent=sub;
  $(p).classList.toggle("on",!over&&turn===cor);
  const c=$(p+"c");c.textContent="";
@@ -2177,8 +2183,21 @@ function rpFecha(){
  rp=null;
  if(rpAnt!==null){setV(rpAnt);rpAnt=null}
 }
+function rpPaineis(){
+ const inf=rp.info;
+ for(const id of["rpt","rpb"])$(id).hidden=!inf;
+ if(!inf)return;
+ const lado=(id,k)=>{
+  const cor=k==="b"?1:-1,i=inf[k],ganhou=inf.venc===(k==="b"?"brancas":"pretas"),emp=inf.venc==="empate";
+  barra(id,cor,i.nome||(k==="b"?"Brancas":"Pretas"),i.elo==null?null:i.elo,(cor===1?"Brancas":"Pretas")+(ganhou?" · Campeão":emp?" · Empate":""),0,i.foto||"",i.delta,true);
+  const el=$(id);el.classList.remove("on");el.classList.toggle("champ",ganhou);el.classList.toggle("vice",!ganhou&&!emp&&!!inf.venc);
+ };
+ const topo=rp.flip?"b":"p";
+ lado("rpt",topo);lado("rpb",topo==="b"?"p":"b");
+}
 function rpRender(){
  if(!rp)return;
+ rpPaineis();
  const el=$("rboard"),N=V.n,B=rp.bs[rp.i],ult=rp.i?rp.ult[rp.i-1]:[];
  const an=rp.an&&rp.an.done?rp.an:null,ra=an&&rp.i?an.res[rp.i-1]:null;
  const mb=ra&&rp.showBest&&ra.melhor&&ra.perda>.3?[ra.melhor[0],ra.melhor[ra.melhor.length-1]]:null;
@@ -2347,19 +2366,28 @@ async function abrirReplay(h,auto){
  $("rpc").hidden=true;$("rplog").textContent="";
  const st=t=>$("rpst").textContent=t;
  st("Carregando…");
- let l=h.l||"",mod=h.v,br="",pr="";
+ let l=h.l||"",mod=h.v,br="",pr="",info=null;
  if(l){
   if(h.modo==="cpu"||h.modo==="online"){br=h.cor===1?"Você":h.adv;pr=h.cor===1?h.adv:"Você"}
+  const eu={nome:perfil?perfil.apelido:"Você",foto:minhaImg()||"",delta:typeof h.d==="number"?h.d:null},ou={nome:h.adv||"",foto:"",delta:null};
+  const venc=h.modo==="local"?(/branc/i.test(h.w||"")?"brancas":/pret/i.test(h.w||"")?"pretas":"empate"):h.r==="draw"?"empate":(h.r==="win")===(h.cor===1)?"brancas":"pretas";
+  if(h.modo==="local")info={b:{nome:"Jogador 1",foto:minhaImg()||""},p:{nome:"Jogador 2",foto:""},venc};
+  else info={b:h.cor===1?eu:ou,p:h.cor===1?ou:eu,venc};
  }else if(h.id&&db){
   const{data}=await db.rpc("ver_partida",{p_id:h.id});
   if($("replay").hidden)return;
   const x=data&&data[0];
-  if(x){l=x.lances||"";mod=x.modalidade;br=x.brancas||"";pr=x.pretas||""}
+  if(x){
+   l=x.lances||"";mod=x.modalidade;br=x.brancas||"";pr=x.pretas||"";
+   const lado=(n,u,av,e,d)=>({nome:n,usuario:u,foto:avUrl(av),elo:typeof e==="number"?e+(typeof d==="number"?d:0):null,delta:typeof d==="number"?d:null});
+   info={b:lado(x.brancas,x.brancas_usuario,x.brancas_avatar,x.brancas_elo,x.brancas_delta),p:lado(x.pretas,x.pretas_usuario,x.pretas_avatar,x.pretas_elo,x.pretas_delta),venc:x.vencedor};
+   for(const k of["b","p"])if(perfil&&info[k].usuario&&info[k].usuario.toLowerCase()===perfil.usuario.toLowerCase())info[k].foto=minhaImg()||info[k].foto;
+  }
  }
  if(!l){st("Os lances desta partida não foram salvos (ela foi jogada antes deste recurso).");return}
  const m=rpMonta(VARS[mod]?mod:"br",l);
  if(!m){st("Não foi possível reproduzir os lances desta partida.");return}
- rp=m;rp.nomes=[br||"Brancas",pr||"Pretas"];
+ rp=m;rp.nomes=[br||"Brancas",pr||"Pretas"];rp.info=info;
  const dt=new Date(h.t),dia=h.t?dt.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"})+" "+dt.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"";
  st(V.tit+(dia?" · "+dia:"")+(br&&pr?" · Brancas: "+br+" · Pretas: "+pr:""));
  $("rpc").hidden=false;
