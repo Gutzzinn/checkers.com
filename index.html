@@ -237,6 +237,10 @@ details p{margin:8px 0 0}
 .bres img,.bres i{width:28px;height:28px;flex:none;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.bres i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}
 .pf .av{width:84px;height:84px;border-radius:18px}.pf .av img{border-radius:17px}.pf .av b{font:700 34px var(--fh);color:var(--mute)}.pf .nm{font:700 22px/1.2 var(--fh);overflow-wrap:anywhere}.pf .us{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
 .pfg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pfg div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}.pfg b{display:block;font:700 24px/1.1 var(--fh)}.pfg span{font-size:13px;color:var(--mute)}
+.pfe{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}.pfe .pfg{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+.pfeb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:16px 10px;text-align:center;background:var(--bg);border:2px solid var(--actx);border-radius:18px}
+.pfeb span{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.pfeb b{font:800 48px/1.05 var(--fh);font-variant-numeric:tabular-nums}.pfeb small{font-size:12.5px;color:var(--mute)}
 .pfbar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line)}.pfbar i{display:block;height:100%}.pfbar .v{background:#3a9d5d}.pfbar .e{background:#8a8f98}.pfbar .d{background:#d0554f}.rk .jg{display:flex;align-items:center;gap:8px}.rk .jg img,.rk .jg i{width:28px;height:28px;flex:none;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.rk .jg i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}.rk .jg span,.rk .jg .lk{min-width:0;overflow-wrap:anywhere}
 #cancelar[hidden]{display:none}
 /* chat: emojis, mídia, gravação */
@@ -705,7 +709,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="chips" id="pfm" role="group" aria-label="Modalidade do perfil"></div>
 <div class="card pf" id="pfc" hidden>
 <div class="fto"><div class="av" id="pfav"><img id="pfimg" alt="" hidden><b id="pfin"></b></div><div class="fb"><div class="nm" id="pfnome"></div><div class="us" id="pfuser"></div></div></div>
-<div class="pfg"><div><b id="pfelo"></b><span>Elo</span></div><div><b id="pfpos"></b><span>Posição</span></div><div><b id="pftot"></b><span>Partidas</span></div></div>
+<div class="pfe"><div class="pfeb"><span id="pfelol">Elo</span><b id="pfelo"></b><small id="pfelom"></small></div><div class="pfg"><div><b id="pfpos"></b><span>Posição</span></div><div><b id="pftot"></b><span>Partidas</span></div></div></div>
 <div class="pfg"><div><b id="pfv"></b><span>Vitórias</span></div><div><b id="pfe"></b><span>Empates</span></div><div><b id="pfd"></b><span>Derrotas</span></div></div>
 <div class="pfbar" id="pfbar" role="img" aria-label="Proporção de vitórias, empates e derrotas"><i class="v"></i><i class="e"></i><i class="d"></i></div>
 <div id="pfh" hidden>
@@ -1527,8 +1531,10 @@ function ovar(){
  $("qsub").textContent="Adversário de nível parecido com o seu. Vale Elo e ranking de "+V.nome.toLowerCase()+".";
  $("odesc").textContent="Modalidade: "+V.tit+". Ache um adversário parecido com você ou jogue com um amigo por código.";
 }
-function modSelect(box,rotulo,pick){
+const modNome=m=>m==="geral"?"Geral":VARS[m].nome;
+function modSelect(box,rotulo,pick,geral){
  const sel=document.createElement("select");sel.className="msel";sel.setAttribute("aria-label",rotulo);
+ if(geral){const o=document.createElement("option");o.value="geral";o.textContent="Geral (todas as modalidades)";sel.appendChild(o)}
  ORDEM.forEach(id=>{const o=document.createElement("option");o.value=id;o.textContent=VARS[id].nome;sel.appendChild(o)});
  sel.onchange=()=>pick(sel.value);box.appendChild(sel);return sel;
 }
@@ -1953,29 +1959,43 @@ async function ranking(){
 let pfDe="rank",pfN=0,rkMod="br",pfMod="br",pfUser="";
 function modChips(){
  for(const [box,get,pick] of [[$("rkm"),()=>rkMod,id=>{rkMod=id;ranking()}],[$("pfm"),()=>pfMod,id=>abrirPerfil(pfUser,pfDe,id)]]){
-  if(!box.children.length)modSelect(box,box.getAttribute("aria-label"),pick);
+  if(!box.children.length)modSelect(box,box.getAttribute("aria-label"),pick,box.id==="pfm");
   box.querySelector("select").value=get();
  }
 }
 async function abrirPerfil(u,de,mod){
- pfDe=de||"rank";pfUser=u;if(mod&&VARS[mod])pfMod=mod;show("perfil");modChips();$("pfc").hidden=true;$("pfh").hidden=true;$("pfhist").hidden=true;
+ pfDe=de||"rank";pfUser=u;if(mod&&(VARS[mod]||mod==="geral"))pfMod=mod;show("perfil");modChips();$("pfc").hidden=true;$("pfh").hidden=true;$("pfhist").hidden=true;
  const st=t=>$("pfst").textContent=t,n=++pfN;
  if(!db){st(SEM);return}
  st("Carregando…");
- const{data,error}=await db.rpc("ver_perfil",{p_usuario:u,p_mod:pfMod});
- if(n!==pfN)return;
- const p=data&&data[0];
+ let p,error=null,best=null;
+ const geral=pfMod==="geral";
+ if(geral){/* soma as 9 modalidades; o Elo mostrado é o melhor */
+  const rs=await Promise.all(ORDEM.map(m=>db.rpc("ver_perfil",{p_usuario:u,p_mod:m})));
+  if(n!==pfN)return;
+  const lst=rs.map((r,i)=>({m:ORDEM[i],x:r.data&&r.data[0]})).filter(o=>o.x);
+  error=lst.length?null:rs.find(r=>r.error)?.error||null;
+  if(lst.length){
+   p={...lst[0].x,v:0,e:0,d:0,pos:null};
+   for(const o of lst){p.v+=o.x.v;p.e+=o.x.e;p.d+=o.x.d;if(o.x.v+o.x.e+o.x.d>0&&(!best||o.x.elo>best.x.elo))best=o}
+   p.elo=best?best.x.elo:null;
+  }
+ }else{
+  const r=await db.rpc("ver_perfil",{p_usuario:u,p_mod:pfMod});
+  if(n!==pfN)return;
+  p=r.data&&r.data[0];error=r.error;
+ }
  if(error||!p){st(error?"Não foi possível carregar o perfil.":"Jogador não encontrado.");return}
  st("");
  const tot=p.v+p.e+p.d,img=$("pfimg"),u2=p.eu?(minhaImg()||avUrl(p.avatar)):avUrl(p.avatar);
  img.hidden=!u2;if(u2)img.src=u2;else img.removeAttribute("src");
  $("pfin").textContent=u2?"":(p.apelido||"?").charAt(0).toUpperCase();
  $("pfnome").textContent=p.apelido;$("pfuser").textContent="@"+p.usuario+(p.eu?" · você":"");
- $("pfelo").textContent=p.elo;$("pfpos").textContent=p.pos?"#"+p.pos:"—";$("pftot").textContent=tot;
+ $("pfelo").textContent=p.elo==null?"—":p.elo;$("pfelol").textContent=geral?"Melhor Elo":"Elo";$("pfelom").textContent=geral?(best?VARS[best.m].nome:"Ainda sem partidas online"):VARS[pfMod].nome;$("pfpos").textContent=p.pos?"#"+p.pos:"—";$("pftot").textContent=tot;
  $("pfv").textContent=p.v;$("pfe").textContent=p.e;$("pfd").textContent=p.d;
  const b=$("pfbar").children;
  b[0].style.width=tot?p.v/tot*100+"%":"0";b[1].style.width=tot?p.e/tot*100+"%":"0";b[2].style.width=tot?p.d/tot*100+"%":"0";
- $("pftx").textContent=tot?"Taxa de vitórias: "+Math.round(p.v/tot*100)+"% em "+tot+(tot===1?" partida online.":" partidas online de "+VARS[pfMod].nome.toLowerCase()+"."):"Ainda não jogou "+VARS[pfMod].nome.toLowerCase()+" online valendo Elo.";
+ $("pftx").textContent=tot?"Taxa de vitórias: "+Math.round(p.v/tot*100)+"% em "+tot+(tot===1?" partida online.":" partidas online de "+(geral?"todas as modalidades":VARS[pfMod].nome.toLowerCase())+"."):(geral?"Ainda não jogou online valendo Elo.":"Ainda não jogou "+VARS[pfMod].nome.toLowerCase()+" online valendo Elo.");
  $("pfc").hidden=false;
  pfAmigo(p);
  pfConfronto(p);
@@ -1985,17 +2005,17 @@ async function abrirPerfil(u,de,mod){
 async function pfConfronto(p){
  const box=$("pfh"),box2=$("pfg2");box.hidden=box2.hidden=true;
  if(!db||!user||p.eu)return;
- const mod=pfMod,alvo=p.usuario;
+ const pm=pfMod,mod=pm==="geral"?null:pm,alvo=p.usuario;
  const[a,b]=await Promise.all([db.rpc("confronto_direto",{p_usuario:alvo,p_mod:mod}),db.rpc("confronto_direto",{p_usuario:alvo,p_mod:null})]);
- if(mod!==pfMod||alvo!==pfUser&&alvo.toLowerCase()!==String(pfUser).toLowerCase())return;
+ if(pm!==pfMod||alvo!==pfUser&&alvo.toLowerCase()!==String(pfUser).toLowerCase())return;
  const pre=(r,el,txt,ids)=>{
   const x=r.data&&r.data[0];if(r.error||!x)return;
   const v=+x.v||0,e=+x.e||0,d=+x.d||0,t=v+e+d;
-  $(txt).textContent=(txt==="pfhl"?"Você contra "+p.apelido+" em "+VARS[mod].nome.toLowerCase():"Embate geral · todas as modalidades")+" · "+t+(t===1?" partida":" partidas");
+  $(txt).textContent=(txt==="pfhl"?"Você contra "+p.apelido+" em "+(mod?VARS[mod].nome.toLowerCase():"todas as modalidades"):"Embate geral · todas as modalidades")+" · "+t+(t===1?" partida":" partidas");
   $(ids[0]).textContent=v;$(ids[1]).textContent=e;$(ids[2]).textContent=d;el.hidden=false;
  };
  pre(a,box,"pfhl",["pfhv","pfhe","pfhd"]);
- pre(b,box2,"pfgl",["pfgv","pfge","pfgd"]);
+ if(mod)pre(b,box2,"pfgl",["pfgv","pfge","pfgd"]);
 }
 async function pfAmigo(p){
  const b=$("pfamigo");b.hidden=true;$("pfdes").hidden=true;$("pfmsg").hidden=true;
@@ -2005,7 +2025,7 @@ async function pfAmigo(p){
  const rel=data||"nenhuma",u=p.usuario;
  const A={nenhuma:["Adicionar amigo",()=>db.rpc("pedir_amizade",{p_usuario:u})],enviado:["Pedido enviado · cancelar",()=>db.rpc("remover_amizade",{p_usuario:u})],recebido:["Aceitar pedido de amizade",()=>db.rpc("responder_amizade",{p_usuario:u,p_aceitar:true})],amigo:["Amigos ✓ · desfazer",()=>db.rpc("remover_amizade",{p_usuario:u})]}[rel];
  if(!A)return;
- if(rel==="amigo"){const bd=$("pfdes"),m=pfMod;bd.textContent="Desafiar para uma partida de "+VARS[m].nome.toLowerCase();bd.hidden=false;bd.onclick=()=>desafiar(p.usuario,p.apelido,m);
+ if(rel==="amigo"){const bd=$("pfdes"),m=VARS[pfMod]?pfMod:V.id;bd.textContent="Desafiar para uma partida de "+VARS[m].nome.toLowerCase();bd.hidden=false;bd.onclick=()=>desafiar(p.usuario,p.apelido,m);
   const bm=$("pfmsg"),q=nlMap[p.usuario]?nlMap[p.usuario].q:0;bm.textContent="Enviar mensagem"+(q?" ("+q+")":"");bm.hidden=false;
   bm.onclick=()=>abrirConversa(p.usuario,p.apelido,()=>abrirPerfil(p.usuario,pfDe,pfMod))}
  b.textContent=A[0];b.className=rel==="nenhuma"||rel==="recebido"?"go":"ghost";b.hidden=false;b.disabled=false;
@@ -2824,12 +2844,12 @@ const histMap=r=>({id:r.id,t:Date.parse(r.quando)||0,v:VARS[r.modalidade]?r.moda
 async function histOutro(p){
  const mod=pfMod,box=$("pfhist"),alvo=p.usuario;
  if(!db)return;
- const{data,error}=await db.rpc("historico_de",{p_usuario:alvo,p_mod:mod,p_limit:10});
+ const{data,error}=await db.rpc("historico_de",{p_usuario:alvo,p_mod:mod==="geral"?null:mod,p_limit:10});
  if(error||!Array.isArray(data)||mod!==pfMod||String(pfUser).toLowerCase()!==alvo.toLowerCase())return;
  const a=data.map(histMap);
  $("pfhlb").textContent="Últimas partidas de "+p.apelido;
  box.hidden=!a.length;if(a.length)histRender($("pfhl2"),a,"");
- $("pfhall").onclick=()=>histTela({titulo:"Histórico de "+p.apelido,sub:"Partidas online com resultado confirmado · "+VARS[mod].nome,mod,rpc:"historico_de",args:{p_usuario:alvo,p_mod:mod},volta:()=>abrirPerfil(alvo,pfDe,mod)});
+ $("pfhall").onclick=()=>histTela({titulo:"Histórico de "+p.apelido,sub:"Partidas online com resultado confirmado · "+(mod==="geral"?"todas as modalidades":VARS[mod].nome),mod:mod==="geral"?null:mod,rpc:"historico_de",args:{p_usuario:alvo,p_mod:mod==="geral"?null:mod},volta:()=>abrirPerfil(alvo,pfDe,mod)});
 }
 async function histCarregar(){
  if(!db||!user){histSrv=null;return false}
@@ -2846,12 +2866,12 @@ function histMenu(){
 function histPerfil(){
  const box=$("pfhist"),mod=pfMod;$("pfhlb").textContent="Suas últimas partidas";
  const pinta=()=>{
-  const a=histJunta().filter(h=>h.v===mod&&h.modo!=="local").slice(0,8);
+  const a=histJunta().filter(h=>(mod==="geral"||h.v===mod)&&h.modo!=="local").slice(0,8);
   box.hidden=!a.length;if(a.length)histRender($("pfhl2"),a,"");
  };
  pinta();
  histCarregar().then(ok=>{if(ok&&mod===pfMod&&!$("perfil").hidden)pinta()});
- $("pfhall").onclick=()=>histTela({titulo:"Seu histórico",sub:VARS[mod].nome+" · partidas online confirmadas ficam na sua conta; as contra o computador, neste aparelho.",mod,rpc:"meu_historico",args:{p_mod:mod},semLocal:true,volta:()=>abrirPerfil(pfUser,pfDe,mod)});
+ $("pfhall").onclick=()=>histTela({titulo:"Seu histórico",sub:(mod==="geral"?"Todas as modalidades":VARS[mod].nome)+" · partidas online confirmadas ficam na sua conta; as contra o computador, neste aparelho.",mod:mod==="geral"?null:mod,rpc:"meu_historico",args:{p_mod:mod==="geral"?null:mod},semLocal:true,volta:()=>abrirPerfil(pfUser,pfDe,mod)});
 }
 /* tela de histórico completo: busca TODAS as páginas do servidor (100 por vez) e mostra 50 por vez */
 let hAll=[],hN=50,hSeq=0,histVolta=null;
