@@ -135,6 +135,7 @@ details p{margin:8px 0 0}
 .hr{display:flex;align-items:center;gap:8px}.hr p{margin-right:6px}
 .gear{position:relative;flex:none}.gear:hover{border-color:var(--actx)}.gear:focus-visible{outline:2px solid var(--actx);outline-offset:2px}
 .gear[hidden]{display:none}.gear.on{color:var(--win);border-color:var(--win)}
+.gear.foto{padding:0;overflow:hidden}.gear.foto svg{display:none}.gear img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .gear .nb{position:absolute;top:-7px;right:-7px;margin:0;box-shadow:0 0 0 2px var(--bg)}
 @media (max-width:560px){#hsub{display:none}}
 .ghost.hm{width:auto;margin:0;padding:8px 14px}
@@ -1305,6 +1306,15 @@ const minhaImg=()=>minhaFoto||fotoConta();
 function fotoUI(){
  const f=$("ffoto"),m=minhaImg();f.hidden=!m;if(m&&f.getAttribute("src")!==m)f.src=m;
  $("fav").classList.toggle("ph",!!m);$("frem").hidden=!m;
+ try{contaBtn()}catch(e){}
+}
+/* botão da conta no cabeçalho: ícone se deslogado, a sua foto se logado */
+function contaBtn(){
+ const b=$("toconta"),t=user?"Conta: "+(perfil?perfil.apelido:"…"):"Entrar ou cadastrar",m=user?minhaImg():"";
+ b.title=t;b.setAttribute("aria-label",t);b.classList.toggle("on",!!user);b.classList.toggle("foto",!!m);
+ let im=b.querySelector("img");
+ if(m){if(!im){im=document.createElement("img");im.alt="";b.append(im)}if(im.getAttribute("src")!==m)im.src=m}
+ else if(im)im.remove();
 }
 function setFoto(d){
  minhaFoto=d;try{d?localStorage.setItem(FKEY,d):localStorage.removeItem(FKEY)}catch(e){}
@@ -1827,7 +1837,7 @@ async function removerAvatar(){
 }
 function conta(){
  $("fora").hidden=!!user;$("dentro").hidden=!user;
- {const t=user?"Conta: "+(perfil?perfil.apelido:"…"):"Entrar ou cadastrar";$("toconta").title=t;$("toconta").setAttribute("aria-label",t);$("toconta").classList.toggle("on",!!user)}
+ contaBtn();
  cst(!db?SEM:recup&&user?"Defina a sua nova senha abaixo, no campo “Trocar senha”.":user?"Você entrou"+(perfil?" como "+perfil.apelido+" (@"+perfil.usuario+")":"")+".":"");
  if(perfil&&document.activeElement!==$("apel"))$("apel").value=perfil.apelido;
 }
