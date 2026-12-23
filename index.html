@@ -134,6 +134,8 @@ details p{margin:8px 0 0}
 
 .hr{display:flex;align-items:center;gap:8px}.hr p{margin-right:6px}
 .gear{position:relative;flex:none}.gear:hover{border-color:var(--actx)}.gear:focus-visible{outline:2px solid var(--actx);outline-offset:2px}
+#toconta span{display:none}#toconta.fora{width:auto;padding:0 14px;font:inherit;font-weight:700}#toconta.fora svg{display:none}#toconta.fora span{display:inline}
+#login:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:auto;padding:24px 16px;background:var(--bg)}.lgn{width:100%;max-width:380px;margin:auto 0;display:flex;flex-direction:column;gap:14px;text-align:center}.lgn h2{margin:0;font-size:1.6rem}
 .gear[hidden]{display:none}.gear.on{color:var(--win);border-color:var(--win)}
 .gear.foto{padding:0;overflow:hidden}.gear.foto svg{display:none}.gear img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .gear .nb{position:absolute;top:-7px;right:-7px;margin:0;box-shadow:0 0 0 2px var(--bg)}
@@ -576,8 +578,37 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <circle cx="36" cy="35" r="14.5" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1.4"/>
 <path d="M18.5 28a19 19 0 0 1 17-12" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>
 <g transform="translate(24 22.5)" fill="url(#lr)" class="crown" stroke-width=".9" stroke-linejoin="round"><path d="M3.5 18.5 2.5 8l5.5 4.5L12 5l4 7.5L21.5 8l-1 10.5z"/><rect x="3.5" y="19.8" width="17" height="2.6" rx="1"/><circle cx="2.5" cy="7.5" r="1.5"/><circle cx="12" cy="4.5" r="1.5"/><circle cx="21.5" cy="7.5" r="1.5"/></g>
-</svg><div class="logo">checkers<span>.com</span></div></div><div class="hr"><p id="hsub">Damas brasileiras online</p><button class="ghost hm" id="hmenu" hidden>← Menu</button><button class="gear" id="torank" type="button" title="Ranking" aria-label="Ranking"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></button><button class="gear" id="toamigos" type="button" title="Amigos" aria-label="Amigos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button><button class="gear" id="toconta" type="button" title="Entrar ou cadastrar" aria-label="Entrar ou cadastrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button><button class="gear" id="gear" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></header>
+</svg><div class="logo">checkers<span>.com</span></div></div><div class="hr"><p id="hsub">Damas brasileiras online</p><button class="ghost hm" id="hmenu" hidden>← Menu</button><button class="gear" id="torank" type="button" title="Ranking" aria-label="Ranking"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></button><button class="gear" id="toamigos" type="button" title="Amigos" aria-label="Amigos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button><button class="gear" id="toconta" type="button" title="Entrar ou cadastrar" aria-label="Entrar ou cadastrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Login</span></button><button class="gear" id="gear" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></header>
 <div id="dsf" hidden role="alertdialog" aria-live="assertive" aria-label="Desafio recebido"><div class="dsft" id="dsft"></div><div class="dsfb"><button class="go" id="dsfok" type="button">Aceitar</button><button class="ghost" id="dsfno" type="button">Recusar</button></div></div>
+<div class="ov" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lt"><div class="lgn">
+<div class="logo">checkers<span>.com</span></div>
+<h2 id="lt">Login</h2>
+<div class="card" id="fora">
+<div class="seg" id="atabs" role="group" aria-label="Entrar ou criar conta"><button type="button" data-m="entrar" aria-pressed="true">Entrar</button><button type="button" data-m="criar" aria-pressed="false">Criar conta</button></div>
+<p class="sub" id="ahint"></p>
+<form id="aform" novalidate>
+<label class="fl" id="lap" hidden>Nome de usuário<input class="tx" id="ap" maxlength="16" placeholder="ex.: mestre_das_damas" autocomplete="username" autocapitalize="none" spellcheck="false"><small>3 a 16 letras sem acento, números ou _. É o seu @ no ranking e não muda depois.</small></label>
+<label class="fl" id="lapais" hidden>País<span class="paisw"><img class="flg" id="apaisflg" alt="" hidden><select class="msel" id="apais" aria-label="País"></select></span><small>Aparece como uma bandeirinha ao lado do seu nome. Você pode mudar ou remover depois.</small></label>
+<label class="fl">E-mail<input class="tx" id="em" type="email" placeholder="voce@email.com" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+<label class="fl">Senha<span class="pwr"><input class="tx" id="pw" type="password" maxlength="72" placeholder="Sua senha" autocomplete="current-password"><button type="button" id="pwver" aria-label="Mostrar senha" title="Mostrar senha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span><small id="pwdica" hidden>Mínimo de 8 caracteres. Evite senhas comuns como 12345678.</small></label>
+<p class="amsg" id="amsg" role="status" aria-live="polite" hidden></p>
+<button class="go" id="entrar" type="submit">Entrar</button>
+<button class="ghost" id="esqueci" type="button">Esqueci minha senha</button>
+<p class="sub atr"><span id="atroca0">Ainda não tem conta?</span> <button class="lnk" id="atroca" type="button">Criar conta</button></p>
+</form>
+<div id="aok" hidden>
+<div class="aoki" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+<h3>Confirme o seu e-mail</h3>
+<p class="sub">Enviamos um link para <b id="aokem"></b>.</p>
+<ol class="aos"><li>Abra o e-mail (olhe também o spam).</li><li>Toque no link de confirmação.</li><li>Pronto: você já entra na sua conta.</li></ol>
+<button class="go" id="aokja" type="button">Já confirmei, quero entrar</button>
+<button class="ghost" id="aokre" type="button">Reenviar e-mail</button>
+<button class="lnk" id="aokout" type="button">Usar outro e-mail</button>
+<p class="amsg" id="aokmsg" role="status" aria-live="polite" hidden></p>
+</div>
+</div>
+<button class="lnk" id="semlogin" type="button">Jogar sem conta</button>
+</div></div>
 <div class="ov" id="cfg" hidden role="dialog" aria-modal="true" aria-labelledby="ct"><div class="rc cfgc"><div class="rt" id="ct">Configurações</div>
 <div class="seg tabs" id="ctabs"><button data-t="cores" aria-pressed="true">Estilo</button><button data-t="tab" aria-pressed="false">Tabuleiro</button><button data-t="som" aria-pressed="false">Som</button><button data-t="jogo" aria-pressed="false">Jogo</button><button data-t="conta" aria-pressed="false">Conta</button></div>
 <div id="tp-cores">
@@ -622,30 +653,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="fb"><button class="ghost" id="fesc" type="button">Escolher foto</button><button class="ghost" id="frem" type="button" hidden>Remover foto</button></div></div>
 <p class="sub">Aparece para você e para o adversário nas partidas e no ranking. Com a conta ativa, a foto fica salva nela; sem conta, só neste aparelho.</p>
 <input type="file" id="finp" accept="image/*" hidden></div>
-<div class="card" id="fora">
-<div class="seg" id="atabs" role="group" aria-label="Entrar ou criar conta"><button type="button" data-m="entrar" aria-pressed="true">Entrar</button><button type="button" data-m="criar" aria-pressed="false">Criar conta</button></div>
-<p class="sub" id="ahint"></p>
-<form id="aform" novalidate>
-<label class="fl" id="lap" hidden>Nome de usuário<input class="tx" id="ap" maxlength="16" placeholder="ex.: mestre_das_damas" autocomplete="username" autocapitalize="none" spellcheck="false"><small>3 a 16 letras sem acento, números ou _. É o seu @ no ranking e não muda depois.</small></label>
-<label class="fl" id="lapais" hidden>País<span class="paisw"><img class="flg" id="apaisflg" alt="" hidden><select class="msel" id="apais" aria-label="País"></select></span><small>Aparece como uma bandeirinha ao lado do seu nome. Você pode mudar ou remover depois.</small></label>
-<label class="fl">E-mail<input class="tx" id="em" type="email" placeholder="voce@email.com" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
-<label class="fl">Senha<span class="pwr"><input class="tx" id="pw" type="password" maxlength="72" placeholder="Sua senha" autocomplete="current-password"><button type="button" id="pwver" aria-label="Mostrar senha" title="Mostrar senha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span><small id="pwdica" hidden>Mínimo de 8 caracteres. Evite senhas comuns como 12345678.</small></label>
-<p class="amsg" id="amsg" role="status" aria-live="polite" hidden></p>
-<button class="go" id="entrar" type="submit">Entrar</button>
-<button class="ghost" id="esqueci" type="button">Esqueci minha senha</button>
-<p class="sub atr"><span id="atroca0">Ainda não tem conta?</span> <button class="lnk" id="atroca" type="button">Criar conta</button></p>
-</form>
-<div id="aok" hidden>
-<div class="aoki" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
-<h3>Confirme o seu e-mail</h3>
-<p class="sub">Enviamos um link para <b id="aokem"></b>.</p>
-<ol class="aos"><li>Abra o e-mail (olhe também o spam).</li><li>Toque no link de confirmação.</li><li>Pronto: você já entra na sua conta.</li></ol>
-<button class="go" id="aokja" type="button">Já confirmei, quero entrar</button>
-<button class="ghost" id="aokre" type="button">Reenviar e-mail</button>
-<button class="lnk" id="aokout" type="button">Usar outro e-mail</button>
-<p class="amsg" id="aokmsg" role="status" aria-live="polite" hidden></p>
-</div>
-</div>
+<div class="card" id="semconta"><button class="go" id="irlogin" type="button">Login</button></div>
 <div class="card" id="dentro" hidden>
 <button class="go out" id="meuperfil">Ver meu perfil</button>
 <hr class="sep">
@@ -1424,9 +1432,10 @@ function fotoUI(){
  try{contaBtn()}catch(e){}
 }
 /* botão da conta no cabeçalho: ícone se deslogado, a sua foto se logado */
+var sessaoOk=false;/* só mostra "Login" depois de saber se há sessão, para não piscar */
 function contaBtn(){
  const b=$("toconta"),t=user?"Conta: "+(perfil?perfil.apelido:"…"):"Entrar ou cadastrar",m=user?minhaImg():"";
- b.title=t;b.setAttribute("aria-label",t);b.classList.toggle("on",!!user);b.classList.toggle("foto",!!m);
+ b.title=t;b.setAttribute("aria-label",t);b.classList.toggle("on",!!user);b.classList.toggle("foto",!!m);b.classList.toggle("fora",sessaoOk&&!user);
  let im=b.querySelector("img");
  if(m){if(!im){im=document.createElement("img");im.alt="";b.append(im)}if(im.getAttribute("src")!==m)im.src=m}
  else if(im)im.remove();
@@ -1636,7 +1645,7 @@ $("snd").onclick=()=>{sound=!sound;som.on=sound;salvaSom();$("snd").setAttribute
 $("gear").onclick=()=>{$("cfg").hidden=false};
 $("cclose").onclick=()=>{$("cfg").hidden=true};
 $("cfg").onclick=e=>{if(e.target===$("cfg"))$("cfg").hidden=true};
-document.addEventListener("keydown",e=>{if(e.key==="Escape")$("cfg").hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("cfg").hidden=$("login").hidden=true});
 document.addEventListener("pointerdown",ctx);
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)sfx("click")});
 function emPartida(){return !$("game").hidden&&!over}
@@ -2280,7 +2289,7 @@ async function removerAvatar(){
  await carregarPerfil();
 }
 function conta(){
- $("fora").hidden=!!user;$("dentro").hidden=!user;
+ $("fora").hidden=!!user;$("semconta").hidden=!!user;if(user)$("login").hidden=true;$("dentro").hidden=!user;
  contaBtn();paisSync();
  cst(!db?SEM:recup&&user?"Defina a sua nova senha abaixo, no campo “Trocar senha”.":user?"Você entrou"+(perfil?" como "+perfil.apelido+" (@"+perfil.usuario+")":"")+".":"");
  if(perfil&&document.activeElement!==$("apel"))$("apel").value=perfil.apelido;
@@ -3069,8 +3078,10 @@ setInterval(()=>{if(db&&user&&!document.hidden&&!$("conversa").hidden){cvBuscar(
 setInterval(atualizaNL,10000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){atualizaNL();if(db&&user&&!$("conversa").hidden){cvBuscar("novas")}}});
 ntfUI();
+function abrirLogin(){$("cfg").hidden=true;$("login").hidden=false}
+$("irlogin").onclick=abrirLogin;$("semlogin").onclick=()=>{$("login").hidden=true};
 function abrirConta(){
- conta();$("cfg").hidden=false;
+ conta();if(!user){abrirLogin();return}$("cfg").hidden=false;
  const b=document.querySelector('#ctabs button[data-t="conta"]');if(b)b.click();
 }
 $("toconta").onclick=abrirConta;
@@ -3690,10 +3701,12 @@ conta();
 histMenu();
 if(db)db.auth.onAuthStateChange((ev,sessao)=>{
  user=sessao?sessao.user:null;
+ sessaoOk=true;
  if(user&&!$("aok").hidden){aokVolta("entrar");$("cfg").hidden=true;toast("✅ E-mail confirmado! Você já está dentro.")}
  if(ev==="PASSWORD_RECOVERY"){recup=true;abrirConta();setTimeout(()=>$("nsenha").focus(),80)}
  if(ev==="SIGNED_OUT")recup=false;
  conta();
+ if(ev==="INITIAL_SESSION"&&!user&&!volLer())abrirConta();/* abriu o site deslogado: vai para o login */
  setTimeout(async()=>{
   if(!user){perfil=null;showElo();conta();fotoUI();atualizaNL();if(!$("conversa").hidden){cv.u="";show("menu")}return}
   await db.rpc("fechar_pendentes");
@@ -3707,6 +3720,7 @@ if(db)db.auth.onAuthStateChange((ev,sessao)=>{
 });
 async function pingOn(){if(db&&user&&!document.hidden)db.rpc("ping_online").then(()=>{})}
 if(db){setInterval(checarDesafios,6000);setInterval(pingOn,45000);setInterval(()=>{if(user&&!document.hidden&&!$("amigos").hidden)amigos(true)},30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){checarDesafios();pingOn()}})}
+if(!db){sessaoOk=true;contaBtn()}
 mrender();
 const inv=location.hash.match(/^#sala=([A-Za-z0-9]{5})$/);
 if(inv){$("jcode").value=inv[1].toUpperCase();orender();show("online");ost("Toque em “Entrar na sala” para jogar.")}
