@@ -3712,12 +3712,25 @@ mrender();
 const inv=location.hash.match(/^#sala=([A-Za-z0-9]{5})$/);
 if(inv){$("jcode").value=inv[1].toUpperCase();orender();show("online");ost("Toque em “Entrar na sala” para jogar.")}
 /* ===== Integração com o bot do Discord ===== */
+const discId=()=>user&&(user.identities||[]).find(i=>i.provider==="discord");
+function discUI(){$("vdisc").textContent=discId()?"Desvincular meu Discord":"Vincular meu Discord"}
 $("vdisc").onclick=async()=>{
  if(!db||!user)return;
- if((user.identities||[]).some(i=>i.provider==="discord")){toast("Seu Discord já está vinculado.");return}
- const{error}=await db.auth.linkIdentity({provider:"discord",options:{redirectTo:location.origin+location.pathname}});
- if(error)toast("Não foi possível vincular o Discord. Tente de novo.");
+ const d=discId();
+ if(!d){
+  const{error}=await db.auth.linkIdentity({provider:"discord",options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:"consent"}}});
+  if(error)toast("Não foi possível vincular o Discord. Tente de novo.");
+  return;
+ }
+ if(!confirm("Desvincular o Discord desta conta?"))return;
+ const{error}=await db.auth.unlinkIdentity(d);
+ if(error){toast("Não foi possível desvincular o Discord. Tente de novo.");return}
+ await db.auth.refreshSession();
+ const{data}=await db.auth.getUser();
+ if(data&&data.user)user=data.user;
+ discUI();toast("Discord desvinculado.");
 };
+if(db)db.auth.onAuthStateChange(()=>setTimeout(discUI,0));
 function rotaDiscord(){
  if(location.hash==="#login"){abrirConta();return}
  const c=location.hash.match(/^#criar=([A-HJ-NP-Z2-9]{5})&v=([a-z]+)$/);
