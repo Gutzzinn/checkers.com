@@ -739,6 +739,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="chips" id="rkm" role="group" aria-label="Modalidade do ranking"></div>
 <div class="card" style="margin-bottom:12px"><div class="lb">Buscar jogador</div><input class="tx" id="bq" maxlength="20" autocomplete="off" placeholder="Usuário ou apelido" aria-label="Buscar jogador"><div class="bres" id="bres" aria-live="polite"></div></div>
 <div class="card"><table class="rk"><thead><tr><th>#</th><th>Jogador</th><th>Elo</th><th>V</th><th>E</th><th>D</th></tr></thead><tbody id="rkb"></tbody></table></div>
+<div class="card" style="margin-top:12px"><div class="lb">Liga do mês</div><p>Vitória vale 3 pontos e empate 1. Contam até 3 partidas por dupla.</p><p id="lgcamp"></p><table class="rk"><thead><tr><th>#</th><th>Jogador</th><th>Pts</th><th>V</th><th>E</th><th>D</th></tr></thead><tbody id="lgb"></tbody></table></div>
 </section>
 <section id="amigos" hidden>
 <h1>Amigos</h1>
@@ -2366,6 +2367,7 @@ if(error){
  say("");$("pw").value="";$("cfg").hidden=true;toast(nova?"🎉 Conta criada! Bem-vindo(a).":"✅ Você entrou na sua conta.");
 }
 async function ranking(){
+ ligaSite(rkMod);
  show("rank");modChips();$("rkb").textContent="";
  const st=t=>$("rkst").textContent=t;
  if(!db){st(SEM);return}
@@ -3731,7 +3733,16 @@ $("vdisc").onclick=async()=>{
  discUI();toast("Discord desvinculado.");
 };
 if(db)db.auth.onAuthStateChange(()=>setTimeout(discUI,0));
+async function ligaSite(mod){
+ if(!db)return;
+ const[a,b]=await Promise.all([db.rpc("liga",{p_mod:mod,p_mes:0}),db.rpc("liga",{p_mod:mod,p_mes:1})]);
+ if(mod!==rkMod)return;
+ const camp=b.data&&b.data[0];
+ $("lgcamp").textContent=a.error?"Não foi possível carregar a liga.":(camp?"Campeão do mês passado: "+camp.apelido+" ("+camp.pts+" pts)":"")+(a.data.length?"":" Ninguém pontuou neste mês ainda.");
+ $("lgb").replaceChildren(...(a.data||[]).map(j=>{const tr=document.createElement("tr");for(const x of[j.pos,j.apelido,j.pts,j.v,j.e,j.d]){const td=document.createElement("td");td.textContent=x;tr.appendChild(td)}return tr}));
+}
 function rotaDiscord(){
+ if(location.hash==="#liga"){$("torank").click();return}
  if(location.hash==="#login"){abrirConta();return}
  const c=location.hash.match(/^#criar=([A-HJ-NP-Z2-9]{5})&v=([a-z]+)$/);
  if(c&&VARS[c[2]]){history.replaceState(null,"",location.pathname);setVar(c[2],false);orender();show("online");host(c[1])}
