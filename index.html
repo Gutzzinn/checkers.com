@@ -422,6 +422,8 @@ html[data-co="0"] .co{display:none}
 .rbar button{border:0;background:transparent;color:var(--mute);font:inherit;font-size:16px;cursor:pointer;padding:2px 6px}
 #ntfst{margin:6px 0 0;font-size:13px;color:var(--mute)}
 .amg .frm span.aov{flex:none;font-size:10px;font-weight:700;letter-spacing:.04em;color:#fff;background:var(--loss);border-radius:999px;padding:2px 7px;line-height:1.4;margin-left:4px}
+.rk tr.cp{background:rgba(47,125,225,.22)}.rk tr.cp td:first-child{box-shadow:inset 4px 0 0 #2f7de1}.rk tr.rb{background:rgba(224,70,64,.22)}.rk tr.rb td:first-child{box-shadow:inset 4px 0 0 #e04640}.rk tbody tr.cp:hover{background:rgba(47,125,225,.34)}.rk tbody tr.rb:hover{background:rgba(224,70,64,.34)}
+#lgme{font-family:var(--fh);font-weight:800;font-size:19px;padding:10px 14px;border:1px solid var(--actx);border-radius:12px;background:var(--panel)}.lgleg{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 10px;font-size:13px}.lgleg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;background:#2f7de1}.lgleg span.r::before{background:#e04640}
 .lgt{display:flex;border-bottom:2px solid var(--line)}.lgt button{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:.7rem .2rem;font:inherit;color:var(--mute);cursor:pointer}.lgt button[aria-pressed=true]{color:var(--actx);border-bottom-color:var(--actx);font-weight:600}
 .lgsel{display:flex;gap:8px;margin-top:8px}.lgsel .msel{flex:1;min-width:0}
 .cj{border:1.5px solid var(--line2);border-radius:12px;margin:8px 0;overflow:hidden}.cj.meu{border-color:var(--actx)}.cj div{display:flex;justify-content:space-between;gap:8px;padding:.55rem .8rem;border-bottom:1px solid var(--line)}.cj .gan{font-weight:700;color:var(--actx)}.cj small{display:block;padding:.4rem .8rem;color:var(--mute)}.cj button{margin:0 .8rem .7rem}
@@ -749,6 +751,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="lgt" role="group" aria-label="Competição"><button type="button" data-t="liga">Liga</button><button type="button" data-t="mensal">Copa do Mês</button><button type="button" data-t="anual">Copa Anual</button></div>
 <p id="lgrg"></p>
 <div id="lgf"><div class="chips" id="lgm"></div><div class="lgsel"><select class="msel" id="lgmes" aria-label="Mês"><option value="0">Este mês</option><option value="1">Mês passado</option></select><select class="msel" id="lgs" aria-label="Série"></select></div></div>
+<p id="lgme" aria-live="polite" hidden></p>
 <p id="lgst" aria-live="polite"></p>
 <div id="lgc"></div>
 <p><button class="ghost" id="lgup" type="button">Atualizar</button></p>
@@ -3755,6 +3758,7 @@ function abrirLiga(){show("liga");if(!$("lgm").children.length)modSelect($("lgm"
 async function lgPinta(){
  const vez=++lgVez,box=$("lgc");box.textContent="";
  document.querySelectorAll(".lgt button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===lgAba));
+ $("lgme").hidden=true;
  $("lgrg").textContent=REGRAS[lgAba];$("lgf").hidden=lgAba!=="liga";
  if(!db){lgSt(SEM);return}
  lgSt("Carregando…");
@@ -3762,19 +3766,35 @@ async function lgPinta(){
 }
 async function lgTabela(vez,box){
  const mes=+$("lgmes").value,eu=perfil?perfil.usuario:null;
- const[r,ant]=await Promise.all([db.rpc("liga",{p_mod:lgMod,p_mes:mes,p_serie:lgSerie,p_usuario:eu}),db.rpc("liga",{p_mod:lgMod,p_mes:1})]);
+ const[r,ant,min]=await Promise.all([db.rpc("liga",{p_mod:lgMod,p_mes:mes,p_serie:lgSerie,p_usuario:eu}),db.rpc("liga",{p_mod:lgMod,p_mes:1}),
+  eu&&lgSerie!==null?db.rpc("liga",{p_mod:lgMod,p_mes:mes,p_serie:null,p_usuario:eu}):null]);/* min: a minha série, mesmo olhando outra */
  if(vez!==lgVez)return;
  const sel=$("lgs");sel.textContent="";sel.hidden=true;
  if(r.error){lgSt("Não foi possível carregar a liga. Toque em Atualizar.");return}
  if(!r.data.length){lgSt("Ainda não há tabela para este mês. A liga começa em janeiro de 2027.");return}
  for(let i=1;i<=r.data[0].series;i++){const o=lgEl("option","Série "+String.fromCharCode(64+i));o.value=i;sel.append(o)}
  sel.value=r.data[0].serie;sel.hidden=false;
+ const meu=eu&&((min?min.data:r.data)||[]).find(j=>j.usuario===eu);
+ if(eu){
+  const m=$("lgm").querySelector("select"),nm=m.options[m.selectedIndex].textContent;
+  $("lgme").textContent=meu?"Sua liga: Série "+String.fromCharCode(64+meu.serie)+" · "+meu.pos+"º lugar · "+nm:"Você ainda não está em uma série ("+nm+").";
+  $("lgme").hidden=false;
+ }
  const camp=ant.data&&ant.data[0];
  lgSt(camp&&camp.pts>0?"Campeão do mês passado: "+camp.apelido+" ("+camp.pts+" pts)":"");
  const t=lgEl("table",null,"rk"),h=t.createTHead().insertRow(),tb=t.createTBody();
  for(const x of["#","Jogador","Pts","V","E","D"])h.append(lgEl("th",x));
- for(const j of r.data){const tr=tb.insertRow();if(j.usuario===eu)tr.className="eu";for(const x of[j.pos,j.apelido,j.pts,j.v,j.e,j.d])tr.insertCell().textContent=x;tr.onclick=()=>abrirPerfil(j.usuario,"rank",lgMod)}
- const c=lgEl("div",null,"card");c.append(t);box.append(c);
+ /* copa: só damas brasileiras; a última série não tem rebaixamento */
+ const serie=r.data[0].serie,vagas=lgMod==="br"?[9,8,7,6][serie-1]||5:0,cai=serie<r.data[0].series?5:0,total=r.data.length;
+ let temCp=false,temRb=false,jogou=0;/* como no banco: quem não jogou não vai à copa nem cai (sai da liga) */
+ for(const[i,j]of r.data.entries()){const tr=tb.insertRow();if(j.usuario===eu)tr.classList.add("eu");
+  const ativo=j.v+j.e+j.d>0;if(ativo)jogou++;
+  if(ativo&&jogou<=vagas){tr.classList.add("cp");temCp=true;tr.title="Classificado para a Copa do Mês"}
+  else if(ativo&&i>=total-cai&&!(serie>1&&i<5)){/* subir vale antes de cair */tr.classList.add("rb");temRb=true;tr.title="Zona de rebaixamento"}
+  for(const x of[j.pos,j.apelido,j.pts,j.v,j.e,j.d])tr.insertCell().textContent=x;tr.onclick=()=>abrirPerfil(j.usuario,"rank",lgMod)}
+ const c=lgEl("div",null,"card");
+ if(temCp||temRb){const l=lgEl("div",null,"lgleg");if(temCp)l.append(lgEl("span","Classificados para a Copa"));if(temRb)l.append(lgEl("span","Rebaixados","r"));c.append(l)}
+ c.append(t);box.append(c);
 }
 async function lgCopa(vez,box){
  const{data,error}=await db.rpc("copa_ver");
