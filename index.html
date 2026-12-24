@@ -685,6 +685,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="pfeb mini"><span>Computador</span><b id="melocpu">—</b><small id="melocvd"></small></div>
 <p class="sub" id="myelo"></p>
 </div>
+<button class="ghost" id="mliga" type="button" style="margin-bottom:14px">Sua liga</button>
 <div class="card">
 <div class="lb">Modalidade</div>
 <div class="chips" id="vch" role="group" aria-label="Modalidade"></div>
@@ -1326,6 +1327,7 @@ function markPending(){
  saveElo();
 }
 function showElo(){
+ setTimeout(minhaLiga,0);
  const c=cpuP(V.id),g=geralTot;
  $("meloon").textContent=perfil?perfil.elo:"—";
  $("melovd").textContent=perfil?perfil.v+"V "+perfil.e+"E "+perfil.d+"D · "+V.nome:"Entre na conta para pontuar online";
@@ -3560,6 +3562,7 @@ async function histCarregar(){
  return true;
 }
 function histMenu(){
+ setTimeout(minhaLiga,0);
  const pinta=()=>{const a=histJunta();$("hmcard").hidden=!a.length;if(a.length)histRender($("hml"),a.slice(0,5),"")};
  pinta();
  histCarregar().then(ok=>{if(ok&&!$("menu").hidden)pinta()});
@@ -3754,6 +3757,17 @@ const lgSt=t=>$("lgst").textContent=t;
 const REGRAS={liga:"Vitória 3 pontos, empate 1. Contam até 3 partidas por dupla e as 20 primeiras de cada jogador no mês. Vai do dia 1 ao 21 (em dezembro, ao 14). 5 sobem e 5 descem de série.",
  mensal:"Só damas brasileiras. Classificam os melhores de cada série: 9 da A, 8 da B, 7 da C, 6 da D e 5 das demais. Cada confronto tem 2 partidas: vitória 2, empate 1.",
  anual:"Disputada no fim do ano pelos classificados das Copas do Mês."};
+let mlVez=0;
+async function minhaLiga(){/* sua liga na tela inicial, na modalidade escolhida */
+ const b=$("mliga"),vez=++mlVez,mod=V.id,nm=V.nome,eu=perfil?perfil.usuario:null;
+ b.onclick=eu?()=>{lgAba="liga";lgMod=mod;lgSerie=null;$("lgmes").value="0";abrirLiga()}:abrirConta;
+ b.textContent=eu?"Sua liga: carregando…":"Entre na conta para ver sua liga";
+ if(!eu||!db)return;
+ const{data,error}=await db.rpc("liga",{p_mod:mod,p_mes:0,p_serie:null,p_usuario:eu});
+ if(vez!==mlVez)return;
+ const j=!error&&data&&data.find(x=>x.usuario===eu),previa=Date.now()<Date.parse("2027-01-01T00:00:00-03:00");
+ b.textContent=j?"Sua liga: Série "+String.fromCharCode(64+j.serie)+" · "+j.pos+"º lugar · "+nm+(previa?" (prévia)":""):error?"Ver a liga":"Você ainda não está em uma série ("+nm+")";
+}
 function abrirLiga(){show("liga");if(!$("lgm").children.length)modSelect($("lgm"),"Modalidade da liga",id=>{lgMod=id;lgSerie=null;lgPinta()});$("lgm").querySelector("select").value=lgMod;lgPinta()}
 async function lgPinta(){
  const vez=++lgVez,box=$("lgc");box.textContent="";
@@ -3774,21 +3788,23 @@ async function lgTabela(vez,box){
  if(!r.data.length){lgSt("Ainda não há tabela para este mês. A liga começa em janeiro de 2027.");return}
  for(let i=1;i<=r.data[0].series;i++){const o=lgEl("option","Série "+String.fromCharCode(64+i));o.value=i;sel.append(o)}
  sel.value=r.data[0].serie;sel.hidden=false;
+ const previa=mes===0&&Date.now()<Date.parse("2027-01-01T00:00:00-03:00");
  const meu=eu&&((min?min.data:r.data)||[]).find(j=>j.usuario===eu);
  if(eu){
   const m=$("lgm").querySelector("select"),nm=m.options[m.selectedIndex].textContent;
   $("lgme").textContent=meu?"Sua liga: Série "+String.fromCharCode(64+meu.serie)+" · "+meu.pos+"º lugar · "+nm:"Você ainda não está em uma série ("+nm+").";
+  if(meu&&previa)$("lgme").textContent+=" (prévia)";
   $("lgme").hidden=false;
- }
+ }else if(previa){$("lgme").textContent="Entre na conta para ver qual é a sua liga.";$("lgme").hidden=false}
  const camp=ant.data&&ant.data[0];
- lgSt(camp&&camp.pts>0?"Campeão do mês passado: "+camp.apelido+" ("+camp.pts+" pts)":"");
+ lgSt(previa?"Prévia pelo Elo. A liga oficial começa em 1º de janeiro de 2027.":camp&&camp.pts>0?"Campeão do mês passado: "+camp.apelido+" ("+camp.pts+" pts)":"");
  const t=lgEl("table",null,"rk"),h=t.createTHead().insertRow(),tb=t.createTBody();
  for(const x of["#","Jogador","Pts","V","E","D"])h.append(lgEl("th",x));
  /* copa: só damas brasileiras; a última série não tem rebaixamento */
  const serie=r.data[0].serie,vagas=lgMod==="br"?[9,8,7,6][serie-1]||5:0,cai=serie<r.data[0].series?5:0,total=r.data.length;
  let temCp=false,temRb=false,jogou=0;/* como no banco: quem não jogou não vai à copa nem cai (sai da liga) */
  for(const[i,j]of r.data.entries()){const tr=tb.insertRow();if(j.usuario===eu)tr.classList.add("eu");
-  const ativo=j.v+j.e+j.d>0;if(ativo)jogou++;
+  const ativo=previa||j.v+j.e+j.d>0;if(ativo)jogou++;
   if(ativo&&jogou<=vagas){tr.classList.add("cp");temCp=true;tr.title="Classificado para a Copa do Mês"}
   else if(ativo&&i>=total-cai&&!(serie>1&&i<5)){/* subir vale antes de cair */tr.classList.add("rb");temRb=true;tr.title="Zona de rebaixamento"}
   for(const x of[j.pos,j.apelido,j.pts,j.v,j.e,j.d])tr.insertCell().textContent=x;tr.onclick=()=>abrirPerfil(j.usuario,"rank",lgMod)}
