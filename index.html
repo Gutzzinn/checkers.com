@@ -3714,6 +3714,7 @@ if(db)db.auth.onAuthStateChange((ev,sessao)=>{
   loadElo();
   if(elo.pendOn&&elo.pendOn.id!==matchId&&!volAtiva(elo.pendOn.id)){const id=elo.pendOn.id;elo.pendOn=null;saveElo();await relatar(id,"loss")}
   await carregarPerfil();
+  if(!$("liga").hidden)lgPinta();/* link direto: redesenha já com a conta */
   pingOn();
   checarDesafios();
   atualizaNL();
@@ -3810,7 +3811,7 @@ $("lgs").onchange=()=>{lgSerie=+$("lgs").value;lgPinta()};
 $("lgup").onclick=lgPinta;
 $("toliga").onclick=()=>{lgMod=rkMod;lgSerie=null;abrirLiga()};
 function rotaDiscord(){
- if(location.hash==="#liga"){abrirLiga();return}
+ if(location.hash==="#liga"||location.hash==="#copa"){lgAba=location.hash==="#copa"?"mensal":"liga";abrirLiga();return}
  if(location.hash==="#login"){abrirConta();return}
  const c=location.hash.match(/^#criar=([A-HJ-NP-Z2-9]{5})&v=([a-z]+)$/);
  if(c&&VARS[c[2]]){history.replaceState(null,"",location.pathname);setVar(c[2],false);orender();show("online");host(c[1])}
