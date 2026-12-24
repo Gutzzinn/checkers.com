@@ -739,7 +739,8 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="chips" id="rkm" role="group" aria-label="Modalidade do ranking"></div>
 <div class="card" style="margin-bottom:12px"><div class="lb">Buscar jogador</div><input class="tx" id="bq" maxlength="20" autocomplete="off" placeholder="Usuário ou apelido" aria-label="Buscar jogador"><div class="bres" id="bres" aria-live="polite"></div></div>
 <div class="card"><table class="rk"><thead><tr><th>#</th><th>Jogador</th><th>Elo</th><th>V</th><th>E</th><th>D</th></tr></thead><tbody id="rkb"></tbody></table></div>
-<div class="card" style="margin-top:12px"><div class="lb">Liga do mês</div><p>Vitória vale 3 pontos e empate 1. Contam até 3 partidas por dupla.</p><p id="lgcamp"></p><table class="rk"><thead><tr><th>#</th><th>Jogador</th><th>Pts</th><th>V</th><th>E</th><th>D</th></tr></thead><tbody id="lgb"></tbody></table></div>
+<div class="card" style="margin-top:12px"><div class="lb">Liga do mês</div><p>Do dia 1 ao 21 (em dezembro, ao 14). Vitória vale 3 pontos e empate 1, com até 3 partidas por dupla. Sobem e descem 5 por mês.</p><div class="chips" id="lgs" role="group" aria-label="Série da liga"></div><p id="lgcamp" aria-live="polite"></p><table class="rk"><thead><tr><th>#</th><th>Jogador</th><th>Pts</th><th>V</th><th>E</th><th>D</th></tr></thead><tbody id="lgb"></tbody></table></div>
+<div class="card" style="margin-top:12px"><div class="lb">Copas (brasileiras)</div><p>Vão à copa do mês: 9 da Série A, 8 da B, 7 da C, 6 da D e 5 de cada uma das outras. Os campeões dos meses disputam a copa anual, de 22 a 31 de dezembro.</p><p>Cada confronto tem 2 partidas. O jogador da esquerda toca em Jogar primeiro, o outro entra em seguida, e a revanche troca as cores. Vitória soma 2 e empate 1.</p><div id="copas" aria-live="polite"></div></div>
 </section>
 <section id="amigos" hidden>
 <h1>Amigos</h1>
@@ -3733,13 +3734,53 @@ $("vdisc").onclick=async()=>{
  discUI();toast("Discord desvinculado.");
 };
 if(db)db.auth.onAuthStateChange(()=>setTimeout(discUI,0));
-async function ligaSite(mod){
+const letra=n=>String.fromCharCode(64+n);
+async function ligaSite(mod,serie){
+ copasSite();
  if(!db)return;
- const[a,b]=await Promise.all([db.rpc("liga",{p_mod:mod,p_mes:0}),db.rpc("liga",{p_mod:mod,p_mes:1})]);
+ const eu=user&&perfil?perfil.usuario:null;
+ const[a,b]=await Promise.all([db.rpc("liga",{p_mod:mod,p_mes:0,p_serie:serie||null,p_usuario:eu}),db.rpc("liga",{p_mod:mod,p_mes:1,p_serie:1})]);
  if(mod!==rkMod)return;
- const camp=b.data&&b.data[0];
- $("lgcamp").textContent=a.error?"Não foi possível carregar a liga.":(camp?"Campeão do mês passado: "+camp.apelido+" ("+camp.pts+" pts)":"")+(a.data.length?"":" Ninguém pontuou neste mês ainda.");
- $("lgb").replaceChildren(...(a.data||[]).map(j=>{const tr=document.createElement("tr");for(const x of[j.pos,j.apelido,j.pts,j.v,j.e,j.d]){const td=document.createElement("td");td.textContent=x;tr.appendChild(td)}return tr}));
+ const l=a.data||[],camp=b.data&&b.data[0],atual=l[0]?l[0].serie:1;
+ $("lgs").replaceChildren(...Array.from({length:l[0]&&l[0].series>1?l[0].series:0},(_,i)=>{const bt=document.createElement("button");bt.type="button";bt.textContent="Série "+letra(i+1);bt.setAttribute("aria-pressed",i+1===atual);bt.onclick=()=>ligaSite(mod,i+1);return bt}));
+ $("lgcamp").textContent=a.error?"Não foi possível carregar a liga.":[camp&&camp.pts>0?"Campeão do mês passado: "+camp.apelido+" ("+camp.pts+" pts).":"",l.length?"":Date.now()<Date.parse("2027-01-01T00:00:00-03:00")?"A liga mensal começa em 1º de janeiro de 2027.":"Ninguém pontuou neste mês ainda."].join(" ").trim();
+ $("lgb").replaceChildren(...l.map(j=>{const tr=document.createElement("tr");for(const x of[j.pos,j.apelido,j.pts,j.v,j.e,j.d]){const td=document.createElement("td");td.textContent=x;tr.appendChild(td)}return tr}));
+}
+async function copasSite(){
+ if(!db)return;
+ const{data,error}=await db.rpc("copa_ver");
+ const box=$("copas"),el=(tag,txt)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;return x};
+ if(error){box.replaceChildren(el("p","Não foi possível carregar as copas."));return}
+ const out=[];
+ for(const tipo of["mensal","anual"]){
+  const c=data&&data[tipo];if(!c)continue;
+  const[ano,mes]=c.mes.split("-");
+  out.push(el("h3",tipo==="anual"?"Copa anual "+ano:"Copa de "+mes+"/"+ano));
+  if(c.campeao)out.push(el("p","🏆 Campeão: "+c.campeao));
+  else if(c.encerrada)out.push(el("p","Não houve jogadores suficientes."));
+  const nome=f=>c.grupos&&f===1?"Fase de grupos":["Final","Semifinal","Quartas de final","Oitavas de final"][c.fases-f]||"Fase "+f;
+  for(let f=c.fase;f>=1;f--){
+   const jogos=c.jogos.filter(j=>j.fase===f&&j.a&&j.b);if(!jogos.length)continue;
+   const sec=el(f===c.fase?"div":"details");
+   sec.appendChild(el(f===c.fase?"h4":"summary",nome(f)+(f===c.fase&&!c.encerrada?", até "+new Date(jogos[0].fim).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"")));
+   for(const j of jogos){
+    const p=el("p",(j.grupo?"Grupo "+j.grupo+": ":"")+j.a+" "+j.pa/1+" x "+j.pb+" "+j.b+(j.venc&&!j.grupo?" (passa "+(j.venc==="a"?j.a:j.b)+")":""));
+    if(j.meu&&j.aberto){const bt=el("button","Jogar");bt.type="button";bt.className="ghost";bt.style.marginLeft="8px";bt.onclick=()=>copaJogar(j.id);p.appendChild(bt)}
+    sec.appendChild(p);
+   }
+   out.push(sec);
+  }
+ }
+ box.replaceChildren(...(out.length?out:[el("p","A primeira copa começa em 22 de janeiro de 2027.")]));
+}
+async function copaJogar(id){
+ if(!db||!user){abrirConta();return}
+ const{data,error}=await db.rpc("copa_entrar",{p_id:id});
+ const x=data&&data[0];
+ if(error||!x){toast(error?error.message:"Esse confronto não está aberto.");return}
+ setVar("br",false);oc=0;orender();show("online");
+ if(x.anfitriao){host(x.sala);rkFila=true}/* partida da copa sempre vale Elo */
+ else conectar(x.sala);
 }
 function rotaDiscord(){
  if(location.hash==="#liga"){$("torank").click();return}
