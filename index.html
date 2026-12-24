@@ -422,6 +422,9 @@ html[data-co="0"] .co{display:none}
 .rbar button{border:0;background:transparent;color:var(--mute);font:inherit;font-size:16px;cursor:pointer;padding:2px 6px}
 #ntfst{margin:6px 0 0;font-size:13px;color:var(--mute)}
 .amg .frm span.aov{flex:none;font-size:10px;font-weight:700;letter-spacing:.04em;color:#fff;background:var(--loss);border-radius:999px;padding:2px 7px;line-height:1.4;margin-left:4px}
+.lgt{display:flex;border-bottom:2px solid var(--line)}.lgt button{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:.7rem .2rem;font:inherit;color:var(--mute);cursor:pointer}.lgt button[aria-pressed=true]{color:var(--actx);border-bottom-color:var(--actx);font-weight:600}
+.lgsel{display:flex;gap:8px;margin-top:8px}.lgsel .msel{flex:1;min-width:0}
+.cj{border:1.5px solid var(--line2);border-radius:12px;margin:8px 0;overflow:hidden}.cj.meu{border-color:var(--actx)}.cj div{display:flex;justify-content:space-between;gap:8px;padding:.55rem .8rem;border-bottom:1px solid var(--line)}.cj .gan{font-weight:700;color:var(--actx)}.cj small{display:block;padding:.4rem .8rem;color:var(--mute)}.cj button{margin:0 .8rem .7rem}
 </style>
 <div class="ov" id="dn" hidden role="dialog" aria-modal="true" aria-labelledby="dnt"><div class="dnc"><h3 id="dnt">Denunciar</h3><p class="mut" id="dnsub"></p><div class="dncat" id="dncat" role="radiogroup" aria-label="Motivo da denúncia"></div><textarea id="dnd" maxlength="300" placeholder="Detalhes (opcional, até 300 caracteres)" aria-label="Detalhes da denúncia"></textarea><div class="dnb"><button class="ghost" id="dnx" type="button">Cancelar</button><button class="go" id="dnok" type="button" disabled>Enviar denúncia</button></div><p id="dnst" role="status"></p></div></div>
 <div class="ov" id="dl" hidden role="dialog" aria-modal="true" aria-labelledby="dlt"><div class="dnc"><h3 id="dlt">Apagar mensagem</h3><p class="mut" id="dlsub"></p><div class="dlb"><button class="ghost" id="dlmim" type="button">Apagar para mim</button><button class="ghost dng" id="dltod" type="button">Apagar para todos</button><button class="ghost" id="dlx" type="button">Cancelar</button></div><p class="nota" id="dlnota" hidden></p></div></div>
@@ -739,7 +742,16 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="chips" id="rkm" role="group" aria-label="Modalidade do ranking"></div>
 <div class="card" style="margin-bottom:12px"><div class="lb">Buscar jogador</div><input class="tx" id="bq" maxlength="20" autocomplete="off" placeholder="Usuário ou apelido" aria-label="Buscar jogador"><div class="bres" id="bres" aria-live="polite"></div></div>
 <div class="card"><table class="rk"><thead><tr><th>#</th><th>Jogador</th><th>Elo</th><th>V</th><th>E</th><th>D</th></tr></thead><tbody id="rkb"></tbody></table></div>
-<div class="card" style="margin-top:12px"><div class="lb">Liga do mês</div><p>Vitória vale 3 pontos e empate 1. Contam até 3 partidas por dupla e só as 20 primeiras de cada jogador no mês, em cada modalidade.</p><p id="lgcamp"></p><table class="rk"><thead><tr><th>#</th><th>Jogador</th><th>Pts</th><th>V</th><th>E</th><th>D</th></tr></thead><tbody id="lgb"></tbody></table></div>
+<p><button class="ghost" id="toliga" type="button">Ver liga e copas</button></p>
+</section>
+<section id="liga" hidden>
+<h1>Liga e copas</h1>
+<div class="lgt" role="group" aria-label="Competição"><button type="button" data-t="liga">Liga</button><button type="button" data-t="mensal">Copa do Mês</button><button type="button" data-t="anual">Copa Anual</button></div>
+<p id="lgrg"></p>
+<div id="lgf"><div class="chips" id="lgm"></div><div class="lgsel"><select class="msel" id="lgmes" aria-label="Mês"><option value="0">Este mês</option><option value="1">Mês passado</option></select><select class="msel" id="lgs" aria-label="Série"></select></div></div>
+<p id="lgst" aria-live="polite"></p>
+<div id="lgc"></div>
+<p><button class="ghost" id="lgup" type="button">Atualizar</button></p>
 </section>
 <section id="amigos" hidden>
 <h1>Amigos</h1>
@@ -1580,7 +1592,7 @@ $("fesc").onclick=()=>$("finp").click();
 $("finp").onchange=e=>{lerFoto(e.target.files[0]);e.target.value=""};
 $("frem").onclick=async()=>{setFoto("");if(typeof removerAvatar==="function"&&user&&perfil&&perfil.avatar)await removerAvatar()};
 fotoUI();
-function show(id){if(id!=="replay")rpFecha();for(const x of ["menu","setup","online","rank","historico","perfil","amigos","conversa","replay","game"])$(x).hidden=x!==id;$("hmenu").hidden=id==="menu";for(const b of ["torank","toamigos","toconta"])$(b).hidden=id==="game";hm=false;$("hmenu").textContent="← Menu";trava();if(id==="menu")histMenu();window.scrollTo(0,0)}
+function show(id){if(id!=="replay")rpFecha();for(const x of ["menu","setup","online","rank","liga","historico","perfil","amigos","conversa","replay","game"])$(x).hidden=x!==id;$("hmenu").hidden=id==="menu";for(const b of ["torank","toamigos","toconta"])$(b).hidden=id==="game";hm=false;$("hmenu").textContent="← Menu";trava();if(id==="menu")histMenu();window.scrollTo(0,0)}
 function mrender(){
  document.querySelectorAll("#mlv button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.l===level));
  document.querySelectorAll("#mcl button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c===mc));
@@ -2367,7 +2379,6 @@ if(error){
  say("");$("pw").value="";$("cfg").hidden=true;toast(nova?"🎉 Conta criada! Bem-vindo(a).":"✅ Você entrou na sua conta.");
 }
 async function ranking(){
- ligaSite(rkMod);
  show("rank");modChips();$("rkb").textContent="";
  const st=t=>$("rkst").textContent=t;
  if(!db){st(SEM);return}
@@ -3733,16 +3744,73 @@ $("vdisc").onclick=async()=>{
  discUI();toast("Discord desvinculado.");
 };
 if(db)db.auth.onAuthStateChange(()=>setTimeout(discUI,0));
-async function ligaSite(mod){
- if(!db)return;
- const[a,b]=await Promise.all([db.rpc("liga",{p_mod:mod,p_mes:0}),db.rpc("liga",{p_mod:mod,p_mes:1})]);
- if(mod!==rkMod)return;
- const camp=b.data&&b.data[0];
- $("lgcamp").textContent=a.error?"Não foi possível carregar a liga.":(camp?"Campeão do mês passado: "+camp.apelido+" ("+camp.pts+" pts)":"")+(a.data.length?"":" Ninguém pontuou neste mês ainda.");
- $("lgb").replaceChildren(...(a.data||[]).map(j=>{const tr=document.createElement("tr");for(const x of[j.pos,j.apelido,j.pts,j.v,j.e,j.d]){const td=document.createElement("td");td.textContent=x;tr.appendChild(td)}return tr}));
+let lgAba="liga",lgMod="br",lgSerie=null,lgVez=0;
+const lgEl=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const lgSt=t=>$("lgst").textContent=t;
+const REGRAS={liga:"Vitória 3 pontos, empate 1. Contam até 3 partidas por dupla e as 20 primeiras de cada jogador no mês. Vai do dia 1 ao 21 (em dezembro, ao 14). 5 sobem e 5 descem de série.",
+ mensal:"Só damas brasileiras. Classificam os melhores de cada série: 9 da A, 8 da B, 7 da C, 6 da D e 5 das demais. Cada confronto tem 2 partidas: vitória 2, empate 1.",
+ anual:"Disputada no fim do ano pelos classificados das Copas do Mês."};
+function abrirLiga(){show("liga");if(!$("lgm").children.length)modSelect($("lgm"),"Modalidade da liga",id=>{lgMod=id;lgSerie=null;lgPinta()});$("lgm").querySelector("select").value=lgMod;lgPinta()}
+async function lgPinta(){
+ const vez=++lgVez,box=$("lgc");box.textContent="";
+ document.querySelectorAll(".lgt button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===lgAba));
+ $("lgrg").textContent=REGRAS[lgAba];$("lgf").hidden=lgAba!=="liga";
+ if(!db){lgSt(SEM);return}
+ lgSt("Carregando…");
+ if(lgAba==="liga")await lgTabela(vez,box);else await lgCopa(vez,box);
 }
+async function lgTabela(vez,box){
+ const mes=+$("lgmes").value,eu=perfil?perfil.usuario:null;
+ const[r,ant]=await Promise.all([db.rpc("liga",{p_mod:lgMod,p_mes:mes,p_serie:lgSerie,p_usuario:eu}),db.rpc("liga",{p_mod:lgMod,p_mes:1})]);
+ if(vez!==lgVez)return;
+ const sel=$("lgs");sel.textContent="";sel.hidden=true;
+ if(r.error){lgSt("Não foi possível carregar a liga. Toque em Atualizar.");return}
+ if(!r.data.length){lgSt("Ainda não há tabela para este mês. A liga começa em janeiro de 2027.");return}
+ for(let i=1;i<=r.data[0].series;i++){const o=lgEl("option","Série "+String.fromCharCode(64+i));o.value=i;sel.append(o)}
+ sel.value=r.data[0].serie;sel.hidden=false;
+ const camp=ant.data&&ant.data[0];
+ lgSt(camp&&camp.pts>0?"Campeão do mês passado: "+camp.apelido+" ("+camp.pts+" pts)":"");
+ const t=lgEl("table",null,"rk"),h=t.createTHead().insertRow(),tb=t.createTBody();
+ for(const x of["#","Jogador","Pts","V","E","D"])h.append(lgEl("th",x));
+ for(const j of r.data){const tr=tb.insertRow();if(j.usuario===eu)tr.className="eu";for(const x of[j.pos,j.apelido,j.pts,j.v,j.e,j.d])tr.insertCell().textContent=x;tr.onclick=()=>abrirPerfil(j.usuario,"rank",lgMod)}
+ const c=lgEl("div",null,"card");c.append(t);box.append(c);
+}
+async function lgCopa(vez,box){
+ const{data,error}=await db.rpc("copa_ver");
+ if(vez!==lgVez)return;
+ if(error){lgSt("Não foi possível carregar a copa. Toque em Atualizar.");return}
+ const c=data&&data[lgAba];
+ if(!c||!c.jogos.length){lgSt(c&&c.encerrada?"Esta copa não teve jogadores suficientes.":lgAba==="mensal"?"A primeira Copa do Mês começa no fim de janeiro de 2027.":"A primeira Copa Anual será em dezembro de 2027.");return}
+ lgSt(c.campeao?"Campeão: "+c.campeao:user?"":"Entre na conta para jogar seus confrontos.");
+ let titulo="";
+ /* a fase atual primeiro */
+ for(const j of[...c.jogos].sort((x,y)=>y.fase-x.fase)){
+  const falta=c.fases-j.fase,nome=j.grupo?"Grupo "+String.fromCharCode(64+j.grupo):["Final","Semifinais","Quartas de final","Oitavas de final"][falta]||"Fase "+j.fase;
+  if(nome!==titulo){titulo=nome;box.append(lgEl("h2",nome))}
+  const card=lgEl("div",null,j.meu?"cj meu":"cj");
+  for(const l of["a","b"]){const d=lgEl("div",null,j.venc===l?"gan":"");d.append(lgEl("span",j[l]||"Sem adversário"),lgEl("span",j["p"+l]));card.append(d)}
+  if(j.aberto)card.append(lgEl("small","Prazo: "+new Date(j.fim).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" (Brasília)"));
+  if(j.aberto&&j.meu&&j.a&&j.b){const b=lgEl("button","Entrar no confronto","ghost");b.type="button";b.onclick=()=>lgEntrar(j.id,b);card.append(b)}
+  box.append(card);
+ }
+}
+async function lgEntrar(id,b){
+ b.disabled=true;
+ const{data,error}=await db.rpc("copa_entrar",{p_id:id});
+ b.disabled=false;
+ const x=data&&data[0];
+ if(error||!x){toast("Não foi possível entrar. O confronto pode ter fechado.");return}
+ setVar("br",false);orender();show("online");
+ if(x.anfitriao){host(x.sala);rkFila=true}/* copa sempre vale Elo; host() zera rkFila, por isso vem depois */
+ else{conectar(x.sala);toast("Se não conectar, o adversário ainda não entrou. Volte à copa e tente de novo.")}
+}
+document.querySelectorAll(".lgt button").forEach(b=>b.onclick=()=>{lgAba=b.dataset.t;lgPinta()});
+$("lgmes").onchange=()=>{lgSerie=null;lgPinta()};
+$("lgs").onchange=()=>{lgSerie=+$("lgs").value;lgPinta()};
+$("lgup").onclick=lgPinta;
+$("toliga").onclick=()=>{lgMod=rkMod;lgSerie=null;abrirLiga()};
 function rotaDiscord(){
- if(location.hash==="#liga"){$("torank").click();return}
+ if(location.hash==="#liga"){abrirLiga();return}
  if(location.hash==="#login"){abrirConta();return}
  const c=location.hash.match(/^#criar=([A-HJ-NP-Z2-9]{5})&v=([a-z]+)$/);
  if(c&&VARS[c[2]]){history.replaceState(null,"",location.pathname);setVar(c[2],false);orender();show("online");host(c[1])}
