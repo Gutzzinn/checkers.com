@@ -1858,6 +1858,9 @@ function clkTick(){
  else if(avisoSaida){avisoSaida=false;msg=turn===me?"Sua vez.":"Vez do adversário…";$("st").textContent=msg}
 }
 setInterval(clkTick,250);
+/* avisa o servidor que continuo na partida: serve para saber quem abandonou quando os dois aparelhos dizem "venci" */
+function presenca(){if(net&&!over&&db&&user&&matchId)db.rpc("presenca",{p_id:matchId}).then(()=>{})}
+setInterval(presenca,4000);
 window.addEventListener("offline",()=>{euOff=Date.now()});
 function send(d){if(conn&&conn.open)conn.send(d)}
 /* ===== Assistir ao vivo (amigos) =====
@@ -2223,7 +2226,7 @@ function begin(color,id,uid,v,nome,foto,rkp){
    if(x){oppElo=x.elo;if(x.apelido)oppNome=x.apelido;oppAv=avUrl(x.avatar);oppPais=/^[A-Z]{2}$/.test(x.pais||"")?x.pais:"";render();return}
    if(n<15)setTimeout(()=>confere(n+1),1500);
   });
-  db.rpc("iniciar_partida",{p_id:matchId,p_adv:oppUid,p_mod:V.id}).then(()=>confere(1));
+  db.rpc("iniciar_partida",{p_id:matchId,p_adv:oppUid,p_mod:V.id}).then(()=>{presenca();confere(1)});
  }
  net=true;me=color;inbox=[];wantMe=wantOpp=false;
  chatUI();
