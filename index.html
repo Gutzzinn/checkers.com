@@ -71,11 +71,13 @@ html[data-lm="0"] .sq.last::before{display:none}
 .pn b[data-emb]::before,#pfnome[data-emb]::before{content:"";display:inline-block;width:1.3em;height:1.3em;margin-right:5px;vertical-align:-.3em;background:var(--emb) center/contain no-repeat}
 .cq img{width:44px;height:44px}.cq.off img{filter:grayscale(1)}
 #pfnome[data-tit]::after{content:attr(data-tit);display:block;width:fit-content;margin-top:3px;padding:2px 10px;border-radius:99px;background:#17100c;font-size:13px;color:var(--tc,#ffd978);text-shadow:none}
+#cqov{--rcol:var(--actx)}
+.tp{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.tp.ok{border-color:var(--actx)}#cqov .rc{text-align:left}#cqov .tp p{margin:6px 0 0;font-size:13px}#cqov .tp p.feito{color:var(--ink)}
 .cq b.tit{padding:3px 8px;border-radius:99px;background:#17100c;color:var(--tc,#ffd978);font-size:13px}
 .cqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
 .cq{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
 .cq:disabled{cursor:default}.cq.off{opacity:.45}.cq.on{border-color:var(--actx);box-shadow:0 0 0 1px var(--actx)}
-.cq b{font-size:18px;text-align:center}.cq small{font-size:11px;text-align:center}
+.cq b{font-size:18px;text-align:center}.cq small{font-size:11px;text-align:center;white-space:pre-line}
 .av .mld,.av img.mld{position:absolute;inset:-12%;width:124%;height:124%;object-fit:contain;border-radius:0;z-index:1;pointer-events:none}
 .pbar.bnr,.fto.bnr{background-size:cover;background-position:center;text-shadow:0 1px 3px #000}
 .fto.bnr{padding:14px;border-radius:12px}
@@ -823,6 +825,10 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 </div>
 <button class="ghost" id="rpback" style="margin-top:12px">Voltar</button>
 </section>
+<div class="ov" id="cqov" hidden role="dialog" aria-modal="true" aria-labelledby="cqt"><div class="rc cfgc"><div class="rt" id="cqt">Conquistas</div>
+<div id="pftp"></div>
+<div id="pfcq"></div>
+<button class="ghost" id="cqx" type="button" style="margin-top:14px">Fechar</button></div></div>
 <section id="perfil" hidden>
 <h1>Perfil</h1>
 <p id="pfst" aria-live="polite"></p>
@@ -841,6 +847,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="pfg"><div><b id="pfgv"></b><span>Vitórias suas</span></div><div><b id="pfge"></b><span>Empates</span></div><div><b id="pfgd"></b><span>Derrotas suas</span></div></div>
 </div>
 <p class="sub" id="pftx"></p>
+<button class="ghost" id="pfcqb" type="button">Conquistas e títulos</button>
 <div id="pfhist" hidden><div class="lb" id="pfhlb">Suas últimas partidas</div><div class="hl" id="pfhl2"></div><button class="ghost" id="pfhall" style="margin-top:10px">Ver histórico completo</button></div>
 </div>
 <button class="go" id="pfdes" hidden></button>
@@ -1614,7 +1621,10 @@ async function pfConquistas(u,eu,n){
   if(x.tipo==="titulo"){i.className="tit";i.style.setProperty("--tc",CORES_TIT[x.valor]||"#ffd978")}
   if(im){i.src=im;i.alt="Emblema"}else{i.textContent=x.tipo==="aro"?"◯":x.valor;if(x.tipo==="aro")i.style.color=x.valor}
   const s=document.createElement("small");
-  s.textContent=(x.tipo==="aro"?AROS[x.valor]+" · ":"")+(ok?(x.usando?"Em uso":"Liberado"):Math.min(x.feito,x.meta)+"/"+x.meta+" "+REQ[x.req]);
+  /* o que a pessoa fez para liberar, ou quanto falta */
+  const um={vitorias:"vitória",ligas:"liga vencida",ligas_a:"liga da Série A vencida",copas:"copa vencida",madrugada_vit:"vitória de madrugada",gigantes:"vitória contra Elo 200 acima"};
+  const req=(x.meta===1&&um[x.req])||REQ[x.req];
+  s.textContent=(x.tipo==="aro"?AROS[x.valor]+"\n":"")+(ok?(x.usando?"Em uso":"Liberado")+"\n"+x.meta+" "+req:Math.min(x.feito,x.meta)+"/"+x.meta+" "+req);
   b.append(i,s);
   b.onclick=async()=>{b.disabled=true;const r=await db.rpc("equipar",{p_item:x.id});if(r.error)toast("Não foi possível trocar. Tente de novo.");enfCache.clear();if(n===pfN)pfConquistas(u,eu,n)};
   g.append(b);
@@ -1764,6 +1774,10 @@ $("gear").onclick=()=>{$("cfg").hidden=false};
 $("cclose").onclick=()=>{$("cfg").hidden=true};
 $("cfg").onclick=e=>{if(e.target===$("cfg"))$("cfg").hidden=true};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("cfg").hidden=true});
+$("pfcqb").onclick=()=>{$("cqov").hidden=false};
+$("cqx").onclick=()=>{$("cqov").hidden=true};
+$("cqov").onclick=e=>{if(e.target===$("cqov"))$("cqov").hidden=true};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("cqov").hidden=true});
 document.addEventListener("pointerdown",ctx);
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)sfx("click")});
 function emPartida(){return !$("game").hidden&&!over}
@@ -2528,10 +2542,36 @@ function modChips(){
 }
 /* título de damas (CM, MM, IM, GM) antes do nome, no perfil */
 const TITULOS=[null,["CM","Candidato a Mestre"],["MM","Mestre"],["IM","Mestre Internacional"],["GM","Grande Mestre"]];
+/* o que falta para CM, MM, IM e GM (mesmas regras de titulo_atualizar no banco) */
+function pfProgresso(d){
+ const box=$("pftp");box.textContent="";if(!d)return;
+ const num=k=>+d[k]||0,taca=num("series_a")+num("mensais"),conta=(a,b)=>Math.min(a,b)+"/"+b;
+ const regras=[
+  [2000,[["Vencer uma série da liga ou ficar no top 3 da Série A",num("series")>=1||num("top3a")>=1]]],
+  [2200,[["Vencer a Série A ou chegar a 2 finais da copa mensal",num("series_a")>=1||num("finais")>=2]]],
+  [2400,[["Títulos de Série A ou copa mensal: "+conta(taca,2),taca>=2]]],
+  [2600,[["4 títulos de Série A ou copa mensal ("+conta(taca,4)+") ou 1 Copa Anual",taca>=4||num("anuais")>=1]]]];
+ const h=document.createElement("div");h.className="lb";h.textContent="Títulos · damas brasileiras";box.append(h);
+ regras.forEach(([rat,itens],k)=>{
+  const tem=num("nivel")>=k+1,q=document.createElement("div");q.className="tp"+(tem?" ok":"");
+  const s=document.createElement("span");s.className="tt";s.textContent=TITULOS[k+1][0];
+  q.append(s,TITULOS[k+1][1]+(tem?" · conquistado":""));
+  if(!tem){
+   const l=[["Rating: "+conta(num("rating"),rat),num("rating")>=rat],...itens];
+   /* a exigência de vitórias só vale quando há 5 ou mais com o título anterior */
+   const ant=k-1;
+   if(ant>=0&&(+(d.ativos||[])[ant]||0)>=5){const m=(ant+1)*10,v=+(d.vit||[])[ant]||0;l.push(["Vitórias contra "+TITULOS[k][0]+": "+conta(v,m),v>=m])}
+   for(const[txt,ok]of l){const p=document.createElement("p");if(ok)p.className="feito";p.textContent=(ok?"✓ ":"• ")+txt;q.append(p)}
+  }
+  box.append(q);
+ });
+}
 async function pfTitulo(u,n){
+ $("pftp").textContent="";
  const{data,error}=await db.rpc("titulo_ver",{p_usuario:u});
  if(n!==pfN)return;
- if(error){console.warn("título indisponível:",error.message);return}
+ if(error){console.warn("título indisponível:",error.message);$("pftp").textContent="Não foi possível carregar o progresso dos títulos.";return}
+ pfProgresso(data);
  const t=TITULOS[data&&data.nivel];if(!t)return;
  const s=document.createElement("span");s.className="tt";s.textContent=t[0];s.title=t[1];
  $("pfnome").prepend(s);
