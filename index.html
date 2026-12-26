@@ -68,6 +68,13 @@ html[data-lm="0"] .sq.last::before{display:none}
 .pbar.on{border-color:var(--actx);box-shadow:0 0 0 1px var(--actx),var(--sh)}
 .av{width:40px;height:40px;flex:none;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center}
 .av{position:relative}
+.pn b[data-emb]::before,#pfnome[data-emb]::before{content:attr(data-emb) " "}
+#pfnome[data-tit]::after{content:attr(data-tit);display:block;font-size:13px;color:var(--actx)}
+.fto.bnr #pfnome[data-tit]::after{color:#ffd978}
+.cqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+.cq{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.cq:disabled{cursor:default}.cq.off{opacity:.45}.cq.on{border-color:var(--actx);box-shadow:0 0 0 1px var(--actx)}
+.cq b{font-size:18px;text-align:center}.cq small{font-size:11px;text-align:center}
 .av .mld,.av img.mld{position:absolute;inset:-12%;width:124%;height:124%;object-fit:contain;border-radius:0;z-index:1;pointer-events:none}
 .pbar.bnr,.fto.bnr{background-size:cover;background-position:center;text-shadow:0 1px 3px #000}
 .fto.bnr{padding:14px;border-radius:12px}
@@ -1541,10 +1548,51 @@ function visDe(id){
  if(!visCache.has(id)){visCache.set(id,null);db.rpc("visual_de",{p_id:id}).then(({data})=>{if(data&&data[0]){visCache.set(id,data[0]);pintaVisuais()}})}
  return visCache.get(id);
 }
+/* ===== Conquistas: emblema, título e aro ===== */
+const enfCache=new Map();
+function enfeitar(nome,av,lista){
+ const e={};for(const x of lista||[])e[x.tipo]=x.valor;
+ if(e.emblema)nome.dataset.emb=e.emblema;else delete nome.dataset.emb;
+ av.style.boxShadow=/^#[0-9a-f]{6}$/i.test(e.aro||"")?"0 0 0 3px "+e.aro+",0 0 10px "+e.aro:"";
+ return e;
+}
+function enfDe(id){
+ if(!id||!db)return null;
+ if(!enfCache.has(id)){enfCache.set(id,null);db.rpc("enfeites",{p_id:id}).then(({data})=>{if(data){enfCache.set(id,data);pintaVisuais()}})}
+ return enfCache.get(id);
+}
+const REQ={vitorias:"vitórias",sequencia:"vitórias seguidas",ligas:"liga vencida",ligas_a:"liga da Série A vencida",copas:"copa vencida",anuais:"Copa Anual vencida"};
+const AROS={"#cd7f32":"Aro bronze","#c8cdd7":"Aro prata","#f0c058":"Aro ouro","#ff5a1f":"Aro de fogo","#4fd8ff":"Aro diamante"};
+async function pfConquistas(u,eu,n){
+ let box=$("pfcq");
+ if(!box){box=document.createElement("div");box.id="pfcq";$("pfc").append(box)}
+ const nome=$("pfnome"),av=$("pfav");
+ if(box.dataset.u!==u){box.textContent="";box.dataset.u=u;enfeitar(nome,av,[]);delete nome.dataset.tit}
+ const{data,error}=await db.rpc("conquistas",{p_usuario:u});
+ if(n!==pfN||error||!data)return;
+ const e=enfeitar(nome,av,data.filter(x=>x.usando));
+ if(e.titulo)nome.dataset.tit=e.titulo;else delete nome.dataset.tit;
+ box.textContent="";
+ const t=document.createElement("div");t.className="lb";t.textContent="Conquistas · "+data.filter(x=>x.feito>=x.meta).length+" de "+data.length+(eu?" · toque para usar":"");
+ const g=document.createElement("div");g.className="cqg";
+ for(const x of data){
+  const ok=x.feito>=x.meta,b=document.createElement("button");b.type="button";
+  b.className="cq"+(ok?"":" off")+(x.usando?" on":"");b.disabled=!(ok&&eu);b.setAttribute("aria-pressed",x.usando);
+  const i=document.createElement("b");i.textContent=x.tipo==="aro"?"◯":x.valor;if(x.tipo==="aro")i.style.color=x.valor;
+  const s=document.createElement("small");
+  s.textContent=(x.tipo==="aro"?AROS[x.valor]+" · ":"")+(ok?(x.usando?"Em uso":"Liberado"):Math.min(x.feito,x.meta)+"/"+x.meta+" "+REQ[x.req]);
+  b.append(i,s);
+  b.onclick=async()=>{b.disabled=true;const r=await db.rpc("equipar",{p_item:x.id});if(r.error)toast("Não foi possível trocar. Tente de novo.");enfCache.clear();if(n===pfN)pfConquistas(u,eu,n)};
+  g.append(b);
+ }
+ box.append(t,g);
+}
 function pintaVisuais(){
  try{
   vestir($("pb"),$("pbv"),!local&&user?visDe(user.id):null);
   vestir($("pt"),$("ptv"),!local&&net&&oppElo!=null?visDe(oppUid):null);
+  enfeitar($("pbn"),$("pbv"),!local&&user?enfDe(user.id):null);
+  enfeitar($("ptn"),$("ptv"),!local&&net&&oppElo!=null?enfDe(oppUid):null);
  }catch(e){}/* antes de a conta carregar */
 }
 function barras(){
@@ -2473,6 +2521,7 @@ async function abrirPerfil(u,de,mod){
  $("pfin").textContent=u2?"":(p.apelido||"?").charAt(0).toUpperCase();
  paisImg($("pfflg"),p.pais||"UN");$("pfnome").textContent=p.apelido;
  {const cx=$("pfnome").closest(".fto");vestir(cx,$("pfav"),null);db.rpc("visual_de",{p_usuario:p.usuario}).then(({data})=>{if(n===pfN)vestir(cx,$("pfav"),data&&data[0])})}
+ pfConquistas(p.usuario,!!p.eu,n);
 $("pfuser").textContent="@"+p.usuario+(p.eu?" · você":"");
  $("pfelo").textContent=p.elo==null?"—":p.elo;$("pfelol").textContent=geral?"Melhor Elo":"Elo";$("pfelom").textContent=geral?(best?VARS[best.m].nome:"Ainda sem partidas online"):VARS[pfMod].nome;$("pfpos").textContent=p.pos?"#"+p.pos:"—";$("pftot").textContent=tot;
  $("pfv").textContent=p.v;$("pfe").textContent=p.e;$("pfd").textContent=p.d;
