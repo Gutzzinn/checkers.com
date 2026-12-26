@@ -84,6 +84,47 @@ html[data-lm="0"] .sq.last::before{display:none}
 .av img[hidden]{display:none}
 .av.ph .pc{position:absolute;right:-5px;bottom:-5px;width:17px;z-index:2;box-shadow:0 0 0 2px var(--panel)!important}
 #tp-conta #cst{margin:14px 0 12px}#tp-conta .card{box-shadow:none;padding:16px;margin-top:12px}#tp-conta .card .lb{margin-bottom:0}
+/* ===== Títulos: CM, MM, IM e GM ===== */
+.tt{display:inline-block;flex:none;vertical-align:middle;margin-right:7px;padding:3px 6px;border-radius:5px;border:1px solid var(--tc);color:var(--tc);background:#121216;font:800 11px/1.2 var(--fb);letter-spacing:.08em;-webkit-text-fill-color:currentColor;text-shadow:none}
+.tt1{--tc:#8fd6ae}
+.tt2{--tc:#9cc4ff;background:#16294a}
+.tt3{--tc:#ffd3dc;border-color:#e0607a;background:linear-gradient(180deg,#8d1f3a,#5c1026)}
+.tt4{--tc:#f6d77a;background:linear-gradient(110deg,#0d0b08 35%,#4a3a12 50%,#0d0b08 65%) 0 0/250% 100%;box-shadow:0 0 0 1px #0d0b08,0 0 0 2px #b8922f;animation:ttluz 4s linear infinite}
+@keyframes ttluz{to{background-position:-250% 0}}
+.pn .tt{margin-right:0}.pbar[data-tl]{border-left:3px solid var(--tl)}
+[data-tl="1"]{--tl:#4fae7d}[data-tl="2"]{--tl:#4d86e0}[data-tl="3"]{--tl:#c03a58}[data-tl="4"]{--tl:#d4ab45}
+#pfc[data-tl] .fto{padding:16px 14px;border-radius:12px;border-bottom:3px solid var(--tl)}
+#pfc[data-tl] .fto:not(.bnr){background:#141418;color:#f4f2ee}
+#pfc[data-tl] .fto .us{color:#b9b6b0}
+#pfc[data-tl="3"] .fto:not(.bnr){background:linear-gradient(180deg,#2a121b,#141418 75%)}
+#pfc[data-tl="4"] .fto:not(.bnr){background:linear-gradient(180deg,#2b220f,#121110 75%)}
+#pfc[data-tl="4"] .fto{border:1px solid #b8922f;border-bottom-width:3px;box-shadow:inset 0 0 0 3px #121110,inset 0 0 0 4px #5e4c1c}
+#pftin{justify-self:start;font-size:12px;color:var(--tl);text-shadow:none}
+@media(prefers-reduced-motion:reduce){.tt4{animation:none}}
+/* acabamento */
+[data-tl="1"]{--tl2:#9fe8c2}[data-tl="2"]{--tl2:#a9ccff}[data-tl="3"]{--tl2:#ff8fa6}[data-tl="4"]{--tl2:#ffe6a0}
+.tt{border-radius:6px;padding:3px 7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 3px rgba(0,0,0,.35)}
+.tt1{background:linear-gradient(180deg,#173327,#0f1f18);border-color:#4fae7d}
+.tt2{background:linear-gradient(180deg,#22407a,#142449);border-color:#5f94e8}
+.tt4{box-shadow:0 0 0 1px #0d0b08,0 0 0 2px #b8922f,0 0 10px rgba(212,171,69,.45)}
+#pfc[data-tl] .fto{position:relative;isolation:isolate;border:1px solid color-mix(in srgb,var(--tl) 45%,transparent);border-bottom:3px solid var(--tl);border-radius:16px;box-shadow:0 10px 24px -12px var(--tl)}
+#pfc[data-tl] .fto:not(.bnr){background:radial-gradient(90% 130% at 100% 0,color-mix(in srgb,var(--tl) 30%,transparent),transparent 65%),linear-gradient(160deg,#1c1c22,#101013 70%)}
+#pfc[data-tl="4"] .fto{border-color:#b8922f;box-shadow:inset 0 0 0 3px #121110,inset 0 0 0 4px #5e4c1c,0 10px 28px -10px #d4ab45}
+#pfc[data-tl] .fto::after{content:attr(data-sigla);position:absolute;right:12px;bottom:-6px;z-index:-1;font:italic 900 72px/1 var(--fb);letter-spacing:-.04em;color:var(--tl2);opacity:.1;text-shadow:none;pointer-events:none}
+#pfc[data-tl] .fto .av{outline:2px solid var(--tl);outline-offset:3px}
+#pftin{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--tl2)}
+#pftin i{width:14px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--tl) 25%,#333)}
+#pftin i.on{background:var(--tl)}
+#pftin span{display:flex;gap:3px}
+.pbar[data-tl]:not(.bnr){background-image:linear-gradient(90deg,color-mix(in srgb,var(--tl) 20%,transparent),transparent 55%)}
+.pbar[data-tl] .av{outline:2px solid var(--tl);outline-offset:1px}
+#pftp div.lin{display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+#pftp u{grid-column:1/-1;height:4px;border-radius:2px;background:var(--line);overflow:hidden;text-decoration:none}
+#pftp u s{display:block;height:100%;background:var(--actx);text-decoration:none}
+#pftp div.ok u s{background:var(--win)}
+#pftp{display:grid;gap:6px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:13px}
+#pftp div{display:flex;justify-content:space-between;gap:10px;color:var(--mute)}
+#pftp div.ok{color:var(--win)}
 .fto{display:flex;align-items:center;gap:14px}
 .fto .av{width:64px;height:64px;border-radius:14px}.fto .av img{border-radius:13px}
 .fto .av .pc{width:34%}
@@ -1548,6 +1589,68 @@ function visDe(id){
  if(!visCache.has(id)){visCache.set(id,null);db.rpc("visual_de",{p_id:id}).then(({data})=>{if(data&&data[0]){visCache.set(id,data[0]);pintaVisuais()}})}
  return visCache.get(id);
 }
+/* ===== Títulos CM, MM, IM e GM ===== */
+const TIT=[null,["CM","Candidato a Mestre"],["MM","Mestre"],["IM","Mestre Internacional"],["GM","Grande Mestre"]];
+function tagTitulo(nv){
+ const q=document.createElement("span");q.className="tt tt"+nv;q.textContent=TIT[nv][0];q.title=TIT[nv][1];return q;
+}
+/* título pequeno ao lado do nome durante a partida */
+const titCache=new Map();
+function titDe(id){
+ if(!id||!db)return 0;
+ const c=titCache.get(id);
+ if(!c||Date.now()-c.em>300000){
+  titCache.set(id,{nv:c?c.nv:0,em:Date.now()});
+  db.rpc("titulo_de",{p_id:id}).then(({data,error})=>{if(!error){titCache.set(id,{nv:Math.max(0,Math.min(4,data|0)),em:Date.now()});pintaVisuais()}});
+ }
+ return titCache.get(id).nv;
+}
+function tagPartida(barra,nome,nv){
+ const antiga=nome.parentNode.querySelector(".tt");
+ if(antiga)antiga.remove();
+ if(!nv){delete barra.dataset.tl;return}
+ barra.dataset.tl=nv;nome.before(tagTitulo(nv));
+}
+function pintaTitulo(t,eu){
+ const card=$("pfc"),cx=$("pfnome").closest(".fto");
+ for(const id of["pftit","pftin","pftp"]){const x=$(id);if(x)x.remove()}
+ delete cx.dataset.sigla;
+ delete card.dataset.tl;
+ if(!t)return;
+ const nv=Math.max(0,Math.min(4,t.nivel|0));
+ if(nv){
+  card.dataset.tl=nv;
+  cx.dataset.sigla=TIT[nv][0];
+  const nome=document.createElement("span"),niveis=document.createElement("span");nome.id="pftin";
+  for(let i=1;i<=4;i++){const x=document.createElement("i");if(i<=nv)x.className="on";niveis.append(x)}
+  nome.append(TIT[nv][1],niveis);$("pfuser").parentNode.after(nome);
+  const q=tagTitulo(nv);q.id="pftit";$("pfnome").prepend(q);
+ }
+ if(!eu||nv===4)return;
+ const p=nv+1,taca=t.series_a+t.mensais,linhas=[["Rating "+[0,2000,2200,2400,2600][p]+" (damas brasileiras)",t.rating,[0,2000,2200,2400,2600][p]]];
+ if(p===1)linhas.push(["Campeão de uma série ou top 3 da Série A",Math.min(1,t.series+t.top3a),1]);
+ if(p===2)linhas.push(["Título da Série A ou 2 finais de copa mensal",t.series_a?2:t.finais,2]);
+ if(p===3)linhas.push(["Títulos (Série A ou copa mensal)",taca,2]);
+ if(p===4)linhas.push(["4 títulos (Série A ou copa mensal) ou 1 Copa Anual",t.anuais?4:taca,4]);
+ if(p>1){
+  const q=[0,0,10,20,30][p],sus=t.ativos[p-2]<5;
+  linhas.push(["Vitórias contra "+TIT[p-1][0]+" ou acima"+(sus?" (suspenso até haver 5)":""),sus?q:t.vit[p-2],q]);
+ }
+ box=document.createElement("div");box.id="pftp";
+ const h=document.createElement("b");h.textContent="Próximo título: "+TIT[p][0]+" · "+TIT[p][1];box.append(h);
+ for(const[txt,tem,meta]of linhas){
+  const d=document.createElement("div"),a=document.createElement("span"),v=document.createElement("span");
+  d.className=tem>=meta?"lin ok":"lin";
+  a.textContent=txt;v.textContent=tem>=meta?"✓":tem+"/"+meta;const u=document.createElement("u"),b2=document.createElement("s");b2.style.width=Math.min(100,tem/meta*100)+"%";u.append(b2);
+  d.append(a,v,u);box.append(d);
+ }
+ card.append(box);
+}
+async function pfTitulo(u,eu,n){
+ pintaTitulo(null);
+ const{data,error}=await db.rpc("titulo_ver",{p_usuario:u});
+ if(n===pfN&&!error&&data)pintaTitulo(data,eu);
+}
 /* ===== Conquistas: emblema, título e aro ===== */
 const enfCache=new Map();
 function enfeitar(nome,av,lista){
@@ -1593,6 +1696,8 @@ function pintaVisuais(){
   vestir($("pt"),$("ptv"),!local&&net&&oppElo!=null?visDe(oppUid):null);
   enfeitar($("pbn"),$("pbv"),!local&&user?enfDe(user.id):null);
   enfeitar($("ptn"),$("ptv"),!local&&net&&oppElo!=null?enfDe(oppUid):null);
+  tagPartida($("pb"),$("pbn"),!local&&user?titDe(user.id):0);
+  tagPartida($("pt"),$("ptn"),!local&&net&&oppElo!=null?titDe(oppUid):0);
  }catch(e){}/* antes de a conta carregar */
 }
 function barras(){
@@ -2525,6 +2630,7 @@ async function abrirPerfil(u,de,mod){
  paisImg($("pfflg"),p.pais||"UN");$("pfnome").textContent=p.apelido;
  {const cx=$("pfnome").closest(".fto");vestir(cx,$("pfav"),null);db.rpc("visual_de",{p_usuario:p.usuario}).then(({data})=>{if(n===pfN)vestir(cx,$("pfav"),data&&data[0])})}
  pfConquistas(p.usuario,!!p.eu,n);
+ pfTitulo(p.usuario,!!p.eu,n);
 $("pfuser").textContent="@"+p.usuario+(p.eu?" · você":"");
  $("pfelo").textContent=p.elo==null?"—":p.elo;$("pfelol").textContent=geral?"Melhor Elo":"Elo";$("pfelom").textContent=geral?(best?VARS[best.m].nome:"Ainda sem partidas online"):VARS[pfMod].nome;$("pfpos").textContent=p.pos?"#"+p.pos:"—";$("pftot").textContent=tot;
  $("pfv").textContent=p.v;$("pfe").textContent=p.e;$("pfd").textContent=p.d;
