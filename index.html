@@ -2591,7 +2591,7 @@ function pfProgresso(d){
  t.append(el("small",feito?"Título conquistado":"Em progresso"),el("b",TITULOS[p][1]));
  h.append(el("span",TITULOS[p][0],"tt tt"+p),t);card.append(h);
  if(!feito){
-  const rat=[0,2000,2200,2400,2600][p],l=[["Rating (damas brasileiras)",num("rating"),rat]];
+  const rat=[0,2000,2200,2400,2600][p],l=[["Rating (damas brasileiras)",num("rating")>=rat||d.atual==null?num("rating"):num("atual"),rat]];
   if(p===1)l.push(["Vencer uma série da liga ou ficar no top 3 da Série A",num("series")+num("top3a"),1]);
   if(p===2)l.push(["Vencer a Série A ou chegar a 2 finais da copa mensal",num("series_a")?2:num("finais"),2]);
   if(p===3)l.push(["Títulos de Série A ou copa mensal",taca,2]);
