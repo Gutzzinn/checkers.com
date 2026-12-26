@@ -68,9 +68,10 @@ html[data-lm="0"] .sq.last::before{display:none}
 .pbar.on{border-color:var(--actx);box-shadow:0 0 0 1px var(--actx),var(--sh)}
 .av{width:40px;height:40px;flex:none;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center}
 .av{position:relative}
-.pn b[data-emb]::before,#pfnome[data-emb]::before{content:attr(data-emb) " "}
-#pfnome[data-tit]::after{content:attr(data-tit);display:block;font-size:13px;color:var(--actx)}
-.fto.bnr #pfnome[data-tit]::after{color:#ffd978}
+.pn b[data-emb]::before,#pfnome[data-emb]::before{content:"";display:inline-block;width:1.3em;height:1.3em;margin-right:5px;vertical-align:-.3em;background:var(--emb) center/contain no-repeat}
+.cq img{width:44px;height:44px}.cq.off img{filter:grayscale(1)}
+#pfnome[data-tit]::after{content:attr(data-tit);display:block;width:fit-content;margin-top:3px;padding:2px 10px;border-radius:99px;background:#17100c;font-size:13px;color:var(--tc,#ffd978);text-shadow:none}
+.cq b.tit{padding:3px 8px;border-radius:99px;background:#17100c;color:var(--tc,#ffd978);font-size:13px}
 .cqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
 .cq{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
 .cq:disabled{cursor:default}.cq.off{opacity:.45}.cq.on{border-color:var(--actx);box-shadow:0 0 0 1px var(--actx)}
@@ -82,49 +83,11 @@ html[data-lm="0"] .sq.last::before{display:none}
 .av .pc{width:70%}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px}
 .av img[hidden]{display:none}
+/* com moldura a foto fica redonda; sem moldura (login e conta) continua quadrada */
+.av.comm,.av.comm img:not(.mld){border-radius:50%!important}
+.tt{display:inline-block;margin-right:7px;padding:2px 7px;border-radius:6px;background:var(--acc);color:var(--on);font-size:.62em;font-weight:800;letter-spacing:.04em;vertical-align:.18em;text-shadow:none}
 .av.ph .pc{position:absolute;right:-5px;bottom:-5px;width:17px;z-index:2;box-shadow:0 0 0 2px var(--panel)!important}
 #tp-conta #cst{margin:14px 0 12px}#tp-conta .card{box-shadow:none;padding:16px;margin-top:12px}#tp-conta .card .lb{margin-bottom:0}
-/* ===== Títulos: CM, MM, IM e GM ===== */
-.tt{display:inline-block;flex:none;vertical-align:middle;margin-right:7px;padding:3px 6px;border-radius:5px;border:1px solid var(--tc);color:var(--tc);background:#121216;font:800 11px/1.2 var(--fb);letter-spacing:.08em;-webkit-text-fill-color:currentColor;text-shadow:none}
-.tt1{--tc:#8fd6ae}
-.tt2{--tc:#9cc4ff;background:#16294a}
-.tt3{--tc:#ffd3dc;border-color:#e0607a;background:linear-gradient(180deg,#8d1f3a,#5c1026)}
-.tt4{--tc:#f6d77a;background:linear-gradient(110deg,#0d0b08 35%,#4a3a12 50%,#0d0b08 65%) 0 0/250% 100%;box-shadow:0 0 0 1px #0d0b08,0 0 0 2px #b8922f;animation:ttluz 4s linear infinite}
-@keyframes ttluz{to{background-position:-250% 0}}
-.pn .tt{margin-right:0}.pbar[data-tl]{border-left:3px solid var(--tl)}
-[data-tl="1"]{--tl:#4fae7d}[data-tl="2"]{--tl:#4d86e0}[data-tl="3"]{--tl:#c03a58}[data-tl="4"]{--tl:#d4ab45}
-#pfc[data-tl] .fto{padding:16px 14px;border-radius:12px;border-bottom:3px solid var(--tl)}
-#pfc[data-tl] .fto:not(.bnr){background:#141418;color:#f4f2ee}
-#pfc[data-tl] .fto .us{color:#b9b6b0}
-#pfc[data-tl="3"] .fto:not(.bnr){background:linear-gradient(180deg,#2a121b,#141418 75%)}
-#pfc[data-tl="4"] .fto:not(.bnr){background:linear-gradient(180deg,#2b220f,#121110 75%)}
-#pfc[data-tl="4"] .fto{border:1px solid #b8922f;border-bottom-width:3px;box-shadow:inset 0 0 0 3px #121110,inset 0 0 0 4px #5e4c1c}
-#pftin{justify-self:start;font-size:12px;color:var(--tl);text-shadow:none}
-@media(prefers-reduced-motion:reduce){.tt4{animation:none}}
-/* acabamento */
-[data-tl="1"]{--tl2:#9fe8c2}[data-tl="2"]{--tl2:#a9ccff}[data-tl="3"]{--tl2:#ff8fa6}[data-tl="4"]{--tl2:#ffe6a0}
-.tt{border-radius:6px;padding:3px 7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 3px rgba(0,0,0,.35)}
-.tt1{background:linear-gradient(180deg,#173327,#0f1f18);border-color:#4fae7d}
-.tt2{background:linear-gradient(180deg,#22407a,#142449);border-color:#5f94e8}
-.tt4{box-shadow:0 0 0 1px #0d0b08,0 0 0 2px #b8922f,0 0 10px rgba(212,171,69,.45)}
-#pfc[data-tl] .fto{position:relative;isolation:isolate;border:1px solid color-mix(in srgb,var(--tl) 45%,transparent);border-bottom:3px solid var(--tl);border-radius:16px;box-shadow:0 10px 24px -12px var(--tl)}
-#pfc[data-tl] .fto:not(.bnr){background:radial-gradient(90% 130% at 100% 0,color-mix(in srgb,var(--tl) 30%,transparent),transparent 65%),linear-gradient(160deg,#1c1c22,#101013 70%)}
-#pfc[data-tl="4"] .fto{border-color:#b8922f;box-shadow:inset 0 0 0 3px #121110,inset 0 0 0 4px #5e4c1c,0 10px 28px -10px #d4ab45}
-#pfc[data-tl] .fto::after{content:attr(data-sigla);position:absolute;right:12px;bottom:-6px;z-index:-1;font:italic 900 72px/1 var(--fb);letter-spacing:-.04em;color:var(--tl2);opacity:.1;text-shadow:none;pointer-events:none}
-#pfc[data-tl] .fto .av{outline:2px solid var(--tl);outline-offset:3px}
-#pftin{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--tl2)}
-#pftin i{width:14px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--tl) 25%,#333)}
-#pftin i.on{background:var(--tl)}
-#pftin span{display:flex;gap:3px}
-.pbar[data-tl]:not(.bnr){background-image:linear-gradient(90deg,color-mix(in srgb,var(--tl) 20%,transparent),transparent 55%)}
-.pbar[data-tl] .av{outline:2px solid var(--tl);outline-offset:1px}
-#pftp div.lin{display:grid;grid-template-columns:1fr auto;gap:4px 10px}
-#pftp u{grid-column:1/-1;height:4px;border-radius:2px;background:var(--line);overflow:hidden;text-decoration:none}
-#pftp u s{display:block;height:100%;background:var(--actx);text-decoration:none}
-#pftp div.ok u s{background:var(--win)}
-#pftp{display:grid;gap:6px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:13px}
-#pftp div{display:flex;justify-content:space-between;gap:10px;color:var(--mute)}
-#pftp div.ok{color:var(--win)}
 .fto{display:flex;align-items:center;gap:14px}
 .fto .av{width:64px;height:64px;border-radius:14px}.fto .av img{border-radius:13px}
 .fto .av .pc{width:34%}
@@ -1579,6 +1542,7 @@ function vestir(cx,av,v){
  const ok=u=>typeof u==="string"&&u.startsWith(SUPA_URL+"/storage/")&&!/["\\]/.test(u),b=v&&ok(v.banner),m=v&&ok(v.moldura);
  cx.classList.toggle("bnr",!!b);
  cx.style.backgroundImage=b?'linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.4)),url("'+v.banner+'")':"";
+ av.classList.toggle("comm",!!m);
  let i=av.querySelector(".mld");
  if(!m){if(i)i.remove();return}
  if(!i){i=new Image();i.className="mld";i.alt="";av.append(i)}
@@ -1589,73 +1553,38 @@ function visDe(id){
  if(!visCache.has(id)){visCache.set(id,null);db.rpc("visual_de",{p_id:id}).then(({data})=>{if(data&&data[0]){visCache.set(id,data[0]);pintaVisuais()}})}
  return visCache.get(id);
 }
-/* ===== Títulos CM, MM, IM e GM ===== */
-const TIT=[null,["CM","Candidato a Mestre"],["MM","Mestre"],["IM","Mestre Internacional"],["GM","Grande Mestre"]];
-function tagTitulo(nv){
- const q=document.createElement("span");q.className="tt tt"+nv;q.textContent=TIT[nv][0];q.title=TIT[nv][1];return q;
-}
-/* título pequeno ao lado do nome durante a partida */
-const titCache=new Map();
-function titDe(id){
- if(!id||!db)return 0;
- const c=titCache.get(id);
- if(!c||Date.now()-c.em>300000){
-  titCache.set(id,{nv:c?c.nv:0,em:Date.now()});
-  db.rpc("titulo_de",{p_id:id}).then(({data,error})=>{if(!error){titCache.set(id,{nv:Math.max(0,Math.min(4,data|0)),em:Date.now()});pintaVisuais()}});
- }
- return titCache.get(id).nv;
-}
-function tagPartida(barra,nome,nv){
- const antiga=nome.parentNode.querySelector(".tt");
- if(antiga)antiga.remove();
- if(!nv){delete barra.dataset.tl;return}
- barra.dataset.tl=nv;nome.before(tagTitulo(nv));
-}
-function pintaTitulo(t,eu){
- const card=$("pfc"),cx=$("pfnome").closest(".fto");
- for(const id of["pftit","pftin","pftp"]){const x=$(id);if(x)x.remove()}
- delete cx.dataset.sigla;
- delete card.dataset.tl;
- if(!t)return;
- const nv=Math.max(0,Math.min(4,t.nivel|0));
- if(nv){
-  card.dataset.tl=nv;
-  cx.dataset.sigla=TIT[nv][0];
-  const nome=document.createElement("span"),niveis=document.createElement("span");nome.id="pftin";
-  for(let i=1;i<=4;i++){const x=document.createElement("i");if(i<=nv)x.className="on";niveis.append(x)}
-  nome.append(TIT[nv][1],niveis);$("pfuser").parentNode.after(nome);
-  const q=tagTitulo(nv);q.id="pftit";$("pfnome").prepend(q);
- }
- if(!eu||nv===4)return;
- const p=nv+1,taca=t.series_a+t.mensais,linhas=[["Rating "+[0,2000,2200,2400,2600][p]+" (damas brasileiras)",t.rating,[0,2000,2200,2400,2600][p]]];
- if(p===1)linhas.push(["Campeão de uma série ou top 3 da Série A",Math.min(1,t.series+t.top3a),1]);
- if(p===2)linhas.push(["Título da Série A ou 2 finais de copa mensal",t.series_a?2:t.finais,2]);
- if(p===3)linhas.push(["Títulos (Série A ou copa mensal)",taca,2]);
- if(p===4)linhas.push(["4 títulos (Série A ou copa mensal) ou 1 Copa Anual",t.anuais?4:taca,4]);
- if(p>1){
-  const q=[0,0,10,20,30][p],sus=t.ativos[p-2]<5;
-  linhas.push(["Vitórias contra "+TIT[p-1][0]+" ou acima"+(sus?" (suspenso até haver 5)":""),sus?q:t.vit[p-2],q]);
- }
- box=document.createElement("div");box.id="pftp";
- const h=document.createElement("b");h.textContent="Próximo título: "+TIT[p][0]+" · "+TIT[p][1];box.append(h);
- for(const[txt,tem,meta]of linhas){
-  const d=document.createElement("div"),a=document.createElement("span"),v=document.createElement("span");
-  d.className=tem>=meta?"lin ok":"lin";
-  a.textContent=txt;v.textContent=tem>=meta?"✓":tem+"/"+meta;const u=document.createElement("u"),b2=document.createElement("s");b2.style.width=Math.min(100,tem/meta*100)+"%";u.append(b2);
-  d.append(a,v,u);box.append(d);
- }
- card.append(box);
-}
-async function pfTitulo(u,eu,n){
- pintaTitulo(null);
- const{data,error}=await db.rpc("titulo_ver",{p_usuario:u});
- if(n===pfN&&!error&&data)pintaTitulo(data,eu);
-}
 /* ===== Conquistas: emblema, título e aro ===== */
 const enfCache=new Map();
+/* desenhos dos emblemas; a chave é o valor gravado no banco */
+const EMBLEMAS={"🌱":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><path d=\"M32 36V20\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M32 36V20\" fill=\"none\" stroke=\"#4cb35a\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M31 23C22 27 11 22 10 11c11-3 21 2 21 12Z\" fill=\"#7ed86a\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M33 21C33 10 43 5 55 8c-1 11-11 17-22 13Z\" fill=\"#9be77f\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M16 37h32l-5 23H21Z\" fill=\"#e8854a\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M13 33h38v8H13Z\" fill=\"#f7a062\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"26\" cy=\"47\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"27\" cy=\"46\" r=\"1\" fill=\"#fff\"/><circle cx=\"38\" cy=\"47\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"39\" cy=\"46\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"22.5\" cy=\"51.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"41.5\" cy=\"51.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M29 50.5q3 3.6 6 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+"⚔":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><path d=\"M9 7 44 45\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M9 7 44 45\" fill=\"none\" stroke=\"#dfe7f2\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M55 7 20 45\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M55 7 20 45\" fill=\"none\" stroke=\"#dfe7f2\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M37 52 52 39\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M37 52 52 39\" fill=\"none\" stroke=\"#f4c04d\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M12 39 27 52\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M12 39 27 52\" fill=\"none\" stroke=\"#f4c04d\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M47 48l9 10\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M47 48l9 10\" fill=\"none\" stroke=\"#9a5a34\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M17 48 8 58\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M17 48 8 58\" fill=\"none\" stroke=\"#9a5a34\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M15 19h34v15c0 13-9 21-17 25-8-4-17-12-17-25Z\" fill=\"#6fb6ff\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"25\" cy=\"35\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"26\" cy=\"34\" r=\"1\" fill=\"#fff\"/><circle cx=\"39\" cy=\"35\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"40\" cy=\"34\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"21.5\" cy=\"39.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"42.5\" cy=\"39.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M29 38.5q3 3.6 6 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+"👑":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><path d=\"M8 52 5 19l15 13 12-22 12 22 15-13-3 33Z\" fill=\"#ffd24a\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M9 48h46v10H9Z\" fill=\"#f4aa2c\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><g fill=\"#ff5f7e\" stroke=\"#3a2418\" stroke-width=\"2.2\"><circle cx=\"6\" cy=\"17\" r=\"4.5\"/><circle cx=\"32\" cy=\"9\" r=\"4.5\"/><circle cx=\"58\" cy=\"17\" r=\"4.5\"/></g><circle cx=\"24\" cy=\"38\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"25\" cy=\"37\" r=\"1\" fill=\"#fff\"/><circle cx=\"40\" cy=\"38\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"41\" cy=\"37\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"20.5\" cy=\"42.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"43.5\" cy=\"42.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M29 41.5q3 3.6 6 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+"🔥":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><path d=\"M34 4c2 12 20 18 20 36 0 13-10 21-22 21S10 53 10 41c0-9 5-14 9-19 1 6 3 9 7 10-3-12 1-22 8-28Z\" fill=\"#ff7a2f\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32 27c4 8 14 11 14 21 0 7-6 11-14 11s-14-4-14-11c0-9 9-12 14-21Z\" fill=\"#ffd44d\"/><circle cx=\"26\" cy=\"45\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"27\" cy=\"44\" r=\"1\" fill=\"#fff\"/><circle cx=\"38\" cy=\"45\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"39\" cy=\"44\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"22.5\" cy=\"49.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"41.5\" cy=\"49.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M29 48.5q3 3.6 6 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+"⚡":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><path d=\"M26 3h27L40 24h14L19 62l7-26H11Z\" fill=\"#ffdc3c\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"25\" cy=\"29\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"26\" cy=\"28\" r=\"1\" fill=\"#fff\"/><circle cx=\"37\" cy=\"29\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"38\" cy=\"28\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"21.5\" cy=\"33.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"40.5\" cy=\"33.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M28 32.5q3 3.6 6 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+"🥇":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><path d=\"M13 4h15l9 20-12 6Z\" fill=\"#ff5f6d\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M51 4H36l-9 20 12 6Z\" fill=\"#5aa9ff\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"41\" r=\"20\" fill=\"#ffcb3d\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"41\" r=\"15\" fill=\"#ffe27a\"/><circle cx=\"26\" cy=\"39\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"27\" cy=\"38\" r=\"1\" fill=\"#fff\"/><circle cx=\"38\" cy=\"39\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"39\" cy=\"38\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"22.5\" cy=\"43.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"41.5\" cy=\"43.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M29 42.5q3 3.6 6 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+"🏆":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><path d=\"M17 14H7c0 13 6 18 14 18\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M17 14H7c0 13 6 18 14 18\" fill=\"none\" stroke=\"#ffd24a\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M47 14h10c0 13-6 18-14 18\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M47 14h10c0 13-6 18-14 18\" fill=\"none\" stroke=\"#ffd24a\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M28 40h8v11h-8Z\" fill=\"#f4aa2c\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M17 50h30v10H17Z\" fill=\"#9a5a34\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M15 6h34v19c0 11-8 18-17 18s-17-7-17-18Z\" fill=\"#ffd24a\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"26\" cy=\"21\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"27\" cy=\"20\" r=\"1\" fill=\"#fff\"/><circle cx=\"38\" cy=\"21\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"39\" cy=\"20\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"22.5\" cy=\"25.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"41.5\" cy=\"25.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M29 24.5q3 3.6 6 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+"pintinho":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><circle cx=\"32\" cy=\"29\" r=\"20\" fill=\"#ffe05a\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32 10c-3-6 2-9 6-7-4 1-3 4-1 6\" fill=\"#ffe05a\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"25\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"25\" cy=\"24\" r=\"1\" fill=\"#fff\"/><circle cx=\"40\" cy=\"25\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"41\" cy=\"24\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"22\" cy=\"31\" rx=\"3.2\" ry=\"2\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"42\" cy=\"31\" rx=\"3.2\" ry=\"2\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M27 31h10l-5 6Z\" fill=\"#ff9a2f\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M9 40l8 5 7-5 8 6 8-6 7 5 8-5c0 12-10 20-23 20S9 52 9 40Z\" fill=\"#fff6e6\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>",
+"tartaruga":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><ellipse cx=\"13\" cy=\"52\" rx=\"6\" ry=\"7\" fill=\"#8fd66a\" transform=\"rotate(0 13 52)\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"33\" cy=\"53\" rx=\"6\" ry=\"7\" fill=\"#8fd66a\" transform=\"rotate(0 33 53)\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M5 49C5 31 14 23 25 23s20 8 20 26Z\" fill=\"#4f9e5a\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M17 30h15l6 9-6 9H17l-6-9Z\" fill=\"#6cbd6f\" stroke=\"#3a2418\" stroke-width=\"2\"/><circle cx=\"45\" cy=\"35\" r=\"15\" fill=\"#a5e27c\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M29 27c0-12 7-19 16-19s16 7 16 19Z\" fill=\"#9aa8bd\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M28 24h35v6H28Z\" fill=\"#c5cfdd\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"39\" cy=\"38\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"40\" cy=\"37\" r=\"1\" fill=\"#fff\"/><circle cx=\"51\" cy=\"38\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"52\" cy=\"37\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"35.5\" cy=\"42.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"54.5\" cy=\"42.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M42 41.5q3 3.6 6 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+"leao":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><circle cx=\"54.0\" cy=\"33.0\" r=\"8\" fill=\"#d9701f\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"51.1\" cy=\"44.0\" r=\"8\" fill=\"#d9701f\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"43.0\" cy=\"52.1\" r=\"8\" fill=\"#d9701f\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"32.0\" cy=\"55.0\" r=\"8\" fill=\"#d9701f\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"21.0\" cy=\"52.1\" r=\"8\" fill=\"#d9701f\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"12.9\" cy=\"44.0\" r=\"8\" fill=\"#d9701f\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"10.0\" cy=\"33.0\" r=\"8\" fill=\"#d9701f\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"12.9\" cy=\"22.0\" r=\"8\" fill=\"#d9701f\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"21.0\" cy=\"13.9\" r=\"8\" fill=\"#d9701f\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"32.0\" cy=\"11.0\" r=\"8\" fill=\"#d9701f\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"43.0\" cy=\"13.9\" r=\"8\" fill=\"#d9701f\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"51.1\" cy=\"22.0\" r=\"8\" fill=\"#d9701f\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"33\" r=\"23\" fill=\"#d9701f\"/><circle cx=\"17\" cy=\"19\" r=\"7\" fill=\"#ffc75a\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"47\" cy=\"19\" r=\"7\" fill=\"#ffc75a\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><g fill=\"#ff9d8a\"><circle cx=\"17\" cy=\"19\" r=\"3\"/><circle cx=\"47\" cy=\"19\" r=\"3\"/></g><circle cx=\"32\" cy=\"35\" r=\"19\" fill=\"#ffc75a\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><g fill=\"#fff0d2\"><ellipse cx=\"32\" cy=\"44\" rx=\"11\" ry=\"8\"/></g><circle cx=\"24\" cy=\"31\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"25\" cy=\"30\" r=\"1\" fill=\"#fff\"/><circle cx=\"40\" cy=\"31\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"41\" cy=\"30\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"22\" cy=\"37\" rx=\"3.2\" ry=\"2\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"42\" cy=\"37\" rx=\"3.2\" ry=\"2\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M28.5 38q3.5-2 7 0q-1 4-3.5 4t-3.5-4Z\" fill=\"#6b3a22\" stroke=\"#3a2418\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M32 42v3M27 45q2.5 3 5 0q2.5 3 5 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+"dragao":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><path d=\"M19 23 6 16 3 34l7-3 3 9 9-6Z\" fill=\"#b48cff\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M45 23l13-7 3 18-7-3-3 9-9-6Z\" fill=\"#b48cff\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M21 20 17 4l13 11ZM43 20l4-16-13 11Z\" fill=\"#ffd24a\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"35\" r=\"22\" fill=\"#6fd08c\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"32\" cy=\"47\" rx=\"13\" ry=\"8\" fill=\"#c8f5b0\" transform=\"rotate(0 32 47)\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"23\" cy=\"30\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"24\" cy=\"29\" r=\"1\" fill=\"#fff\"/><circle cx=\"41\" cy=\"30\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"42\" cy=\"29\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"19.5\" cy=\"34.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"44.5\" cy=\"34.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M29 33.5q3 3.6 6 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"2\" stroke-linecap=\"round\"/><g fill=\"#3a2418\"><circle cx=\"28\" cy=\"48\" r=\"1.6\"/><circle cx=\"36\" cy=\"48\" r=\"1.6\"/></g></svg>",
+"cometa":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><path d=\"M4 60C10 40 24 16 40 9l16 30C46 50 24 54 4 60Z\" fill=\"#4aa8ff\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M12 53c6-14 16-28 28-33l8 19c-9 7-22 10-36 14Z\" fill=\"#a8e4ff\"/><circle cx=\"43\" cy=\"25\" r=\"18\" fill=\"#7fd4ff\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"36\" cy=\"23\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"37\" cy=\"22\" r=\"1\" fill=\"#fff\"/><circle cx=\"50\" cy=\"23\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"51\" cy=\"22\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"32.5\" cy=\"27.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"53.5\" cy=\"27.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M40 26.5q3 3.6 6 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+"estrela":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><path d=\"M17 30C10 40 7 50 5 60c9-4 18-2 27-2s18-2 27 2c-2-10-5-20-12-30Z\" fill=\"#ff5f6d\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32 3l8 16 18 3-13 13 3 18-16-8-16 8 3-18L6 22l18-3Z\" fill=\"#ffd84a\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"25\" cy=\"29\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"26\" cy=\"28\" r=\"1\" fill=\"#fff\"/><circle cx=\"39\" cy=\"29\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"40\" cy=\"28\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"21.5\" cy=\"33.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"42.5\" cy=\"33.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M29 32.5q3 3.6 6 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+"formiga":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><path d=\"M25 17C22 8 18 6 11 7\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M25 17C22 8 18 6 11 7\" fill=\"none\" stroke=\"#8a4a34\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M39 17c3-9 7-11 14-10\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M39 17c3-9 7-11 14-10\" fill=\"none\" stroke=\"#8a4a34\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"10\" cy=\"7\" r=\"4\" fill=\"#e07a55\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"54\" cy=\"7\" r=\"4\" fill=\"#e07a55\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M25 43 10 41l-4 7\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M25 43 10 41l-4 7\" fill=\"none\" stroke=\"#8a4a34\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M39 43l15-2 4 7\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M39 43l15-2 4 7\" fill=\"none\" stroke=\"#8a4a34\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M26 49l-11 4-2 7\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M26 49l-11 4-2 7\" fill=\"none\" stroke=\"#8a4a34\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M38 49l11 4 2 7\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M38 49l11 4 2 7\" fill=\"none\" stroke=\"#8a4a34\" stroke-width=\"3\" stroke-linecap=\"round\"/><ellipse cx=\"32\" cy=\"50\" rx=\"11\" ry=\"11\" fill=\"#c9674a\" transform=\"rotate(0 32 50)\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"28\" r=\"17\" fill=\"#e07a55\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"25\" cy=\"27\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"26\" cy=\"26\" r=\"1\" fill=\"#fff\"/><circle cx=\"39\" cy=\"27\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"40\" cy=\"26\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"21.5\" cy=\"31.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"42.5\" cy=\"31.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M29 30.5q3 3.6 6 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+"pecas":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><path d=\"M2 40v7c0 6 7 10 15 10s15-4 15-10v-7Z\" fill=\"#d9c29c\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32 40v7c0 6 7 10 15 10s15-4 15-10v-7Z\" fill=\"#b8392d\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"17\" cy=\"38\" r=\"15\" fill=\"#fff0d6\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"47\" cy=\"38\" r=\"15\" fill=\"#e8604c\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"12.5\" cy=\"36\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"13.5\" cy=\"35\" r=\"1\" fill=\"#fff\"/><circle cx=\"21.5\" cy=\"36\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"22.5\" cy=\"35\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"9.0\" cy=\"40.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"25.0\" cy=\"40.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M14 39.5q3 3.6 6 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"42.5\" cy=\"36\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"43.5\" cy=\"35\" r=\"1\" fill=\"#fff\"/><circle cx=\"51.5\" cy=\"36\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"52.5\" cy=\"35\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"39.0\" cy=\"40.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"55.0\" cy=\"40.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M44 39.5q3 3.6 6 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M32 21c-12-7-10-17-4-17 2 0 4 2 4 4 0-2 2-4 4-4 6 0 8 10-4 17Z\" fill=\"#ff5f8d\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>",
+"coruja":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><path d=\"M9 26 8 4l15 9c6-2 12-2 18 0l15-9-1 22c2 4 3 8 3 13 0 13-11 22-26 22S6 52 6 39c0-5 1-9 3-13Z\" fill=\"#a97452\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"32\" cy=\"50\" rx=\"14\" ry=\"9\" fill=\"#e9c9a0\" transform=\"rotate(0 32 50)\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"21\" cy=\"29\" r=\"11\" fill=\"#fff3dc\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"43\" cy=\"29\" r=\"11\" fill=\"#fff3dc\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"21\" cy=\"29\" r=\"5\" fill=\"#3a2418\"/><circle cx=\"23\" cy=\"27\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"43\" cy=\"29\" r=\"5\" fill=\"#3a2418\"/><circle cx=\"45\" cy=\"27\" r=\"1.8\" fill=\"#fff\"/><path d=\"M28 36h8l-4 8Z\" fill=\"#ffb02f\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><g fill=\"#ff6f8d\" opacity=\".7\"><ellipse cx=\"13\" cy=\"42\" rx=\"3.5\" ry=\"2.2\"/><ellipse cx=\"51\" cy=\"42\" rx=\"3.5\" ry=\"2.2\"/></g></svg>",
+"fenix":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><path d=\"M24 40C8 42 2 28 3 10c5 6 8 7 11 7 0 5 2 7 5 8 0 4 3 6 8 7ZM40 40c16 2 22-12 21-30-5 6-8 7-11 7 0 5-2 7-5 8 0 4-3 6-8 7Z\" fill=\"#ff6a2b\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M25 46c-2 8-8 11-9 16 7 0 11-3 16-8 5 5 9 8 16 8-1-5-7-8-9-16Z\" fill=\"#ffd44d\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M29 17c-6-7-2-13 5-15-2 5 0 7 2 9 2-2 3-3 3-6 5 4 4 9-1 13Z\" fill=\"#ffd44d\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"32\" r=\"17\" fill=\"#ffa23c\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"25\" cy=\"28\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"26\" cy=\"27\" r=\"1\" fill=\"#fff\"/><circle cx=\"39\" cy=\"28\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"40\" cy=\"27\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"23\" cy=\"34\" rx=\"3.2\" ry=\"2\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"41\" cy=\"34\" rx=\"3.2\" ry=\"2\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M28 34h8l-4 6Z\" fill=\"#ffe27a\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>",
+"polvo":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><path d=\"M17 38C10 46 14 54 5 55\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M17 38C10 46 14 54 5 55\" fill=\"none\" stroke=\"#c77dff\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M25 43c-2 8 2 12-5 17\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M25 43c-2 8 2 12-5 17\" fill=\"none\" stroke=\"#c77dff\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M39 43c2 8-2 12 5 17\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M39 43c2 8-2 12 5 17\" fill=\"none\" stroke=\"#c77dff\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M47 38c7 8 3 16 12 17\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M47 38c7 8 3 16 12 17\" fill=\"none\" stroke=\"#c77dff\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M11 30C11 14 20 6 32 6s21 8 21 24c0 12-10 18-21 18S11 42 11 30Z\" fill=\"#c77dff\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"29\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"25\" cy=\"28\" r=\"1\" fill=\"#fff\"/><circle cx=\"40\" cy=\"29\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"41\" cy=\"28\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"20.5\" cy=\"33.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"43.5\" cy=\"33.5\" rx=\"3\" ry=\"1.9\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M29 32.5q3 3.6 6 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+"raposa":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\"><path d=\"M9 33 6 4l22 14ZM55 33l3-29-22 14Z\" fill=\"#ff8a3c\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M11 22 10 11l9 6ZM53 22l1-11-9 6Z\" fill=\"#5a2e1c\"/><path d=\"M32 13c15 0 23 10 23 22l7 9-9 2c-4 9-12 14-21 14s-17-5-21-14l-9-2 7-9c0-12 8-22 23-22Z\" fill=\"#ff8a3c\" stroke=\"#3a2418\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M5 44l8-9c9-2 15 2 19 9 4-7 10-11 19-9l8 9-9 1c-4 9-10 13-18 13s-14-4-18-13Z\" fill=\"#fff6ea\"/><circle cx=\"23\" cy=\"32\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"24\" cy=\"31\" r=\"1\" fill=\"#fff\"/><circle cx=\"41\" cy=\"32\" r=\"2.9\" fill=\"#3a2418\"/><circle cx=\"42\" cy=\"31\" r=\"1\" fill=\"#fff\"/><ellipse cx=\"21\" cy=\"38\" rx=\"3.2\" ry=\"2\" fill=\"#ff6f8d\" opacity=\".7\"/><ellipse cx=\"43\" cy=\"38\" rx=\"3.2\" ry=\"2\" fill=\"#ff6f8d\" opacity=\".7\"/><path d=\"M28.5 43q3.5-2 7 0q-1 4-3.5 4t-3.5-4Z\" fill=\"#6b3a22\" stroke=\"#3a2418\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M32 47v3M27 50q2.5 3 5 0q2.5 3 5 0\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"};
+const embUrl=v=>{const s=EMBLEMAS[String(v||"").replace(/\uFE0F/g,"")];return s?"data:image/svg+xml,"+encodeURIComponent(s):""};
+/* uma cor para cada título de conquista */
+const CORES_TIT={"Aprendiz":"#8ee58a","Promessa":"#4fe0c0","Veterano":"#c9a27a","Guerreiro do Tabuleiro":"#ff6b6b","Imortal":"#d7a6ff",
+"Embalado":"#ffa24d","Imparável":"#ff7a3d","Invencível":"#ff4f81","Campeão da Liga":"#5fb8ff","Rei da Série A":"#7d9bff",
+"Campeão da Copa":"#ffd24a","Colecionador de Taças":"#e8c46a","Lenda":"#fff1a8","Maratonista":"#b5e655","Diplomata":"#a9dcff",
+"Caça-Gigantes":"#ff8fd0","Fênix":"#ff9466","Coruja":"#b6a8ff","Poliglota das Damas":"#59e6ff"};
 function enfeitar(nome,av,lista){
  const e={};for(const x of lista||[])e[x.tipo]=x.valor;
- if(e.emblema)nome.dataset.emb=e.emblema;else delete nome.dataset.emb;
+ const em=embUrl(e.emblema);
+ if(em){nome.dataset.emb=e.emblema;nome.style.setProperty("--emb",'url("'+em+'")')}else{delete nome.dataset.emb;nome.style.removeProperty("--emb")}
  av.style.boxShadow=/^#[0-9a-f]{6}$/i.test(e.aro||"")?"0 0 0 3px "+e.aro+",0 0 10px "+e.aro:"";
  return e;
 }
@@ -1664,7 +1593,7 @@ function enfDe(id){
  if(!enfCache.has(id)){enfCache.set(id,null);db.rpc("enfeites",{p_id:id}).then(({data})=>{if(data){enfCache.set(id,data);pintaVisuais()}})}
  return enfCache.get(id);
 }
-const REQ={vitorias:"vitórias",sequencia:"vitórias seguidas",ligas:"liga vencida",ligas_a:"liga da Série A vencida",copas:"copa vencida",anuais:"Copa Anual vencida"};
+const REQ={vitorias:"vitórias",sequencia:"vitórias seguidas",ligas:"ligas vencidas",ligas_a:"ligas da Série A vencidas",copas:"copas vencidas",anuais:"Copa Anual vencida",partidas:"partidas",empates:"empates",madrugada:"partidas de madrugada",madrugada_vit:"vitórias de madrugada",gigantes:"vitórias contra Elo 200 acima",viradas:"viradas após derrota",viradas3:"vitória após 3 derrotas",modalidades:"modalidades vencidas",poliglota:"vitórias em cada modalidade"};
 const AROS={"#cd7f32":"Aro bronze","#c8cdd7":"Aro prata","#f0c058":"Aro ouro","#ff5a1f":"Aro de fogo","#4fd8ff":"Aro diamante"};
 async function pfConquistas(u,eu,n){
  let box=$("pfcq");
@@ -1674,14 +1603,16 @@ async function pfConquistas(u,eu,n){
  const{data,error}=await db.rpc("conquistas",{p_usuario:u});
  if(n!==pfN||error||!data)return;
  const e=enfeitar(nome,av,data.filter(x=>x.usando));
- if(e.titulo)nome.dataset.tit=e.titulo;else delete nome.dataset.tit;
+ if(e.titulo){nome.dataset.tit=e.titulo;nome.style.setProperty("--tc",CORES_TIT[e.titulo]||"#ffd978")}else delete nome.dataset.tit;
  box.textContent="";
  const t=document.createElement("div");t.className="lb";t.textContent="Conquistas · "+data.filter(x=>x.feito>=x.meta).length+" de "+data.length+(eu?" · toque para usar":"");
  const g=document.createElement("div");g.className="cqg";
  for(const x of data){
   const ok=x.feito>=x.meta,b=document.createElement("button");b.type="button";
   b.className="cq"+(ok?"":" off")+(x.usando?" on":"");b.disabled=!(ok&&eu);b.setAttribute("aria-pressed",x.usando);
-  const i=document.createElement("b");i.textContent=x.tipo==="aro"?"◯":x.valor;if(x.tipo==="aro")i.style.color=x.valor;
+  const im=x.tipo==="emblema"?embUrl(x.valor):"",i=document.createElement(im?"img":"b");
+  if(x.tipo==="titulo"){i.className="tit";i.style.setProperty("--tc",CORES_TIT[x.valor]||"#ffd978")}
+  if(im){i.src=im;i.alt="Emblema"}else{i.textContent=x.tipo==="aro"?"◯":x.valor;if(x.tipo==="aro")i.style.color=x.valor}
   const s=document.createElement("small");
   s.textContent=(x.tipo==="aro"?AROS[x.valor]+" · ":"")+(ok?(x.usando?"Em uso":"Liberado"):Math.min(x.feito,x.meta)+"/"+x.meta+" "+REQ[x.req]);
   b.append(i,s);
@@ -1696,8 +1627,6 @@ function pintaVisuais(){
   vestir($("pt"),$("ptv"),!local&&net&&oppElo!=null?visDe(oppUid):null);
   enfeitar($("pbn"),$("pbv"),!local&&user?enfDe(user.id):null);
   enfeitar($("ptn"),$("ptv"),!local&&net&&oppElo!=null?enfDe(oppUid):null);
-  tagPartida($("pb"),$("pbn"),!local&&user?titDe(user.id):0);
-  tagPartida($("pt"),$("ptn"),!local&&net&&oppElo!=null?titDe(oppUid):0);
  }catch(e){}/* antes de a conta carregar */
 }
 function barras(){
@@ -1963,9 +1892,6 @@ function clkTick(){
  else if(avisoSaida){avisoSaida=false;msg=turn===me?"Sua vez.":"Vez do adversário…";$("st").textContent=msg}
 }
 setInterval(clkTick,250);
-/* avisa o servidor que continuo na partida: serve para saber quem abandonou quando os dois aparelhos dizem "venci" */
-function presenca(){if(net&&!over&&db&&user&&matchId)db.rpc("presenca",{p_id:matchId}).then(()=>{})}
-setInterval(presenca,4000);
 window.addEventListener("offline",()=>{euOff=Date.now()});
 function send(d){if(conn&&conn.open)conn.send(d)}
 /* ===== Assistir ao vivo (amigos) =====
@@ -2331,7 +2257,7 @@ function begin(color,id,uid,v,nome,foto,rkp){
    if(x){oppElo=x.elo;if(x.apelido)oppNome=x.apelido;oppAv=avUrl(x.avatar);oppPais=/^[A-Z]{2}$/.test(x.pais||"")?x.pais:"";render();return}
    if(n<15)setTimeout(()=>confere(n+1),1500);
   });
-  db.rpc("iniciar_partida",{p_id:matchId,p_adv:oppUid,p_mod:V.id}).then(()=>{presenca();confere(1)});
+  db.rpc("iniciar_partida",{p_id:matchId,p_adv:oppUid,p_mod:V.id}).then(()=>confere(1));
  }
  net=true;me=color;inbox=[];wantMe=wantOpp=false;
  chatUI();
@@ -2600,6 +2526,16 @@ function modChips(){
   box.querySelector("select").value=get();
  }
 }
+/* título de damas (CM, MM, IM, GM) antes do nome, no perfil */
+const TITULOS=[null,["CM","Candidato a Mestre"],["MM","Mestre"],["IM","Mestre Internacional"],["GM","Grande Mestre"]];
+async function pfTitulo(u,n){
+ const{data,error}=await db.rpc("titulo_ver",{p_usuario:u});
+ if(n!==pfN)return;
+ if(error){console.warn("título indisponível:",error.message);return}
+ const t=TITULOS[data&&data.nivel];if(!t)return;
+ const s=document.createElement("span");s.className="tt";s.textContent=t[0];s.title=t[1];
+ $("pfnome").prepend(s);
+}
 async function abrirPerfil(u,de,mod){
  pfDe=de||"rank";pfUser=u;if(mod&&(VARS[mod]||mod==="geral"))pfMod=mod;show("perfil");modChips();$("pfc").hidden=true;$("pfh").hidden=true;$("pfhist").hidden=true;
  const st=t=>$("pfst").textContent=t,n=++pfN;
@@ -2630,7 +2566,7 @@ async function abrirPerfil(u,de,mod){
  paisImg($("pfflg"),p.pais||"UN");$("pfnome").textContent=p.apelido;
  {const cx=$("pfnome").closest(".fto");vestir(cx,$("pfav"),null);db.rpc("visual_de",{p_usuario:p.usuario}).then(({data})=>{if(n===pfN)vestir(cx,$("pfav"),data&&data[0])})}
  pfConquistas(p.usuario,!!p.eu,n);
- pfTitulo(p.usuario,!!p.eu,n);
+ pfTitulo(p.usuario,n);
 $("pfuser").textContent="@"+p.usuario+(p.eu?" · você":"");
  $("pfelo").textContent=p.elo==null?"—":p.elo;$("pfelol").textContent=geral?"Melhor Elo":"Elo";$("pfelom").textContent=geral?(best?VARS[best.m].nome:"Ainda sem partidas online"):VARS[pfMod].nome;$("pfpos").textContent=p.pos?"#"+p.pos:"—";$("pftot").textContent=tot;
  $("pfv").textContent=p.v;$("pfe").textContent=p.e;$("pfd").textContent=p.d;
