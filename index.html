@@ -72,7 +72,7 @@ html[data-lm="0"] .sq.last::before{display:none}
 .cq img{width:44px;height:44px}.cq.off img{filter:grayscale(1)}
 #pfnome[data-tit]::after{content:attr(data-tit);display:block;width:fit-content;margin-top:3px;padding:2px 10px;border-radius:99px;background:#17100c;font-size:13px;color:var(--tc,#ffd978);text-shadow:none}
 #cqov{--rcol:var(--actx)}
-.tp{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.tp.ok{border-color:var(--actx)}#cqov .rc{text-align:left}#cqov .tp p{margin:6px 0 0;font-size:13px}#cqov .tp p.feito{color:var(--ink)}
+#cqov .rc{text-align:left}
 .cq b.tit{padding:3px 8px;border-radius:99px;background:#17100c;color:var(--tc,#ffd978);font-size:13px}
 .cqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
 .cq{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
@@ -87,7 +87,32 @@ html[data-lm="0"] .sq.last::before{display:none}
 .av img[hidden]{display:none}
 /* com moldura a foto fica redonda; sem moldura (login e conta) continua quadrada */
 .av.comm,.av.comm img:not(.mld){border-radius:50%!important}
-.tt{display:inline-block;margin-right:7px;padding:2px 7px;border-radius:6px;background:var(--acc);color:var(--on);font-size:.62em;font-weight:800;letter-spacing:.04em;vertical-align:.18em;text-shadow:none}
+.tt{display:inline-block;margin-right:7px;padding:3px 7px;border-radius:6px;border:1px solid var(--tc);color:var(--tc);background:#121216;font:800 11px/1.2 var(--fb);letter-spacing:.08em;vertical-align:middle;-webkit-text-fill-color:currentColor;text-shadow:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 3px rgba(0,0,0,.35)}
+.tt1{--tc:#8fd6ae;border-color:#4fae7d;background:linear-gradient(180deg,#173327,#0f1f18)}
+.tt2{--tc:#9cc4ff;border-color:#5f94e8;background:linear-gradient(180deg,#22407a,#142449)}
+.tt3{--tc:#ffd3dc;border-color:#e0607a;background:linear-gradient(180deg,#8d1f3a,#5c1026)}
+.tt4{--tc:#f6d77a;background:linear-gradient(110deg,#0d0b08 35%,#4a3a12 50%,#0d0b08 65%) 0 0/250% 100%;box-shadow:0 0 0 1px #0d0b08,0 0 0 2px #b8922f,0 0 10px rgba(212,171,69,.45);animation:ttluz 4s linear infinite}
+@keyframes ttluz{to{background-position:-250% 0}}
+@media(prefers-reduced-motion:reduce){.tt4{animation:none}}
+[data-tl="1"]{--tl:#4fae7d;--tl2:#9fe8c2}[data-tl="2"]{--tl:#4d86e0;--tl2:#a9ccff}[data-tl="3"]{--tl:#c03a58;--tl2:#ff8fa6}[data-tl="4"]{--tl:#d4ab45;--tl2:#ffe6a0}
+.pn .tt{margin-right:0;flex:none}
+.pbar[data-tl]{border-left:3px solid var(--tl)}
+.pbar[data-tl]:not(.bnr){background-image:linear-gradient(90deg,color-mix(in srgb,var(--tl) 20%,transparent),transparent 55%)}
+.pbar[data-tl] .av{outline:2px solid var(--tl);outline-offset:1px}
+#pfc[data-tl] .fto{position:relative;isolation:isolate;padding:16px 64px 16px 14px;border:1px solid color-mix(in srgb,var(--tl) 45%,transparent);border-bottom:3px solid var(--tl);border-radius:16px;box-shadow:0 10px 24px -12px var(--tl)}
+#pfc[data-tl] .fto:not(.bnr){color:#f4f2ee;background:radial-gradient(90% 130% at 100% 0,color-mix(in srgb,var(--tl) 30%,transparent),transparent 65%),linear-gradient(160deg,#1c1c22,#101013 70%)}
+#pfc[data-tl] .fto .us{color:#b9b6b0}
+#pfc[data-tl] .fto::after{content:attr(data-sigla);position:absolute;right:12px;bottom:-6px;z-index:-1;font:italic 900 72px/1 var(--fb);color:var(--tl2);opacity:.1;text-shadow:none;pointer-events:none}
+#pfc[data-tl] .fto .av{outline:2px solid var(--tl);outline-offset:3px}
+#pfc[data-tl]>.cqq{top:34px;right:34px}
+#pftin{justify-self:start;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--tl2);text-shadow:none}
+.tp{position:relative;overflow:hidden;isolation:isolate;margin-top:12px;padding:16px;border:1px solid var(--tl);border-bottom-width:3px;border-radius:16px;color:#f4f2ee;background:radial-gradient(90% 110% at 100% 0,color-mix(in srgb,var(--tl) 32%,transparent),transparent 65%),linear-gradient(160deg,#1c1c22,#101013 70%);box-shadow:0 10px 24px -14px var(--tl)}
+.tp::after{content:attr(data-sigla);position:absolute;right:8px;top:-6px;z-index:-1;font:italic 900 84px/1 var(--fb);color:var(--tl2);opacity:.1}
+.tph{display:flex;align-items:center;gap:14px}.tph .tt{flex:none;margin:0;width:68px;padding:18px 0;border-radius:14px;font-size:24px;text-align:center}
+.tph b{display:block;font:800 20px/1.15 var(--fh)}.tph small{color:var(--tl2);font-size:13px}
+.tpl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin-top:14px;font-size:13px;line-height:1.35}
+.tpl em{font-style:normal;font-weight:700;color:var(--tl2);font-variant-numeric:tabular-nums}
+.tpl i{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.tpl s{display:block;height:100%;background:linear-gradient(90deg,var(--tl),var(--tl2))}
 .av.ph .pc{position:absolute;right:-5px;bottom:-5px;width:17px;z-index:2;box-shadow:0 0 0 2px var(--panel)!important}
 #tp-conta #cst{margin:14px 0 12px}#tp-conta .card{box-shadow:none;padding:16px;margin-top:12px}#tp-conta .card .lb{margin-bottom:0}
 .fto{display:flex;align-items:center;gap:14px}
@@ -174,6 +199,10 @@ details p{margin:8px 0 0}
 #rank{max-width:560px}
 #online h1,#rank h1,#historico h1,#perfil h1{font-family:var(--fh);font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}
 #menu details{margin-top:18px}
+#menu,#pfc{position:relative}
+.cqq{position:absolute;top:0;right:0;width:48px;height:48px;display:grid;place-items:center;padding:0;border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--ink);font-size:22px;cursor:pointer}
+.cqq:hover{border-color:var(--actx)}.cqq:focus-visible{outline:2px solid var(--actx);outline-offset:2px}
+#pfc>.cqq{top:14px;right:14px}#mh1,#pfc .fto{padding-right:58px}
 #vch .chip,#rkm .chip,#pfm .chip{min-height:36px;padding:7px 12px}#rkm,#pfm{margin-bottom:12px}
 #menu h1,#setup h1{font-family:var(--fh);font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}
 #menu>p,#setup>p,#online>p,#rank>p,#historico>p,#perfil>p{color:var(--mute);margin:0 0 26px}
@@ -695,6 +724,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 </div>
 <button class="go" id="cclose">Fechar</button></div></div>
 <section id="menu">
+<button class="cqq" id="mcqb" type="button" aria-label="Conquistas e títulos" title="Conquistas e títulos">🏅</button>
 <h1 id="mh1">Jogue damas brasileiras</h1>
 <p id="mdesc">Tabuleiro 8×8, captura obrigatória e dama que anda quantas casas quiser.</p>
 <div class="melo" aria-label="Seu Elo">
@@ -847,7 +877,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="pfg"><div><b id="pfgv"></b><span>Vitórias suas</span></div><div><b id="pfge"></b><span>Empates</span></div><div><b id="pfgd"></b><span>Derrotas suas</span></div></div>
 </div>
 <p class="sub" id="pftx"></p>
-<button class="ghost" id="pfcqb" type="button">Conquistas e títulos</button>
+<button class="cqq" id="pfcqb" type="button" aria-label="Conquistas e títulos" title="Conquistas e títulos">🏅</button>
 <div id="pfhist" hidden><div class="lb" id="pfhlb">Suas últimas partidas</div><div class="hl" id="pfhl2"></div><button class="ghost" id="pfhall" style="margin-top:10px">Ver histórico completo</button></div>
 </div>
 <button class="go" id="pfdes" hidden></button>
@@ -1637,6 +1667,8 @@ function pintaVisuais(){
   vestir($("pt"),$("ptv"),!local&&net&&oppElo!=null?visDe(oppUid):null);
   enfeitar($("pbn"),$("pbv"),!local&&user?enfDe(user.id):null);
   enfeitar($("ptn"),$("ptv"),!local&&net&&oppElo!=null?enfDe(oppUid):null);
+  tagPartida($("pb"),$("pbn"),!local&&user?titDe(user.id):0);
+  tagPartida($("pt"),$("ptn"),!local&&net&&oppElo!=null?titDe(oppUid):0);
  }catch(e){}/* antes de a conta carregar */
 }
 function barras(){
@@ -1775,6 +1807,12 @@ $("cclose").onclick=()=>{$("cfg").hidden=true};
 $("cfg").onclick=e=>{if(e.target===$("cfg"))$("cfg").hidden=true};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("cfg").hidden=true});
 $("pfcqb").onclick=()=>{$("cqov").hidden=false};
+/* no menu principal o quadradinho abre sempre as conquistas da própria conta */
+$("mcqb").onclick=()=>{
+ if(!perfil){toast("Entre na sua conta para ver suas conquistas.");$("cfg").hidden=false;return}
+ const n=++pfN;$("cqov").hidden=false;
+ pfConquistas(perfil.usuario,true,n);pfTitulo(perfil.usuario,n);
+};
 $("cqx").onclick=()=>{$("cqov").hidden=true};
 $("cqov").onclick=e=>{if(e.target===$("cqov"))$("cqov").hidden=true};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("cqov").hidden=true});
@@ -2542,39 +2580,68 @@ function modChips(){
 }
 /* título de damas (CM, MM, IM, GM) antes do nome, no perfil */
 const TITULOS=[null,["CM","Candidato a Mestre"],["MM","Mestre"],["IM","Mestre Internacional"],["GM","Grande Mestre"]];
-/* o que falta para CM, MM, IM e GM (mesmas regras de titulo_atualizar no banco) */
+/* mostra só o título em andamento (ou o GM, quando já conquistado) */
 function pfProgresso(d){
  const box=$("pftp");box.textContent="";if(!d)return;
- const num=k=>+d[k]||0,taca=num("series_a")+num("mensais"),conta=(a,b)=>Math.min(a,b)+"/"+b;
- const regras=[
-  [2000,[["Vencer uma série da liga ou ficar no top 3 da Série A",num("series")>=1||num("top3a")>=1]]],
-  [2200,[["Vencer a Série A ou chegar a 2 finais da copa mensal",num("series_a")>=1||num("finais")>=2]]],
-  [2400,[["Títulos de Série A ou copa mensal: "+conta(taca,2),taca>=2]]],
-  [2600,[["4 títulos de Série A ou copa mensal ("+conta(taca,4)+") ou 1 Copa Anual",taca>=4||num("anuais")>=1]]]];
- const h=document.createElement("div");h.className="lb";h.textContent="Títulos · damas brasileiras";box.append(h);
- regras.forEach(([rat,itens],k)=>{
-  const tem=num("nivel")>=k+1,q=document.createElement("div");q.className="tp"+(tem?" ok":"");
-  const s=document.createElement("span");s.className="tt";s.textContent=TITULOS[k+1][0];
-  q.append(s,TITULOS[k+1][1]+(tem?" · conquistado":""));
-  if(!tem){
-   const l=[["Rating: "+conta(num("rating"),rat),num("rating")>=rat],...itens];
-   /* a exigência de vitórias só vale quando há 5 ou mais com o título anterior */
-   const ant=k-1;
-   if(ant>=0&&(+(d.ativos||[])[ant]||0)>=5){const m=(ant+1)*10,v=+(d.vit||[])[ant]||0;l.push(["Vitórias contra "+TITULOS[k][0]+": "+conta(v,m),v>=m])}
-   for(const[txt,ok]of l){const p=document.createElement("p");if(ok)p.className="feito";p.textContent=(ok?"✓ ":"• ")+txt;q.append(p)}
+ const num=k=>+d[k]||0,taca=num("series_a")+num("mensais");
+ const nv=Math.max(0,Math.min(4,num("nivel"))),p=Math.min(4,nv+1),feito=nv===4;
+ const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+ const card=el("div",null,"tp");card.dataset.tl=p;card.dataset.sigla=TITULOS[p][0];
+ const h=el("div",null,"tph"),t=el("div");
+ t.append(el("small",feito?"Título conquistado":"Em progresso"),el("b",TITULOS[p][1]));
+ h.append(el("span",TITULOS[p][0],"tt tt"+p),t);card.append(h);
+ if(!feito){
+  const rat=[0,2000,2200,2400,2600][p],l=[["Rating (damas brasileiras)",num("rating"),rat]];
+  if(p===1)l.push(["Vencer uma série da liga ou ficar no top 3 da Série A",num("series")+num("top3a"),1]);
+  if(p===2)l.push(["Vencer a Série A ou chegar a 2 finais da copa mensal",num("series_a")?2:num("finais"),2]);
+  if(p===3)l.push(["Títulos de Série A ou copa mensal",taca,2]);
+  if(p===4)l.push(["4 títulos de Série A ou copa mensal, ou 1 Copa Anual",num("anuais")?4:taca,4]);
+  /* a exigência de vitórias só vale quando há 5 ou mais com o título anterior */
+  if(p>1&&(+(d.ativos||[])[p-2]||0)>=5)l.push(["Vitórias contra "+TITULOS[p-1][0],+(d.vit||[])[p-2]||0,(p-1)*10]);
+  for(const[txt,v,meta]of l){
+   const q=el("div",null,"tpl"),bar=el("i"),fill=el("s");
+   fill.style.width=Math.min(100,v/meta*100)+"%";bar.append(fill);
+   q.append(el("span",txt),el("em",v>=meta?"✓":v+"/"+meta),bar);card.append(q);
   }
-  box.append(q);
- });
+ }
+ box.append(card);
+}
+/* título no perfil: cor do cartão, nome por extenso e emblema antes do apelido */
+function pintaTitulo(nv){
+ const card=$("pfc"),cx=$("pfnome").closest(".fto");
+ for(const id of["pftit","pftin"]){const x=$(id);if(x)x.remove()}
+ delete card.dataset.tl;delete cx.dataset.sigla;
+ if(!nv)return;
+ card.dataset.tl=nv;cx.dataset.sigla=TITULOS[nv][0];
+ const q=tagTitulo(nv);q.id="pftit";$("pfnome").prepend(q);
+ const nome=document.createElement("span");nome.id="pftin";nome.textContent=TITULOS[nv][1];$("pfuser").parentNode.after(nome);
+}
+function tagTitulo(nv){
+ const q=document.createElement("span");q.className="tt tt"+nv;q.textContent=TITULOS[nv][0];q.title=TITULOS[nv][1];return q;
+}
+/* emblema do título ao lado do nome durante a partida (guardado por 5 min) */
+const titCache=new Map();
+function titDe(id){
+ if(!id||!db)return 0;
+ const c=titCache.get(id);
+ if(!c||Date.now()-c.em>300000){
+  titCache.set(id,{nv:c?c.nv:0,em:Date.now()});
+  db.rpc("titulo_de",{p_id:id}).then(({data,error})=>{if(!error){titCache.set(id,{nv:Math.max(0,Math.min(4,data|0)),em:Date.now()});pintaVisuais()}});
+ }
+ return titCache.get(id).nv;
+}
+function tagPartida(barra,nome,nv){
+ const antiga=nome.parentNode.querySelector(".tt");if(antiga)antiga.remove();
+ if(!nv){delete barra.dataset.tl;return}
+ barra.dataset.tl=nv;nome.before(tagTitulo(nv));
 }
 async function pfTitulo(u,n){
- $("pftp").textContent="";
+ $("pftp").textContent="";pintaTitulo(0);
  const{data,error}=await db.rpc("titulo_ver",{p_usuario:u});
  if(n!==pfN)return;
  if(error){console.warn("título indisponível:",error.message);$("pftp").textContent="Não foi possível carregar o progresso dos títulos.";return}
  pfProgresso(data);
- const t=TITULOS[data&&data.nivel];if(!t)return;
- const s=document.createElement("span");s.className="tt";s.textContent=t[0];s.title=t[1];
- $("pfnome").prepend(s);
+ pintaTitulo(Math.max(0,Math.min(4,(data&&data.nivel)|0)));
 }
 async function abrirPerfil(u,de,mod){
  pfDe=de||"rank";pfUser=u;if(mod&&(VARS[mod]||mod==="geral"))pfMod=mod;show("perfil");modChips();$("pfc").hidden=true;$("pfh").hidden=true;$("pfhist").hidden=true;
