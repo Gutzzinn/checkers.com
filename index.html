@@ -679,7 +679,7 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <div class="seg" id="atabs" role="group" aria-label="Entrar ou criar conta"><button type="button" data-m="entrar" aria-pressed="true">Entrar</button><button type="button" data-m="criar" aria-pressed="false">Criar conta</button></div>
 <p class="sub" id="ahint"></p>
 <form id="aform" novalidate>
-<label class="fl" id="lap" hidden>Nome de usuário<input class="tx" id="ap" maxlength="16" placeholder="ex.: mestre_das_damas" autocomplete="username" autocapitalize="none" spellcheck="false"><small>3 a 16 letras sem acento, números ou _. É o seu @ no ranking e não muda depois.</small></label>
+<label class="fl" id="lap" hidden>Nome de usuário<input class="tx" id="ap" maxlength="16" placeholder="ex.: mestre_das_damas" autocomplete="username" autocapitalize="none" spellcheck="false"><small>3 a 16 letras sem acento, números ou _. É o seu @ no ranking. Dá para trocar 1 vez a cada 7 dias.</small></label>
 <label class="fl" id="lapais" hidden>País<span class="paisw"><img class="flg" id="apaisflg" alt="" hidden><select class="msel" id="apais" aria-label="País"></select></span><small>Aparece como uma bandeirinha ao lado do seu nome. Você pode mudar ou remover depois.</small></label>
 <label class="fl">E-mail<input class="tx" id="em" type="email" placeholder="voce@email.com" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
 <label class="fl">Senha<span class="pwr"><input class="tx" id="pw" type="password" maxlength="72" placeholder="Sua senha" autocomplete="current-password"><button type="button" id="pwver" aria-label="Mostrar senha" title="Mostrar senha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span><small id="pwdica" hidden>Mínimo de 8 caracteres. Evite senhas comuns como 12345678.</small></label>
@@ -705,6 +705,11 @@ function salvaSom(){try{localStorage.setItem(SKEY,JSON.stringify(som))}catch(e){
 <hr class="sep">
 <div class="lb">País (uma bandeirinha ao lado do seu nome nas partidas; "Mundo" mostra a bandeira com o mapa-múndi)</div>
 <div class="paisw"><img class="flg" id="paisflg" alt="" hidden><select class="msel" id="pais" aria-label="País"></select></div>
+<hr class="sep">
+<div class="lb">Nome de usuário (seu @; pode trocar 1 vez a cada 7 dias)</div>
+<input class="tx" id="nusu" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Novo nome de usuário">
+<p class="sub" id="nusuinfo" hidden></p>
+<button class="go" id="salvusu" type="button">Salvar usuário</button>
 <hr class="sep">
 <div class="lb">Apelido (aparece no ranking; pode trocar 1 vez por dia)</div>
 <input class="tx" id="apel" maxlength="20" autocomplete="off">
@@ -2466,6 +2471,8 @@ function conta(){
  contaBtn();paisSync();
  cst(!db?SEM:recup&&user?"Defina a sua nova senha abaixo, no campo “Trocar senha”.":user?"Você entrou"+(perfil?" como "+perfil.apelido+" (@"+perfil.usuario+")":"")+".":"");
  if(perfil&&document.activeElement!==$("apel"))$("apel").value=perfil.apelido;
+ if(perfil&&document.activeElement!==$("nusu"))$("nusu").value=perfil.usuario;
+ usuPrazo();
 }
 async function relatar(id,r){
  const{error}=await db.rpc("relatar_resultado",{p_id:id,p_res:r});
@@ -3954,6 +3961,28 @@ $("pais").onchange=async()=>{
  const v=$("pais").value,{error}=await db.rpc("definir_pais",{p_pais:v||"UN"});
  if(error){cst("Não foi possível salvar o país.");paisSync();return}
  await carregarPerfil();cst(v==="UN"?"Bandeira do mundo selecionada.":"País salvo.");
+};
+async function usuPrazo(){
+ const info=$("nusuinfo"),b=$("salvusu");
+ if(!db||!user){info.hidden=true;b.disabled=false;return}
+ const{data}=await db.rpc("usuario_liberado_em");
+ b.disabled=!!data;info.hidden=!data;
+ if(data)info.textContent="Você poderá trocar de novo em "+new Date(data).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+".";
+}
+$("salvusu").onclick=async()=>{
+ if(!db||!user||!perfil)return;
+ const n=$("nusu").value.trim().replace(/^@/,"");
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(n)){cst("O nome de usuário precisa ter de 3 a 16 letras sem acento, números ou _.");return}
+ if(n===perfil.usuario){cst("Esse já é o seu nome de usuário.");return}
+ if(!confirm("Trocar para @"+n+"? Você só poderá trocar de novo daqui a 7 dias, e o @"+perfil.usuario+" pode ser usado por outra pessoa."))return;
+ $("salvusu").disabled=true;
+ const{error}=await db.rpc("trocar_usuario",{p_novo:n});
+ if(error){
+  const m=error.message||"";
+  cst(/usuario_usado/.test(m)?"Esse nome de usuário já está em uso.":/usuario_reservado/.test(m)?"Esse nome de usuário é reservado.":/usuario_aguarde/.test(m)?"Você só pode trocar 1 vez a cada 7 dias.":"Não foi possível trocar o nome de usuário.");
+  usuPrazo();return;
+ }
+ await carregarPerfil();$("nusu").value=perfil.usuario;usuPrazo();cst("Nome de usuário alterado para @"+perfil.usuario+".");
 };
 $("salvapel").onclick=async()=>{
  const{error}=await db.rpc("trocar_apelido",{p_novo:$("apel").value});
