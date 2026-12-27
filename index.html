@@ -96,6 +96,7 @@ html[data-lm="0"] .sq.last::before{display:none}
 @media(prefers-reduced-motion:reduce){.tt4{animation:none}}
 [data-tl="1"]{--tl:#4fae7d;--tl2:#9fe8c2}[data-tl="2"]{--tl:#4d86e0;--tl2:#a9ccff}[data-tl="3"]{--tl:#c03a58;--tl2:#ff8fa6}[data-tl="4"]{--tl:#d4ab45;--tl2:#ffe6a0}
 .pn .tt{margin-right:0;flex:none}
+.pn .tcq{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 8px;border-radius:99px;background:#17100c;color:var(--tc,#ffd978);font-size:11px;font-weight:700;text-shadow:none;-webkit-text-fill-color:currentColor}
 .pbar[data-tl]{border-left:3px solid var(--tl)}
 .pbar[data-tl]:not(.bnr){background-image:linear-gradient(90deg,color-mix(in srgb,var(--tl) 20%,transparent),transparent 55%)}
 .pbar[data-tl] .av{outline:2px solid var(--tl);outline-offset:1px}
@@ -1669,12 +1670,19 @@ async function pfConquistas(u,eu,n){
  }
  box.append(t,g);
 }
+/* título de conquista (o que a pessoa escolheu usar) na barra da partida */
+function tagConquista(nome,t){
+ let q=nome.parentNode.querySelector(".tcq");
+ if(!t){if(q)q.remove();return}
+ if(!q){q=document.createElement("span");q.className="tcq";nome.parentNode.append(q)}
+ q.textContent=q.title=t;q.style.setProperty("--tc",CORES_TIT[t]||"#ffd978");
+}
 function pintaVisuais(){
  try{
   vestir($("pb"),$("pbv"),!local&&user?visDe(user.id):null);
   vestir($("pt"),$("ptv"),!local&&net&&oppElo!=null?visDe(oppUid):null);
-  enfeitar($("pbn"),$("pbv"),!local&&user?enfDe(user.id):null);
-  enfeitar($("ptn"),$("ptv"),!local&&net&&oppElo!=null?enfDe(oppUid):null);
+  tagConquista($("pbn"),enfeitar($("pbn"),$("pbv"),!local&&user?enfDe(user.id):null).titulo);
+  tagConquista($("ptn"),enfeitar($("ptn"),$("ptv"),!local&&net&&oppElo!=null?enfDe(oppUid):null).titulo);
   tagPartida($("pb"),$("pbn"),!local&&user?titDe(user.id):0);
   tagPartida($("pt"),$("ptn"),!local&&net&&oppElo!=null?titDe(oppUid):0);
  }catch(e){}/* antes de a conta carregar */
